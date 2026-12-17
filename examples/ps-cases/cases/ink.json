@@ -1,0 +1,41 @@
+{
+  "id": "ink",
+  "title": "水墨山水",
+  "source": "http://www.psdee.com/zone/case",
+  "style": "水墨 / 宣纸",
+  "canvas": { "width": 800, "height": 800, "resolution": 72, "mode": "RGB" },
+  "script": "examples/ps-cases/jsx/ink.jsx",
+  "ops": ["ps.eval", "ps.export", "ps.close"],
+  "outputs": {
+    "psd": "artifacts/ps-cases/ink.psd",
+    "png": "artifacts/ps-cases/ink.png",
+    "preview": "examples/ps-cases/png/ink.png"
+  },
+  "structure": [
+    "paper/paper-edge/fibre: 宣纸底色、四边压深、纸纤维噪点",
+    "sun-glow/sun: 朱砂日与柔光",
+    "far-1/far-2: 远山（随机折线山脊 + 大模糊 + 低不透明度）",
+    "mist-1/mist-2: 云雾留白",
+    "mid-1/mid-2: 中山",
+    "near: 近山浓墨",
+    "brush-strokes: 近山皴法短笔",
+    "water: 水岸留白",
+    "dry-brush: 飞白擦痕",
+    "poem/poem-2: 竖排题字（STKaiti）",
+    "seal/seal-text: 朱文印章",
+    "sign: 落款",
+    "tone: 整体暖色罩"
+  ],
+  "palette": {
+    "paper": "#ECE5D6",
+    "ink": "#362F28",
+    "sun": "#C84A3A",
+    "seal": "#B02C24"
+  },
+  "runtime_ms": 27000,
+  "notes": [
+    "山脊用均值回归随机游走生成后平滑一次，峰形每次不同",
+    "题字依赖系统楷体 STKaiti，缺字体时回退宋体",
+    "印章里的「印」字用 SimSun 30pt 居中"
+  ]
+}

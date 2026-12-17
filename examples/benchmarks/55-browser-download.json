@@ -1,0 +1,13 @@
+// 基准 55：浏览器下载（本地页 → 点链接触发下载 → 文件落盘 + 字节上限）
+// 验收：dl-bench/a.bin 落盘；limit 生效时不把 2 MB 全取回。
+// 考察：browser.download 的 selector 定位、HTTP 兜底（how）与 limit/truncated 语义。
+// 前置：同名 .pre.ps1 生成 2 MB 的 a.bin 与带链接的页面。
+[
+  { "op": "browser.launch", "args": { "url": "artifacts\\tmp\\dl-bench\\index.html", "headless": true,
+      "profile": "artifacts\\tmp\\browser-profile-55" } },
+
+  { "op": "browser.download", "args": { "selector": "#d", "path": "artifacts\\tmp\\dl-bench-out",
+      "limit": 262144, "timeout": 60000 } },
+
+  { "op": "browser.close", "args": {} }
+]

@@ -1,0 +1,457 @@
+{
+  "app": "excel",
+  "title": "Microsoft Excel",
+  "transport": "com",
+  "version": "16.0",
+  "ops": {
+    "open": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "打开或新建工作簿。path 必填；create=true 时文件不存在则用内置空白模板新建；read_only=true 以只读方式打开；allow_dirty=true 允许接管有未保存改动的工作簿；template 用模板目录里的模板新建（目标已存在要加 overwrite）；unblock=true 去掉文件的网络标记（Zone.Identifier），否则来自网络的文件会进受保护的视图、写读全失败",
+      "params": {
+        "path": "工作簿路径，必填",
+        "create": "true=文件不存在时新建空白簿",
+        "read_only": "true=只读打开",
+        "allow_dirty": "true=接管有未保存改动的簿",
+        "overwrite": "true=用模板覆盖已有文件",
+        "template": "模板名或模板文件路径；按名字到模板目录里找 .xlsx/.xltx（hta templates 看目录）",
+        "unblock": "true=去掉网络标记（Zone.Identifier）再打开；默认只报告，不动文件"
+      },
+      "example": "{\"op\":\"excel.open\",\"args\":{\"path\":\"C:/tmp/a.xlsx\",\"create\":true}}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "info": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "当前工作簿概览：文件名、路径、是否有未保存改动、工作表列表、活动工作表",
+      "example": "{\"op\":\"excel.info\"}",
+      "caps": [
+        "com"
+      ]
+    },
+    "read": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "读一块区域，返回行优先二维数组。range 如 A1:C10；sheet 缺省用活动工作表；book 缺省用活动工作簿",
+      "params": {
+        "range": "区域，如 A1:C10（必填）",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.read\",\"args\":{\"range\":\"A1:C10\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "com": {
+      "tier": "mutate",
+      "layer": "L2",
+      "desc": "受控通用出口：从 Application 起按 steps 逐级取成员（可带 args），最后可选再 call 一个方法或 set 一个属性。成员名用 discover 查；会执行代码或退出 Excel 的成员（Run/Evaluate/ExecuteExcel4Macro/Shell/SendKeys/Quit/OnTime/OnKey/RegisterXLL）一律拒绝",
+      "params": {
+        "steps": "成员链，如 [{\"get\":\"ActiveSheet\"},{\"get\":\"Range\",\"args\":[\"A1\"]},{\"get\":\"Value2\"}]；末步可 call/set"
+      },
+      "example": "{\"op\":\"excel.com\",\"args\":{\"steps\":[{\"get\":\"ActiveSheet\"},{\"get\":\"Range\",\"args\":[\"A1:C2\"]},{\"get\":\"Value2\"}]}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "write": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "整块写区域。values 是二维数组，尺寸必须与 range 一致；字符串以 = 开头会被 Excel 当作公式",
+      "params": {
+        "range": "区域，如 A1:C10（必填）",
+        "values": "二维数组，行优先；字符串以 = 开头会被当公式",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.write\",\"args\":{\"range\":\"D1:D3\",\"values\":[[\"x\"],[1],[2]]}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "sort": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "按某列排序区域内的行。range 必填；by 是列字母（缺省 A）；desc=true 降序；header=true 保留首行不参与排序；区域含公式时默认拒绝，需 allow_formula=true",
+      "params": {
+        "range": "要排序的区域（必填）",
+        "by": "排序列：列字母（如 C）或表头文字（如 金额），缺省 A",
+        "desc": "true=降序",
+        "header": "true=首行是表头（默认 true）",
+        "allow_formula": "true=允许对含公式的区域排序（会把公式拍平成值）",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.sort\",\"args\":{\"range\":\"A1:C10\",\"by\":\"B\",\"desc\":true}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "dedupe": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "按 keys 指定的列去重（Excel RemoveDuplicates）：range 必填；keys 是列字母，逗号分隔，如 \"A,B\"；header=true 保留首行。返回剩余数据行数",
+      "params": {
+        "range": "区域（必填）",
+        "keys": "去重依据列，如 \"A,B\" 或表头文字 \"地区,品类\"（相对区域左边界；必填）",
+        "header": "true=首行是表头（默认 true）",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.dedupe\",\"args\":{\"range\":\"A1:E101\",\"keys\":\"B,C,D\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "sheet": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "工作表管理。action=add 新增（name 必填）；action=rename 用 sheet 指定旧表、name 指定新名；action=delete 删除 sheet；action=select 激活 sheet；action=list 列出全部工作表与当前活动表（只读）。delete/select 的目标表写 sheet 或 name 都行（已存在时优先 sheet）",
+      "params": {
+        "action": "add|select|rename|delete|list，缺省 add",
+        "name": "工作表名（add/rename/delete 用）",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.sheet\",\"args\":{\"action\":\"add\",\"name\":\"汇总\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "calc": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "重算。不给 range 重算整个工作簿；给 range 只重算该区域并读回结果",
+      "params": {
+        "range": "可选：只重算该区域；缺省重算整簿",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.calc\",\"args\":{\"range\":\"B2:B13\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "format": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "单元格格式。range 必填；bold/italic/size/color(字色 #RRGGBB)/bg(填充色)/number_format(如 #,##0.00)/wrap/align(left,center,right,top,middle,bottom)/border(thin,medium,thick,double,none 四边框)",
+      "params": {
+        "range": "区域（必填）",
+        "bold": "true/false",
+        "italic": "true/false",
+        "size": "字号（磅）",
+        "color": "字体色 RRGGBB",
+        "bg": "填充色 RRGGBB",
+        "number_format": "数字格式，如 0.00 / #,##0.00",
+        "wrap": "true=自动换行",
+        "align": "对齐，如 \"center\" 或 \"center,bottom\"",
+        "border": "边框线型，如 thin / medium",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.format\",\"args\":{\"range\":\"A1:E1\",\"bold\":true,\"bg\":\"#DDEBF7\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "condformat": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "条件格式。range 必填；rule=greater/less/between/equal/not_equal/greater_equal/less_equal 配合 value/value2，或 rule=formula 配合 formula；fill/color/bold 控制样式；clear=true 清空该区域规则",
+      "params": {
+        "range": "区域（必填）",
+        "rule": "greater|less|between|formula 等，缺省 greater",
+        "operator": "比较运算符（between 等规则用）",
+        "formula": "rule=formula 时的判断公式（必填）",
+        "color": "命中后的填充色 RRGGBB",
+        "clear": "true=清空该区域的条件格式",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.condformat\",\"args\":{\"range\":\"D2:D89\",\"rule\":\"greater\",\"value\":\"500\",\"fill\":\"#FFC7CE\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "chart": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "插入图表。range 是数据源（含表头）；at 是左上角单元格（缺省 H2）；type=column/bar/line/line_markers/pie/doughnut/area/stacked_column/stacked_bar；title 图表标题；width/height 像素",
+      "params": {
+        "range": "数据区域（必填）",
+        "type": "column|bar|line|pie|scatter 等",
+        "at": "左上角锚点，缺省 H2",
+        "width": "宽（像素，默认 420）",
+        "height": "高（像素，默认 280）",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.chart\",\"args\":{\"range\":\"A1:B13\",\"type\":\"line\",\"title\":\"月度支出\",\"at\":\"H2\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "width": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "列宽。cols 支持 A:C / A,C,E；默认 autofit=true 自适应，autofit=false 时用 width 指定统一宽度",
+      "params": {
+        "widths": "列宽表：{\"A\":12,\"B\":20}",
+        "autofit": "true=按内容自动列宽（默认 true）",
+        "sheet": "工作表名，缺省活动表",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.width\",\"args\":{\"cols\":\"A:E\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "freeze": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "冻结窗格。cell 是冻结分界单元格，A2 冻结首行，B2 同时冻结首列",
+      "params": {
+        "cell": "冻结到此格左上，如 B2；A1=取消冻结",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.freeze\",\"args\":{\"cell\":\"A2\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "pivot": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "插入数据透视表。source 是源区域（含表头，如 数据!A1:G101）；at 是目标左上角单元格（缺省 J1）；rows/cols 是行/列字段名，values 是值字段名，agg=count/sum/average/max/min（缺省 count）；name 是透视表名",
+      "params": {
+        "source": "源区域，可带表名（数据!A1:G101）（必填）",
+        "rows": "行字段（用表头文字）",
+        "cols": "列字段",
+        "values": "值字段：字符串或字符串数组（如 \"销售额\" 或 [\"销售额\",\"单量\"]）",
+        "agg": "聚合方式：sum|count|average|max|min，默认 count",
+        "name": "新透视表名",
+        "at": "放置位置，缺省 J1",
+        "sheet": "放置透视表的工作表，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.pivot\",\"args\":{\"source\":\"数据!A1:G101\",\"at\":\"J1\",\"rows\":\"地区\",\"cols\":\"状态\",\"values\":\"客户ID\",\"agg\":\"count\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "filter": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "自动筛选。range 是区域（含表头）；field 是第几列（1 起）；criteria 是条件值；operator=and/or 仅用于多条件（默认 and）；clear=true 清除筛选。返回 visible/visibleRows（去掉表头）",
+      "params": {
+        "range": "区域，缺省 A1",
+        "field": "筛选列序号（1=区域第一列，必填）",
+        "criteria": "筛选条件，如 \">100\"（必填）",
+        "operator": "xlAnd|xlOr 等",
+        "clear": "true=清除筛选",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.filter\",\"args\":{\"range\":\"A1:G101\",\"field\":7,\"criteria\":\"已流失\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "name": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "定义名称（命名公式）：action=define（默认）新建或改引用、delete 删掉、list 列出（跳过 _FilterDatabase 这类 Excel 自己维护的隐藏名）。refers_to 是无等号的引用公式，例如 OFFSET(数据!$A$1,0,0,10,3)",
+      "params": {
+        "action": "define|delete|list，缺省 define",
+        "name": "定义名（define/delete 必填）",
+        "refers_to": "引用，如 =Sheet1!$A$1:$B$2（define 必填）",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.name\",\"args\":{\"name\":\"窗口\",\"refers_to\":\"=OFFSET(数据!$A$1,1,0,12,3)\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "validation": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "数据有效性：action=add（默认）加下拉列表，list 给选项数组或 source 给引用公式；action=read 读回 has/type/formula1/是否显示下拉；action=delete 清掉该区域的有效性",
+      "params": {
+        "range": "区域（必填）",
+        "action": "add|read|delete，缺省 add",
+        "type": "list|whole|decimal|date|textLength",
+        "source": "list 的取值：\"甲,乙,丙\" 或区域",
+        "operator": "between|equal|greater 等",
+        "formula1": "下限或值",
+        "formula2": "上限",
+        "show_input": "true=显示输入提示",
+        "input_title": "输入提示标题",
+        "input_message": "输入提示内容",
+        "show_error": "true=显示错误提示",
+        "error_title": "错误提示标题",
+        "error_message": "错误提示内容",
+        "no_dropdown": "true=隐藏下拉箭头",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.validation\",\"args\":{\"range\":\"B2\",\"list\":[\"3\",\"6\",\"12\"]}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "merge": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "合并单元格；center=true 时水平垂直居中",
+      "params": {
+        "range": "区域（必填）",
+        "across": "true=按行合并",
+        "center": "true=合并后居中"
+      },
+      "example": "{\"op\":\"excel.merge\",\"args\":{\"range\":\"A1:E1\",\"center\":true}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "comment": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "单元格批注：action=add（默认，已有则覆盖）/read/delete；cell 缺省 A1，text 是批注正文",
+      "params": {
+        "cell": "单元格/区域，缺省 A1",
+        "action": "add|read|delete，缺省 add",
+        "text": "批注文本（add 必填）",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.comment\",\"args\":{\"cell\":\"C3\",\"text\":\"这里需要复核\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "hyperlink": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "给单元格加超链接：address 是 URL 或文件路径，text 是显示文字（缺省同 address）",
+      "params": {
+        "cell": "单元格/区域，缺省 A1",
+        "address": "链接地址（必填）",
+        "text": "显示文本，缺省同地址",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.hyperlink\",\"args\":{\"cell\":\"A2\",\"address\":\"https://example.com\",\"text\":\"点我\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "picture": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "插图：path 必填，at 是左上角锚点单元格；width/height 用像素，留空保持原图大小",
+      "params": {
+        "path": "图片路径（必填）",
+        "at": "左上角锚点，缺省 A1",
+        "width": "宽（像素，可选）",
+        "height": "高（像素，可选）",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.picture\",\"args\":{\"path\":\"C:/tmp/logo.png\",\"at\":\"E2\",\"width\":240}}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "print": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "页面设置：orientation=portrait/landscape、paper=A4/A3/A5/B5/letter/legal、zoom、fit_to_width/fit_to_height、print_area、title_rows、center",
+      "params": {
+        "print_area": "打印区域，如 A1:F20",
+        "orientation": "portrait|landscape",
+        "paper": "纸张，如 A4",
+        "zoom": "缩放百分比",
+        "fit_to_width": "true=按宽度缩放到一页",
+        "fit_to_height": "true=按高度缩放到一页",
+        "title_rows": "重复标题行，如 1:1",
+        "center": "true=水平居中",
+        "center_vertically": "true=垂直居中",
+        "sheet": "工作表名，缺省活动表"
+      },
+      "example": "{\"op\":\"excel.print\",\"args\":{\"orientation\":\"landscape\",\"paper\":\"A4\",\"fit_to_width\":1,\"center\":true}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "save": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "保存工作簿。给了 path 就是另存为；overwrite=true 允许覆盖已存在文件",
+      "params": {
+        "path": "另存路径；缺省保存原文件",
+        "overwrite": "true=允许覆盖",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.save\"}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "export_pdf": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "导出 PDF。path 必填；engine=auto 优先用 LibreOffice 从磁盘转换（绕开 Office 进程，不受加载项影响），找不到才用 Excel 自己导；engine=excel 强制用 Excel 导（scope 才能按工作表）；engine=libreoffice 强制用 LibreOffice（只能整本，内存里未保存的改动会先自动保存）",
+      "params": {
+        "path": "输出 PDF 路径（必填）",
+        "scope": "sheet|book，缺省 sheet",
+        "engine": "auto|excel|libreoffice，缺省 auto",
+        "overwrite": "true=允许覆盖",
+        "book": "工作簿名/路径，缺省活动簿"
+      },
+      "example": "{\"op\":\"excel.export_pdf\",\"args\":{\"path\":\"C:/tmp/a.pdf\"}}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "task": "把明细表按维度汇总成透视表并配一张柱状图",
+      "ops": ["open", "read", "pivot", "chart", "width", "save"],
+      "note": "pivot 的 rows/cols/values 用表头文字定位；chart 的 range 要含表头；最后先 calc 再 save"
+    },
+    {
+      "task": "给明细表加条件格式、冻结首行、列宽自适应，整理成可交付的样子",
+      "ops": ["open", "format", "condformat", "freeze", "width", "save"],
+      "note": "condformat 的 fill 是填充色、color 是字色；freeze 用 A2 冻结首行"
+    },
+    {
+      "task": "把工作簿导出成 PDF 交付，同时留一份 xlsx 存档",
+      "ops": ["open", "calc", "save", "export_pdf"],
+      "note": "先 save 再 export_pdf：engine=auto 优先 LibreOffice 从磁盘转，读的是磁盘上的旧内容"
+    }
+  ],
+  "gotchas": [
+    "写公式后必须 calc 再 save/export_pdf —— 保存不会自动重算，导出的 PDF 可能是旧值",
+    "open 遇到有未保存改动的工作簿会拒绝，需要 allow_dirty=true 才接管",
+    "sort/dedupe 默认拒绝含公式的区域，确实要排需 allow_formula=true"
+  ],
+  "limits": [
+    "透视表只建不刷新：pivot 之后再改源数据，要重新插入透视表",
+    "export_pdf 的 scope（按工作表）只有 engine=excel 支持，LibreOffice 只能整本",
+    "不开放 VBA/宏执行"
+  ]
+}

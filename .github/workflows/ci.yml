@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: .tools\nuget
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build and test
+        shell: pwsh
+        run: .\scripts\test.ps1
+
+      - name: Build app packages
+        shell: pwsh
+        run: |
+          .\scripts\pack.ps1
+          $packs = Get-ChildItem artifacts\packs\*.htapkg
+          if ($packs.Count -lt 7) { throw "expected 7 pack files, got $($packs.Count)" }
+          $packs | ForEach-Object { "{0}  {1:N0} bytes" -f $_.Name, $_.Length }
+
+  publish-smoke:
+    # Confirms the CLI can be published self-contained-ish and that the MSI builder runs
+    # on a machine that has never seen this repo. No installers are kept.
+    runs-on: windows-latest
+    needs: build-and-test
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish
+        shell: pwsh
+        run: .\scripts\publish.ps1 -Out artifacts\dist\smoke
+
+      - name: Smoke-test the published CLI
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'artifacts\dist\smoke\hta.exe'
+          if (-not (Test-Path $exe)) { throw "published hta.exe missing" }
+          & $exe --version
+          if ($LASTEXITCODE -ne 0) { throw "hta --version failed" }
+
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          python scripts\build-msi.py --source artifacts\dist\smoke --out artifacts\dist\smoke.msi
+          if (-not (Test-Path artifacts\dist\smoke.msi)) { throw "msi not produced" }

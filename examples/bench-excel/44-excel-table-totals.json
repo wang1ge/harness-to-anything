@@ -1,0 +1,38 @@
+// 基准 44：表格对象打开汇总行，并往汇总列里写 SUBTOTAL 公式
+// ShowTotals=true 之后多出第 7 行；TotalsRowRange.Address 应正好是 $A$7:$C$7。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/44-table-totals.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.write", "args": { "range": "A1:C6", "values": [
+      ["品名", "单价", "数量"],
+      ["键盘", 199, 3],
+      ["鼠标", 89, 5],
+      ["显示器", 1299, 2],
+      ["主机", 4999, 1],
+      ["耳机", 399, 4]
+  ] } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" } ],
+      "call": { "name": "Add", "args": [1, "A1:C6", false, 1] } },
+    "expect": { "data_contains": "comObject" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] } ],
+      "set": { "name": "ShowTotals", "value": true } } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] },
+                 { "get": "TotalsRowRange" }, { "get": "Address" } ] },
+    "expect": { "data_contains": "$A$7:$C$7" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] } ],
+      "set": { "name": "ShowTotals", "value": false } } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] },
+                 { "get": "Range" }, { "get": "Address" } ] },
+    "expect": { "data_contains": "$A$1:$C$6" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/44-table-totals.xlsx" } }
+]

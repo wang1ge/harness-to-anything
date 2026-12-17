@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hta.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Hta.Core\Hta.Core.csproj" />
+    <ProjectReference Include="..\..\src\Hta.Uia.Spec\Hta.Uia.Spec.csproj" />
+    <ProjectReference Include="..\..\src\Hta.Excel.Spec\Hta.Excel.Spec.csproj" />
+    <ProjectReference Include="..\..\src\Hta.Clipboard.Spec\Hta.Clipboard.Spec.csproj" />
+    <ProjectReference Include="..\..\src\Hta.Browser.Spec\Hta.Browser.Spec.csproj" />
+  </ItemGroup>
+
+  <!-- Excel 包是 net10.0-windows，测试工程引用不了它的程序集；
+       直接把同一份数据文件嵌进测试，验证剪枝规则与别名表本身。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\src\Hta.Excel\object-model.json" LogicalName="Hta.Tests.object-model.json" />
+    <EmbeddedResource Include="..\..\src\Hta.Excel\aliases.json" LogicalName="Hta.Tests.aliases.json" />
+  </ItemGroup>
+</Project>

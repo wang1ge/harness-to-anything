@@ -1,0 +1,40 @@
+// 基准 16：excel.com 的写路径（set 属性）与回读
+// 验收：com 设 A1 字体加粗后再读回 true；B1 百分比格式生效（读回格式串 0.00%）。
+// 考察：com 的 steps 逐级走 + set；读回走同一路径；拒绝名单之外的一般属性都能改。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/16-com.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+      ["项目", "完成率"],
+      ["签约", 0.83],
+      ["回款", 0.61]
+  ] } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["A1"] }, "Font" ],
+      "set": { "name": "Bold", "value": true }
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["A1"] }, "Font", "Bold" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["B2:B3"] } ],
+      "set": { "name": "NumberFormat", "value": "0.00%" }
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["B2:B3"] }, "NumberFormat" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "UsedRange", "args": [] }, "Address" ]
+  } },
+
+  { "op": "excel.read", "args": { "range": "A1:B3" } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.info", "expect": { "file_exists": "artifacts/bench/16-com.xlsx" } }
+]

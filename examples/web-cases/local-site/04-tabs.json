@@ -1,0 +1,25 @@
+// 本地站用例 04：多标签（第 1 页 → new_page 开第 2 页 → pages 列表 → switch_page 切回 → 再切过去）
+// 验收：切回第 1 页时正文有「打印机驱动缺失」；再切到第 2 页时正文有「第二页条目」。（按地址片段切，不按序号——新标签通常排在前，序号不稳）
+// 考察：new_page / pages / switch_page 的序号与「切页后 ref 失效」行为。
+// 前置：先跑 examples/web-cases/local-site/setup.ps1。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-local-04" } },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\local-site\\list.html" } },
+
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\local-site\\list-2.html" } },
+
+  { "op": "browser.pages", "args": {} },
+
+  { "op": "browser.text", "args": { "contains": "第二页条目：VPN 连不上" } },
+
+  { "op": "browser.switch_page", "args": { "page": "list.html" } },
+
+  { "op": "browser.text", "args": { "contains": "第一条：打印机驱动缺失" } },
+
+  { "op": "browser.switch_page", "args": { "page": "list-2.html" } },
+
+  { "op": "browser.text", "args": { "contains": "第二页条目" } },
+
+  { "op": "browser.close", "args": {} }
+]

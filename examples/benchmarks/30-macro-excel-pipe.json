@@ -1,0 +1,18 @@
+// 基准 30：宏（exec.script）——一条调用里 6 步，后一步引用前一步读到的数据
+// 验收：读回来的矩阵原样写到下方区域；产物落盘可打开。
+// 考察：exec.script 的变量引用（${src.rows} 整串占位保留数组类型与数字类型）、嵌套 args、尺寸校验。
+[
+  { "op": "exec.script", "args": { "steps": [
+      { "id": "open", "op": "excel.open", "args": { "path": "artifacts/bench/30-macro.xlsx", "create": true, "overwrite": true } },
+      { "op": "excel.write", "args": { "range": "A1:C4", "values": [
+          ["部门", "人数", "目标"],
+          ["研发", 12, 20], ["销售", 8, 15], ["财务", 5, 6]
+      ] } },
+      { "id": "src", "op": "excel.read", "args": { "range": "A1:C4" } },
+      { "op": "excel.write", "args": { "range": "A6:C9", "values": "${src.rows}" } },
+      { "op": "excel.read", "args": { "range": "A6:C9" } },
+      { "id": "save", "op": "excel.save", "args": {} }
+  ] } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench/30-macro.xlsx" } }
+]

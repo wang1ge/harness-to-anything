@@ -1,0 +1,14 @@
+// 基准 44：中文 + emoji + 组合字符往返（写 → 读回 → 再写纯中文）
+// 验收：读回长度与写入一致（UTF-16 码元），内容不被截断、不变问号。
+// 考察：CF_UNICODETEXT 的宽字符与代理对处理。
+[
+  { "op": "clipboard.write", "args": { "text": "基准 44：中文、全角符号（：；「」）、emoji 🙂🚀、组合字符 e\u0301，一次写完。" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } },
+
+  { "op": "clipboard.write", "args": { "text": "纯中文收尾：剪贴板不应残留代理对。" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } }
+]

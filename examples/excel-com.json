@@ -1,0 +1,40 @@
+// `excel.com` 通用出口示例：用 discover 查到的成员名/常量值，拼成一次调用。
+// 跑法：hta run examples/excel-com.json --allow-write
+// 想先看会做什么：加 --dry-run（com 的 set 会在 dry-run 里标成 would）
+[
+  { "op": "excel.open", "args": { "path": "artifacts/com-demo.xlsx", "create": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B4", "values": [
+      ["产品", "销量"],
+      ["键盘", 120],
+      ["鼠标", 340],
+      ["显示器", 45]
+  ] } },
+
+  // 读：Application.ActiveSheet.Range("A1").Value2
+  { "op": "excel.com", "args": { "steps": [
+      { "get": "ActiveSheet" }, { "get": "Range", "args": ["A1"] }, { "get": "Value2" }
+  ] }, "expect": { "cell": "A1", "equals": "产品" } },
+
+  // 写：把 B4 改成字符串（Value2 是带参属性，set 直接落值）
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "Range", "args": ["B4"] } ],
+      "set": { "name": "Value2", "value": 99 }
+  } },
+
+  // 三步路径：Range → Font → Bold
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "Range", "args": ["A1:B1"] }, { "get": "Font" } ],
+      "set": { "name": "Bold", "value": true }
+  } },
+
+  // 带参属性当方法调：Cells.Item(4, 2)（适配器遇到 DISP_E_MEMBERNOTFOUND 会回退属性取）
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "Cells" } ],
+      "call": { "name": "Item", "args": [4, 2] }
+  } },
+
+  { "op": "excel.read", "args": { "range": "A1:B4" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/com-demo.xlsx" } }
+]

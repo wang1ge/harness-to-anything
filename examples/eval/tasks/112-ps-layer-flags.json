@@ -1,0 +1,15 @@
+// 基准 112：改名 + 隐藏 + 调不透明度（三项都落到图层属性上）
+// 验收：layers 里出现"标题层"，visible=false；另一层 opacity=40。
+// 考察：ps.layer 的 rename/visible/opacity 是按名字定位（不是按活动层），批量改属性不串层。
+[
+  { "op": "ps.new", "args": { "width": 400, "height": 300 } },
+  { "op": "ps.fill", "args": { "color": "#eeeeee", "target": "canvas" } },
+  { "op": "ps.text", "args": { "content": "标题", "name": "文字一", "size": 36 } },
+  { "op": "ps.text", "args": { "content": "副标", "name": "文字二", "size": 22 } },
+  { "op": "ps.layer", "args": { "action": "rename", "layer": "文字一", "name": "标题层" } },
+  { "op": "ps.layer", "args": { "action": "visible", "layer": "文字二", "visible": false } },
+  { "op": "ps.layer", "args": { "action": "opacity", "layer": "标题层", "opacity": 40 } },
+  { "op": "ps.layers", "args": { "depth": 2 } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/112-layer.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/112-layer.png" } }
+]

@@ -1,0 +1,13 @@
+// 基准 102：组合键全选后覆盖 + 光标到末尾再追加
+// 验收：先 old 后全选改成 new，正文只剩 new；再 ctrl+end 追加后缀，正文以 -tail 结尾。
+// 考察：uia.keys 的 ctrl+a / ctrl+end、type 的替换语义（type 是"输入"，不自动清空）。
+// 前置：同名 .pre.ps1 起干净记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "old-content" } },
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "new-content" } },
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } },
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+end" } },
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "-tail" } },
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

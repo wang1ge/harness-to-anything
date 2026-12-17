@@ -1,0 +1,16 @@
+// 基准 346：两个标签各自的正文互不串
+// 验收：新页上是 B 的正文；switch_page 2 回到 A，读到 A 的正文。
+// 前置：同名 .pre.ps1 写两个本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-346" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-wide-343a.html" } },
+  { "op": "browser.text", "args": { "contains": "页面A-343" },
+    "expect": { "data_contains": "页面A-343" } },
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\browser-wide-343b.html" } },
+  { "op": "browser.text", "args": { "contains": "页面B-346" },
+    "expect": { "data_contains": "页面B-346" } },
+  { "op": "browser.switch_page", "args": { "page": 2 } },
+  { "op": "browser.text", "args": { "contains": "页面A-343" },
+    "expect": { "data_contains": "页面A-343" } },
+  { "op": "browser.close", "args": {} }
+]

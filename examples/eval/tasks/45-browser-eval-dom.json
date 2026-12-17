@@ -1,0 +1,19 @@
+// 基准 45：DOM 注入（本地页 → eval 造节点 → text 断言命中 → 数节点）
+// 验收：正文出现「由 browser.eval 注入」——页面里原本没有这句话；
+//       eval 返回的节点数 ≥3（原有 h1/button/div + 新 p）。
+// 考察：browser.eval 与随后的 text/query 是否在同一个页面上下文里（不是新开页）。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-45" } },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-dom.html" } },
+
+  { "op": "browser.eval", "args": { "expression": "(()=>{const p=document.createElement('p');p.id='mk';p.textContent='由 browser.eval 注入';document.getElementById('box').appendChild(p);return document.querySelectorAll('body *').length})()" } },
+
+  { "op": "browser.text", "args": { "contains": "由 browser.eval 注入" } },
+
+  { "op": "browser.click", "args": { "selector": "#add" } },
+
+  { "op": "browser.text", "args": { "contains": "按钮点了" } },
+
+  { "op": "browser.close", "args": {} }
+]

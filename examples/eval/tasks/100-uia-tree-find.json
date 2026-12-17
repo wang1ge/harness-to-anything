@@ -1,0 +1,12 @@
+// 基准 100：树遍历 + 按类型定位 + 读回（不是按名字猜，而是按控件类型找编辑区）
+// 验收：tree 能列出 Document/编辑区；find 找到它；type 写进去后 read 读得到。
+// 考察：uia.tree 的 depth/all 参数、uia.find 的 type 过滤、find 返回的 ref 后续能否复用。
+// 前置：同名 .pre.ps1 起干净记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.tree", "args": { "process": "notepad", "depth": 4 } },
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document" } },
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "100：从树里找到编辑区", "verify": "visible", "verify_timeout": 2000 } },
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } },
+  { "op": "uia.window", "args": { "process": "notepad" } }
+]

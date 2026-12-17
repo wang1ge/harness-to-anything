@@ -1,0 +1,22 @@
+// 基准 301：全量替换 + 读回 + 找不到了
+// 验收：5 处 ALPHA 全部变 BETA（replaced=true）、读回的正文里果然没有 ALPHA、find 报 found:false、PDF 落盘。
+// 考察：word.replace 的 all 语义、read 的返回形状、断言能不能真看到正文（data_contains）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/wide-301.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "ALPHA 段落一：跨工作表汇总已完成。\rALPHA 段落二：透视表字段齐了。\rALPHA 段落三：打印设置待补。\rALPHA 段落四：PDF 导出验过。\rALPHA 段落五：收尾。\r中文正文：基准加宽，覆盖全量替换语义。" } },
+
+  { "op": "word.replace", "args": { "find": "ALPHA", "replace": "BETA", "all": true },
+    "expect": { "data_contains": "\"replaced\":true" } },
+
+  { "op": "word.read",
+    "expect": { "data_contains": "BETA" } },
+
+  { "op": "word.find", "args": { "text": "ALPHA" },
+    "expect": { "data_contains": "\"found\":false" } },
+
+  { "op": "word.save" },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/wide-301.pdf" },
+    "expect": { "file_exists": "artifacts/bench/wide-301.pdf" } }
+]

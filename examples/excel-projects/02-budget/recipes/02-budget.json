@@ -1,0 +1,189 @@
+{
+  "purpose": "项目②个人预算跟踪器：从 100 行流水生成按月/按类别的汇总表、条件格式和两张图表，另存为解决方案工作簿",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/02-budget/data/budget-raw.xlsx"
+      },
+      "comment": "打开原始流水（100 行，含表头）"
+    },
+    {
+      "op": "excel.sheet",
+      "args": { "action": "add", "name": "汇总" },
+      "comment": "新建汇总表"
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "A1:B1",
+        "values": [["类别", "金额"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "A2:A9",
+        "values": [["餐饮"], ["交通"], ["住房"], ["娱乐"], ["购物"], ["医疗"], ["教育"], ["其他"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "B2:B9",
+        "values": [
+          ["=SUMIF(流水!$B:$B,A2,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A3,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A4,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A5,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A6,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A7,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A8,流水!$D:$D)"],
+          ["=SUMIF(流水!$B:$B,A9,流水!$D:$D)"]
+        ]
+      },
+      "comment": "按类别汇总支出"
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "A11:A13",
+        "values": [["总收入"], ["总支出"], ["结余"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "B11:B13",
+        "values": [
+          ["=SUMIF(流水!$E:$E,\"收入\",流水!$D:$D)"],
+          ["=SUMIF(流水!$E:$E,\"支出\",流水!$D:$D)"],
+          ["=B11-B12"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "D1:E1",
+        "values": [["月份", "支出"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "D2:D13",
+        "values": [
+          ["2026-01"], ["2026-02"], ["2026-03"], ["2026-04"],
+          ["2026-05"], ["2026-06"], ["2026-07"], ["2026-08"],
+          ["2026-09"], ["2026-10"], ["2026-11"], ["2026-12"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "汇总",
+        "range": "E2:E13",
+        "values": [
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=1)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=2)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=3)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=4)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=5)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=6)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=7)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=8)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=9)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=10)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=11)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"],
+          ["=SUMPRODUCT((MONTH(流水!$A$2:$A$101)=12)*(流水!$E$2:$E$101=\"支出\")*流水!$D$2:$D$101)"]
+        ]
+      },
+      "comment": "按月汇总支出"
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "汇总", "range": "A1:B1", "bold": true, "bg": "#DDEBF7", "align": "center" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "汇总", "range": "A11:A13", "bold": true }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "汇总", "range": "B2:B9", "number_format": "#,##0.00" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "汇总", "range": "B11:B13", "number_format": "#,##0.00" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "汇总", "range": "E2:E13", "number_format": "#,##0.00" }
+    },
+    {
+      "op": "excel.condformat",
+      "args": {
+        "sheet": "汇总",
+        "range": "B2:B9",
+        "rule": "greater",
+        "value": "5000",
+        "fill": "#FFC7CE",
+        "color": "#9C0006",
+        "bold": true
+      },
+      "comment": "大额类别标红"
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "sheet": "汇总",
+        "range": "A1:B9",
+        "type": "pie",
+        "title": "支出构成",
+        "at": "H2",
+        "width": 380,
+        "height": 260
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "sheet": "汇总",
+        "range": "D1:E13",
+        "type": "line_markers",
+        "title": "月度支出",
+        "at": "H20",
+        "width": 420,
+        "height": 260
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": { "sheet": "汇总", "cols": "A:E" }
+    },
+    {
+      "op": "excel.freeze",
+      "args": { "sheet": "汇总", "cell": "A2" }
+    },
+    {
+      "op": "excel.calc",
+      "args": { "sheet": "汇总", "range": "B2:B13" }
+    },
+    {
+      "op": "excel.save",
+      "args": {
+        "path": "examples/excel-projects/02-budget/artifacts/budget-solution.xlsx",
+        "overwrite": true
+      }
+    }
+  ]
+}

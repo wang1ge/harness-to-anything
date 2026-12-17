@@ -1,0 +1,24 @@
+// 基准 312：删中间页后页码顺移
+// 验收：内置空白稿 1 页 + 四页（一/二/三/四）→ 删第 3 页（二）→ 共 4 页，第 3 页是「三」、第 4 页是「四」。
+// 考察：delete_slide 的 index 语义、read 单页、删除后重新编号。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/wide-312.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "一", "body": "第 1 页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "二", "body": "第 2 页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "三", "body": "第 3 页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "四", "body": "第 4 页" } },
+
+  { "op": "ppt.delete_slide", "args": { "index": 3 } },
+
+  { "op": "ppt.info",
+    "expect": { "data_contains": "\"slides\":4" } },
+
+  { "op": "ppt.read", "args": { "slide": 3 },
+    "expect": { "data_contains": "第 3 页" } },
+
+  { "op": "ppt.read", "args": { "slide": 4 },
+    "expect": { "data_contains": "第 4 页" } },
+
+  { "op": "ppt.save" }
+]

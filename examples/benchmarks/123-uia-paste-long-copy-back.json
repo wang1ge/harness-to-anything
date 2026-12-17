@@ -1,0 +1,13 @@
+// 基准 123：剪贴板写入长文 → UIA 粘贴 → 复制回来
+// 验收：粘贴后窗口正文含尾部标记；复制回来的剪贴板含同一标记。
+// 考察：uia.paste 走 Ctrl+V（不是直接给控件赋值），uia.copy 走 Ctrl+C，两条都经真实键盘。
+// 前置/后置：同名 .pre.ps1 / .post.ps1 管记事本。
+[
+  { "op": "clipboard.write", "args": { "text": "START 这一段用来验证粘贴走的是真实键盘通道，而不是给控件赋值。尾部标记-PASTE-123。" } },
+  { "op": "uia.type", "args": { "text": "PREFIX ", "process": "notepad" } },
+  { "op": "uia.paste", "args": { "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } },
+  { "op": "uia.keys", "args": { "keys": "ctrl+a", "process": "notepad" } },
+  { "op": "uia.copy", "args": { "process": "notepad" } },
+  { "op": "clipboard.read", "args": { "format": "text" } }
+]

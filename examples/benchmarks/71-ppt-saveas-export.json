@@ -1,0 +1,20 @@
+// 基准 71：另存副本 + 导出 PDF + 再读（两条保存通道互不干扰）
+// 验收：71-original.pptx、71-copy.pptx、71-copy.pdf 都存在。
+// 考察：ppt.save 带 path 是另存、ppt.export 的 out 是导出；另存后 info 指向新文件。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/71-original.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "原始稿" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "内容页", "body": "第一行\r第二行" } },
+
+  { "op": "ppt.save", "expect": { "file_exists": "artifacts/bench/71-original.pptx" } },
+
+  { "op": "ppt.save", "args": { "path": "artifacts/bench/71-copy.pptx" }, "expect": { "file_exists": "artifacts/bench/71-copy.pptx" } },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/71-copy.pdf", "overwrite": true }, "expect": { "file_exists": "artifacts/bench/71-copy.pdf" } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.info" }
+]

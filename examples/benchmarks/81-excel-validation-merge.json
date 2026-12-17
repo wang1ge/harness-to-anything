@@ -1,0 +1,30 @@
+// 基准 81：Excel 数据验证 + 合并单元格 + 批注 + 超链接 四件套
+// 验收：下拉验证落在 C2、合并区是 A5:C5、批注与超链接能被 COM 读回，文件落盘。
+// 考察：validation/merge/comment/hyperlink 四个 op 组合起来写出来的东西，
+//       用 excel.com 从 Application 起点反查（不走适配器的读路径）。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/81-valid.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C3", "values": [
+      ["姓名", "部门", "状态"],
+      ["张三", "研发", "在职"],
+      ["李四", "市场", "离职"]
+  ] } },
+
+  { "op": "excel.validation", "args": { "range": "C2:C10", "type": "list", "source": "在职,离职,试用" } },
+
+  { "op": "excel.merge", "args": { "range": "A5:C5", "value": "本表由 HTA 基准生成" } },
+
+  { "op": "excel.comment", "args": { "cell": "B2", "text": "这里是批注：研发部" } },
+
+  { "op": "excel.hyperlink", "args": { "cell": "A3", "address": "https://example.com/hta", "text": "示例站点" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/81-valid.xlsx" } },
+
+  { "op": "excel.com", "args": { "steps": [
+      "ActiveSheet",
+      { "get": "Range", "args": ["B2"] },
+      { "get": "Comment" },
+      "Text"
+  ] } }
+]

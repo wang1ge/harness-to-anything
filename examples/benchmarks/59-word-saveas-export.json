@@ -1,0 +1,16 @@
+// 基准 59：另存为 + 导出 PDF（同一份内容，两个产物）
+// 验收：59-copy.docx 与 59-copy.pdf 都存在，读回正文含标记句。
+// 考察：word.save 的 path 另存语义（原文件不被覆盖）与 export 的 PDF 通道。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/59-origin.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "HTA 59：这份文档要另存一份再导出 PDF。" } },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/59-copy.docx" },
+    "expect": { "file_exists": "artifacts/bench/59-copy.docx" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/59-copy.pdf" },
+    "expect": { "file_exists": "artifacts/bench/59-copy.pdf" } },
+
+  { "op": "word.read" }
+]

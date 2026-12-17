@@ -1,0 +1,29 @@
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["excel", "word"],
+        "steps": [
+          { "op": "excel.open", "args": { "path": "artifacts/bench/quarterly-orders.xlsx", "create": true } },
+          { "op": "excel.write", "args": { "range": "A1:C5", "values": [
+            ["地区", "单量", "金额"],
+            ["华东", 120, 36000],
+            ["华北", 90, 27000],
+            ["华南", 75, 22500],
+            ["西部", 40, 12000]
+          ] } },
+          { "op": "excel.read", "id": "data", "args": { "range": "A1:C5" } },
+          { "op": "excel.save", "args": {} },
+          { "op": "word.open", "args": { "path": "artifacts/bench/quarterly-report.docx", "create": true } },
+          { "op": "word.write", "args": {
+            "at": "start",
+            "text": "季度订单汇总\n表头：${data.rows[0][0]} / ${data.rows[0][1]} / ${data.rows[0][2]}\n第一行：${data.rows[1][0]}，${data.rows[1][1]} 单，${data.rows[1][2]} 元。\n结论：华东领先，西部待补。"
+          } },
+          { "op": "word.save", "args": {} },
+          { "op": "word.export", "args": { "path": "artifacts/bench/quarterly-report.pdf" } }
+        ]
+      }
+    }
+  ]
+}

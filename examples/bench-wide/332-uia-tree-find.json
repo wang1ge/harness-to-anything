@@ -1,0 +1,12 @@
+// 基准 332：控件树与按类型查找
+// 验收：tree 的深度受限输出里能看到 Document 节点；find 至少匹配到一个 Document。
+// 考察：tree 的 depth 截断、find 的选择器与 count 字段。
+[
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 } },
+
+  { "op": "uia.tree", "args": { "process": "notepad", "depth": 2 },
+    "expect": { "data_contains": "Document" } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document" },
+    "expect": { "data_matches": "\"count\":\\s*[1-9]" } }
+]

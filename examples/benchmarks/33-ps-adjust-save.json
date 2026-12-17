@@ -1,0 +1,20 @@
+// 基准 33：Photoshop 调色并另存（底色 → 亮度/对比度 → 文字 → 另存 PSD → 导出 PNG）
+// 验收：33-adjust.psd 与 33-adjust.png 都落盘。
+// 考察：ps.adjust 的 ActionManager 实现是否真的改了像素（不是空跑），以及 ps.save saveas 不改原文档路径。
+[
+  { "op": "ps.new", "args": { "width": 480, "height": 320, "name": "bench33-adjust" } },
+
+  { "op": "ps.fill", "args": { "color": "#2E4A6B", "target": "canvas" } },
+
+  { "op": "ps.adjust", "args": { "action": "brightness", "brightness": 25, "contrast": 10 } },
+
+  { "op": "ps.text", "args": { "content": "ADJUST", "size": 64, "color": "#FFD24A", "x": 40, "y": 200 } },
+
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/bench/33-adjust.psd" },
+    "expect": { "file_exists": "artifacts/bench/33-adjust.psd" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/33-adjust.png", "format": "png" },
+    "expect": { "file_exists": "artifacts/bench/33-adjust.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

@@ -1,0 +1,25 @@
+// 基准 48：命名区域——定义「销售额」指向明细列，再用 =SUM(销售额) 汇总
+// 定义后直接拿名字写公式，Excel 应自动算出 6700；读回定义也应回原名。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/48-name-range.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "Sheet1", "name": "明细" } },
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["地区", "品类", "金额"],
+      ["华东", "甲", 1000],
+      ["华北", "乙", 800],
+      ["华东", "丙", 1200],
+      ["华南", "甲", 600],
+      ["华北", "丁", 1500],
+      ["华东", "乙", 900],
+      ["华南", "丙", 700]
+  ] } },
+
+  { "op": "excel.name", "args": { "action": "define", "name": "销售额", "refers_to": "=明细!$C$2:$C$8" },
+    "expect": { "data_contains": "$C$2:$C$8" } },
+
+  { "op": "excel.write", "args": { "range": "E1:E2", "values": [["名称合计"], ["=SUM(销售额)"]] } },
+  { "op": "excel.calc", "args": { "range": "E2" },
+    "expect": { "data_contains": "6700" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/48-name-range.xlsx" } }
+]

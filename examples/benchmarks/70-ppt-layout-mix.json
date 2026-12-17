@@ -1,0 +1,26 @@
+// 基准 70：四种版式铺满再裁掉一页（title / title_content / 空白 / 再来一页）
+// 验收：70-layouts.pptx 落盘；最终 3 页；按名字填的占位符都读得回。
+// 考察：add_slide 的 layout 与 index、fill 按 name 定位、delete_slide 后页数变化。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/70-layouts.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "季度复盘" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "数据概览", "body": "营收上升\r成本持平" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "待删页", "body": "这一页跑完就删" } },
+
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": "title", "text": "数据概览（修订）" } },
+
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": "body", "text": "营收 +18%\r成本持平\r人力 +4 人" } },
+
+  { "op": "ppt.delete_slide", "args": { "index": 4 } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.save", "expect": { "file_exists": "artifacts/bench/70-layouts.pptx" } },
+
+  { "op": "ppt.info" }
+]

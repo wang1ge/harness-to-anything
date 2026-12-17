@@ -1,0 +1,40 @@
+// 基准 11：排序 + 自动筛选 + 用 COM 探可见单元格
+// 验收：sort 后按金额降序、filter 后可见 5 行、clear 后全部可见；产物可打开。
+// 考察：sort 会拒绝含公式的区域；filter 的 visibleRows 是"去表头"的行数；com 能否用来做交叉验证。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/11-sortfilter.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:D9", "values": [
+      ["客户", "城市", "金额", "状态"],
+      ["C01", "上海", 1200, "活跃"],
+      ["C02", "北京", 800, "流失"],
+      ["C03", "广州", 1500, "活跃"],
+      ["C04", "深圳", 450, "活跃"],
+      ["C05", "成都", 2000, "流失"],
+      ["C06", "杭州", 950, "活跃"],
+      ["C07", "武汉", 600, "流失"],
+      ["C08", "西安", 1350, "活跃"]
+  ] } },
+
+  { "op": "excel.read", "args": { "range": "A1:D9" } },
+
+  { "op": "excel.sort", "args": { "range": "A1:D9", "by": "C", "desc": true } },
+
+  { "op": "excel.read", "args": { "range": "A1:D9" } },
+
+  { "op": "excel.filter", "args": { "range": "A1:D9", "field": 4, "criteria": "活跃" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["A1:D9"] }, { "get": "SpecialCells", "args": [12] }, "Count" ]
+  } },
+
+  { "op": "excel.filter", "args": { "clear": true } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["A1:D9"] }, { "get": "SpecialCells", "args": [12] }, "Count" ]
+  } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.info", "expect": { "file_exists": "artifacts/bench/11-sortfilter.xlsx" } }
+]

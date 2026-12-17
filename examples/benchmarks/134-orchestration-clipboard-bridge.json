@@ -1,0 +1,28 @@
+// 编排：Excel 取数 → 剪贴板中转 → Word 写备忘录；剪贴板在脚本里同时承担「上一次操作」的证据。
+// 验收：10 步全过；剪贴板内容等于第三行第一个单元格拼上第二个；docx 里出现这行文字。
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["excel", "clipboard", "word"],
+        "steps": [
+          { "op": "excel.open", "args": { "path": "artifacts/bench/orch-bridge.xlsx", "create": true } },
+          { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+            ["客户", "回款日"],
+            ["甲客户", "3 月 5 日"],
+            ["乙客户", "3 月 20 日"]
+          ] } },
+          { "op": "excel.read", "id": "sheet", "args": { "range": "A2:B3" } },
+          { "op": "excel.save", "args": {} },
+          { "op": "clipboard.write", "args": { "text": "${sheet.rows[1][0]}：${sheet.rows[1][1]}" } },
+          { "op": "clipboard.read", "id": "clip", "args": {} },
+          { "op": "word.open", "args": { "path": "artifacts/bench/orch-memo.docx", "create": true } },
+          { "op": "word.write", "args": { "at": "start", "text": "回款提醒\n待跟：${clip.text}\n请周五前确认。" } },
+          { "op": "word.save", "args": {} }
+        ]
+      }
+    },
+    { "op": "clipboard.read", "args": {} }
+  ]
+}

@@ -1,0 +1,22 @@
+// 基准 50：Photoshop 图像变换 + 调色 + 另存（底色 → 水平翻转 → 去色 → 亮度对比度 → 另存 PSD → 导出）
+// 验收：50-image.psd 与 50-image.png 都落盘。
+// 考察：ps.image 的 flip、ps.adjust 的 desaturate/brightness（ActionManager 路径）、ps.save saveas 的格式推导。
+[
+  { "op": "ps.new", "args": { "width": 320, "height": 240, "name": "bench50-image" } },
+
+  { "op": "ps.fill", "args": { "color": "#1F6F5B", "target": "canvas" } },
+
+  { "op": "ps.image", "args": { "action": "flip", "direction": "h" } },
+
+  { "op": "ps.adjust", "args": { "action": "desaturate" } },
+
+  { "op": "ps.adjust", "args": { "action": "brightness", "brightness": 10, "contrast": 5 } },
+
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/bench/50-image.psd" },
+    "expect": { "file_exists": "artifacts/bench/50-image.psd" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/50-image.png" },
+    "expect": { "file_exists": "artifacts/bench/50-image.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

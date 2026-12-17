@@ -1,0 +1,12 @@
+// 基准 124：eval 返回数组与对象（结构化取值，不是字符串）
+// 验收：links 长度 = 5，首末链接的 href 对得上；meta 对象的两个字段可读。
+// 考察：browser.eval 的返回值经 CDP 序列化后仍是 JSON 结构，脚本里能直接当数组/对象用。
+// 前置：同名 .pre.ps1 写一个带 5 个链接的本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-124" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-links.html" } },
+  { "op": "browser.eval", "args": { "expression": "Array.from(document.querySelectorAll('a')).map(a => a.getAttribute('href'))" } },
+  { "op": "browser.eval", "args": { "expression": "({count: document.querySelectorAll('a').length, first: document.querySelector('a').textContent, title: document.title})" } },
+  { "op": "browser.text", "args": { "contains": "链接页" } },
+  { "op": "browser.close", "args": {} }
+]

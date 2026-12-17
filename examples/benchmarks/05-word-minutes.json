@@ -1,0 +1,19 @@
+// 基准 05：生成会议纪要（多段落 → 读回 → 查找关键词 → 导出 PDF）
+// 验收：正文含标题与三条结论；find「截止」命中；PDF 落盘。
+// 考察：word.write 的段落分隔、read 的返回形状、find 不区分大小写的语义。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/05-minutes.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "周会纪要（2026-12-10）\r时间：周三 14:00-15:00\r结论：\r1. Excel 能力面收口，通用出口可用。\r2. 微信读回暂缓，先做任务基准。\r3. 截止 12-17 提交基准报告。" } },
+
+  { "op": "word.write", "args": { "text": "附件：无。", "at": "end" } },
+
+  { "op": "word.read" },
+
+  { "op": "word.find", "args": { "text": "截止" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/05-minutes.pdf" },
+    "expect": { "file_exists": "artifacts/bench/05-minutes.pdf" } },
+
+  { "op": "word.save" }
+]

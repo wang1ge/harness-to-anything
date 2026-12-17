@@ -1,0 +1,15 @@
+// 基准 119：色相旋转 + 色调分离（posterize）+ 存 JPG
+// 验收：119-hue.jpg 落盘；文档仍有内容（layers 非空）；用 PS 自己的 colorSamplers 采底色，确认已被色相转过。
+// 考察：ps.adjust 在「文字层是活动层」时自动落到像素层（色相/饱和度在文字层上不可用，错误 8800），
+//       结果里回写 adjustedLayer；ps.eval 能读回像素并断言。
+[
+  { "op": "ps.new", "args": { "width": 400, "height": 300 } },
+  { "op": "ps.fill", "args": { "color": "#2288cc", "target": "canvas" } },
+  { "op": "ps.text", "args": { "content": "HUE-119", "size": 42, "color": "#ffffff" } },
+  { "op": "ps.adjust", "args": { "action": "hue", "hue": 60, "saturation": 20, "lightness": 0 } },
+  { "op": "ps.adjust", "args": { "action": "posterize", "levels": 5 } },
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/ps-cases/119-hue.jpg", "format": "jpg", "quality": 9 },
+    "expect": { "file_exists": "artifacts/ps-cases/119-hue.jpg" } },
+  { "op": "ps.eval", "args": { "script": "var d=app.activeDocument; d.colorSamplers.removeAll(); var s=d.colorSamplers.add([20,280]); var c=s.color; var r=c.rgb.red.value, g=c.rgb.green.value, b=c.rgb.blue.value; d.colorSamplers.removeAll(); var dist=Math.sqrt(Math.pow(r-34,2)+Math.pow(g-136,2)+Math.pow(b-204,2)); if(dist<40) throw new Error('底色仍是 #2288cc（dist='+dist.toFixed(1)+'），色相没生效'); 'sampled '+r+','+g+','+b+' dist='+dist.toFixed(1);" } },
+  { "op": "ps.layers", "args": { "depth": 2 } }
+]

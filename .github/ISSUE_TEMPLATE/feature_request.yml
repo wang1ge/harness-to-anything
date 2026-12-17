@@ -1,0 +1,40 @@
+name: Feature or new op
+description: Ask for a capability, a new app pack, or a change in behaviour
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: The task you want to automate
+      description: Describe the end-to-end task, not only the missing op. What does the user ask for, and what does the app have to do?
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Application
+      description: Which app and version (Excel 16.0.x, Illustrator 2024, a browser, …).
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What you tried
+      description: Existing ops, `com`/`ps.eval` steps, or a UIA sequence — and why they are not enough.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - New op in an existing pack
+        - New app pack
+        - CLI / protocol / permission model
+        - Docs or examples
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: The capability cannot be expressed with the existing guarded escape hatches (`com`, `ps.eval`, `uia`).
+          required: true

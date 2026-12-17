@@ -1,0 +1,11 @@
+// 基准 113：裁剪画布（crop 的 x/y/width/height 语义）
+// 验收：导出图的像素尺寸变成 300×200；导出成功。
+// 考察：ps.canvas 的 crop 是从左上角切一块（不是"按中心裁"），四个参数缺一不可。
+[
+  { "op": "ps.new", "args": { "width": 640, "height": 420 } },
+  { "op": "ps.fill", "args": { "color": "#20aa60", "target": "canvas" } },
+  { "op": "ps.text", "args": { "content": "CROP-113", "size": 44, "x": 60, "y": 150 } },
+  { "op": "ps.canvas", "args": { "action": "crop", "x": 100, "y": 80, "width": 300, "height": 200 } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/113-crop.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/113-crop.png" } }
+]

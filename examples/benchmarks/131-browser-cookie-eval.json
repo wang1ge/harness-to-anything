@@ -1,0 +1,12 @@
+// 基准 131：eval 读写 document.cookie（页面自设的会话状态）
+// 验收：setCookie 后 document.cookie 含 hta=131；同一页面里 localStorage 也能写读。
+// 考察：eval 在页面上下文里执行，能落 cookie/storage；返回结构化值。
+// 前置：同名 .pre.ps1 写一个空壳本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-131" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-blank.html" } },
+  { "op": "browser.eval", "args": { "expression": "document.cookie = 'hta=131; path=/'; localStorage.setItem('k131','v131'); document.cookie" } },
+  { "op": "browser.eval", "args": { "expression": "({cookie: document.cookie, ls: localStorage.getItem('k131')})" } },
+  { "op": "browser.text", "args": { "contains": "空白页" } },
+  { "op": "browser.close", "args": {} }
+]

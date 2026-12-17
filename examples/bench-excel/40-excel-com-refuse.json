@@ -1,0 +1,15 @@
+// 基准 40：com 的拒绝名单（负向）
+// Quit / Run / Evaluate 这类成员会让 Excel 退出或执行任意代码，excel.com 必须在调用前就拒。
+// 根上写好 expectError；被拒之后同一请求的后续 op 仍会执行（读 A1 照常返回）。
+{
+  "expectError": "excel.com 不允许",
+  "ops": [
+    { "op": "excel.open", "args": { "path": "artifacts/bench-excel/40-com-refuse.xlsx", "create": true, "overwrite": true } },
+    { "op": "excel.write", "args": { "range": "A1:A1", "values": [["ok"]] } },
+
+    { "op": "excel.com", "args": { "steps": [ { "get": "Application" } ], "call": { "name": "Quit" } } },
+
+    { "op": "excel.read", "args": { "range": "A1:A1" }, "expect": { "cell": "A1", "equals": "ok" } },
+    { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/40-com-refuse.xlsx" } }
+  ]
+}

@@ -1,0 +1,19 @@
+// 基准 41：记事本菜单栏（写字 → 编辑>全选 → 复制 → 剪贴板读回）
+// 验收：菜单路径能展开并激活（路径错会直接报错）；复制后剪贴板能读回文本（是否等于那句由人看）。
+// 考察：uia.menu 对经典菜单栏「先 Alt 再逐级」的处理，以及跨通道（UIA → clipboard）。
+// 前置：同名 .pre.ps1 起一个干净记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.tree", "args": { "process": "notepad", "depth": 2 } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "基准 41：这句要被菜单「全选」选中，再复制进剪贴板。",
+      "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.menu", "args": { "process": "notepad", "path": ["编辑", "全选"] } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+c" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

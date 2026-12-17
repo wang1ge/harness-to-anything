@@ -1,0 +1,42 @@
+// 基准 27：Excel 高频缺口四项——批注、超链接、页面设置；外加图表外观（样式/图例/数据标签）
+// 验收：批注读回正文；超链接地址读回；图表图例在底部（Legend.Position=-4107）且第一个系列 HasDataLabels=true。
+// 页面设置：有打印机时 Orientation=2（横向），没有打印机时 print 会软跳过并给出原因。
+// 插图（excel.picture）不在这里跑：本机是 Low 完整性，Excel 连 PNG/BMP 都“导入此文件时出错”
+//       并弹模态框把 COM 卡死；在普通桌面上再用 hta run 手工验证。
+// 考察：Range.AddComment/Hyperlinks.Add/PageSetup/Chart 样式图例数据标签的 COM 路径与参数顺序。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/27-extras.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B5", "values": [
+      ["月份", "销售额"],
+      ["2026-01", 128],
+      ["2026-02", 156],
+      ["2026-03", 142],
+      ["2026-04", 198]
+  ] } },
+
+  { "op": "excel.comment", "args": { "cell": "C3", "text": "下周复核" } },
+
+  { "op": "excel.comment", "args": { "cell": "C3", "action": "read" }, "expect": { "text": "下周复核" } },
+
+  { "op": "excel.hyperlink", "args": { "cell": "A7", "address": "https://example.com", "text": "示例站点" } },
+
+  { "op": "excel.print", "args": { "orientation": "landscape", "paper": "A4", "fit_to_width": 1, "center": true } },
+
+  { "op": "excel.chart", "args": {
+      "range": "A1:B5", "type": "column", "title": "月度销售额", "at": "D10",
+      "style": 10, "legend": "bottom", "data_labels": true
+  } },
+
+  { "op": "excel.com", "args": { "steps": [ "ActiveSheet", "Comments", "Count" ] } },
+
+  { "op": "excel.com", "args": { "steps": [ "ActiveSheet", "Hyperlinks", { "get": "Item", "args": [1] }, "Address" ] } },
+
+  { "op": "excel.com", "args": { "steps": [ "ActiveSheet", "ChartObjects", { "get": "Item", "args": [1] }, "Chart", "Legend", "Position" ] } },
+
+  { "op": "excel.com", "args": { "steps": [ "ActiveSheet", "ChartObjects", { "get": "Item", "args": [1] }, "Chart", "SeriesCollection", { "get": "Item", "args": [1] }, "HasDataLabels" ] } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.info", "expect": { "file_exists": "artifacts/bench/27-extras.xlsx" } }
+]

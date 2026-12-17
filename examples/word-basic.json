@@ -1,0 +1,20 @@
+// Word 通路最小闭环：新建 → 写入 → 读回 → 查找替换 → 导出 PDF → 保存
+// 跑法：hta run examples/word-basic.json --allow-write
+[
+  { "op": "word.open", "args": { "path": "artifacts/word-demo.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "HTA 的 Word 通路演示。\r这是一份草案，用来验证写入、读取、替换和导出。" } },
+
+  { "op": "word.read" },
+
+  { "op": "word.find", "args": { "text": "草案" } },
+
+  { "op": "word.replace", "args": { "find": "草案", "replace": "定稿", "all": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.export", "args": { "path": "artifacts/word-demo.pdf" },
+    "expect": { "file_exists": "artifacts/word-demo.pdf" } },
+
+  { "op": "word.save" }
+]

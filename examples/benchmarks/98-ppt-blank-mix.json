@@ -1,0 +1,13 @@
+// 基准 98：空白页 + 标题页混排（空白页没有占位符 → 只要有内容页可填）
+// 验收：读回四页，第 1 页是空白页（无文字），第 2 页有标题。
+// 考察：blank 版式不建占位符，read 对空页返回空列表而不是报错。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/98-mix.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "空白后的标题页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "内容页", "body": "正文" } },
+  { "op": "ppt.read", "args": {} },
+  { "op": "ppt.save" },
+  { "op": "ppt.info" }
+]

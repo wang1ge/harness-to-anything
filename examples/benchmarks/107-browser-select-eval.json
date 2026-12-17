@@ -1,0 +1,15 @@
+// 基准 107：两个下拉 + 一个文本域，选完用 eval 一次性把状态读出来
+// 验收：eval 返回的 JSON 里 city=sz、level=L3、note 含"备注已填"。
+// 考察：browser.select 对多个 select 的顺序独立性；fill 对 textarea；eval 返回对象的序列化。
+// 前置：同名 .pre.ps1 写本地表单页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-107" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-picks.html" } },
+  { "op": "browser.select", "args": { "selector": "#city", "value": "sz" } },
+  { "op": "browser.select", "args": { "selector": "#level", "value": "L3" } },
+  { "op": "browser.fill", "args": { "selector": "#note", "text": "备注已填-107" } },
+  { "op": "browser.click", "args": { "selector": "#ok" } },
+  { "op": "browser.eval", "args": { "expression": "(()=>({city:document.querySelector('#city').value,level:document.querySelector('#level').value,note:document.querySelector('#note').value,echo:document.querySelector('#out').textContent}))()" } },
+  { "op": "browser.text", "args": { "contains": "sz/L3" } },
+  { "op": "browser.close", "args": {} }
+]

@@ -1,0 +1,12 @@
+// 基准 128：多行文本一次输入（\r\n 落成真换行）
+// 验收：三行都进窗口；全选复制后剪贴板里三行都在（换行没被吞）。
+// 考察：uia.type 走 SendInput 逐字符发，\r 与 \n 的处理不能吞行；剪贴板是第二证据。
+// 前置/后置：同名 .pre.ps1 / .post.ps1 管记事本。
+[
+  { "op": "uia.type", "args": { "text": "LINE-1\r\nLINE-2\r\nLINE-3", "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } },
+  { "op": "uia.keys", "args": { "keys": "ctrl+a", "process": "notepad" } },
+  { "op": "uia.copy", "args": { "process": "notepad" } },
+  { "op": "clipboard.read", "args": { "format": "text" } },
+  { "op": "uia.find", "args": { "name": "*", "type": "Text", "process": "notepad" } }
+]

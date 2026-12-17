@@ -1,0 +1,33 @@
+// 基准 04：公式 → 重算 → 导出 PDF（不依赖 Office 的导出通道）
+// 验收：SUM/AVERAGE/COUNTIF 三处结果正确（55 / 13.75 / 2），PDF 落盘。
+// 考察：write 写 "=..." 就是公式、calc 之后值才可读、export_pdf 优先 LibreOffice。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/04-formula.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B6", "values": [
+      ["部门", "人数"],
+      ["研发", 20],
+      ["销售", 12],
+      ["测试", 8],
+      ["运营", 15],
+      ["合计", "=SUM(B2:B5)"]
+  ] } },
+
+  { "op": "excel.write", "args": { "range": "D1:E4", "values": [
+      ["指标", "值"],
+      ["平均人数", "=AVERAGE(B2:B5)"],
+      ["研发+测试", "=B2+B4"],
+      ["含「部」的部门数", "=COUNTIF(A2:A5,\"*部*\")"]
+  ] } },
+
+  { "op": "excel.calc", "args": { "range": "B1:E6" } },
+
+  { "op": "excel.read", "args": { "range": "B6:B6" }, "expect": { "cell": "B6", "equals": 55 } },
+
+  { "op": "excel.read", "args": { "range": "E2:E4" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench/04-formula.pdf", "engine": "auto" },
+    "expect": { "file_exists": "artifacts/bench/04-formula.pdf" } },
+
+  { "op": "excel.save" }
+]

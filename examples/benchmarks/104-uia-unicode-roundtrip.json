@@ -1,0 +1,15 @@
+// 基准 104：中文 + emoji 走键盘输入、复制到剪贴板、再从剪贴板粘贴回来
+// 验收：clipboard.read 的文本等于刚输入的内容；粘贴后 read 里仍能看到 emoji 与中文。
+// 考察：uia.type 的 Unicode 输入（SendInput vs 逐字符）、uia.copy/paste 与 clipboard 包的保真度。
+// 前置：同名 .pre.ps1 起干净记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "中文🙂emoji‑104", "verify": "visible", "verify_timeout": 2000 } },
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+  { "op": "uia.copy", "args": { "process": "notepad", "timeout": 2000 } },
+  { "op": "clipboard.read", "args": { "format": "text" } },
+  { "op": "clipboard.write", "args": { "text": "剪贴板替换-104" } },
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+  { "op": "uia.paste", "args": { "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

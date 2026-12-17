@@ -1,0 +1,12 @@
+// 基准 336：只读地报告窗口状态
+// 验收：window 返回 pid/hwnd/visible/title，且窗口是可见的。
+// 考察：window 的只读字段（foreground/visible/minimized/offscreen）不改动任何东西。
+[
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 } },
+
+  { "op": "uia.window", "args": { "process": "notepad" },
+    "expect": { "data_contains": "\"visible\":true" } },
+
+  { "op": "uia.window", "args": { "process": "notepad" },
+    "expect": { "data_matches": "\"hwnd\":\\s*[1-9]" } }
+]

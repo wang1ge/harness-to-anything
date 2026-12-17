@@ -1,0 +1,19 @@
+// 本地站用例 02：列表翻页（第 1 页 → 点下一页 → 断言第 2 页条目 → eval 数条数）
+// 验收：正文出现「第二页条目：VPN 连不上」；eval 返回第 2 页的 li 数量 = 2。
+// 考察：链接点击引起的导航、导航后的上下文是否跟着换页。
+// 前置：先跑 examples/web-cases/local-site/setup.ps1。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-local-02" } },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\local-site\\list.html" } },
+
+  { "op": "browser.text", "args": { "contains": "第一条：打印机驱动缺失" } },
+
+  { "op": "browser.click", "args": { "selector": "#next" } },
+
+  { "op": "browser.text", "args": { "contains": "第二页条目：VPN 连不上" } },
+
+  { "op": "browser.eval", "args": { "expression": "document.querySelectorAll('#items li').length" } },
+
+  { "op": "browser.close", "args": {} }
+]

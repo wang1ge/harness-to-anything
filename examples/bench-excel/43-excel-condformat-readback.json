@@ -1,0 +1,34 @@
+// 基准 43：条件格式不只看返回值，用 com 读 FormatConditions 的条数与类型
+// Type=1 是 xlCellValue（按单元格数值比较）；clear=true 之后条数归零。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/43-condformat-readback.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.write", "args": { "range": "A1:B6", "values": [
+      ["客户", "回款"],
+      ["甲公司", 120],
+      ["乙公司", 260],
+      ["丙公司", 380],
+      ["丁公司", 90],
+      ["戊公司", 310]
+  ] } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B6", "rule": "greater", "value": 250, "fill": "#FFC7CE" },
+    "expect": { "data_matches": "\"count\":\\s*1" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "Range", "args": ["B2"] }, { "get": "FormatConditions" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*1" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "Range", "args": ["B2"] }, { "get": "FormatConditions" },
+                 { "get": "Item", "args": [1] }, { "get": "Type" } ] },
+    "expect": { "data_matches": "\"value\":\\s*1" } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B6", "clear": true } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "Range", "args": ["B2"] }, { "get": "FormatConditions" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*0" } },
+
+  { "op": "excel.read", "args": { "range": "B4" }, "expect": { "data_contains": "380" } },
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/43-condformat-readback.xlsx" } }
+]

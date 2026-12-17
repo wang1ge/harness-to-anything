@@ -1,0 +1,17 @@
+// 基准 90：中文标点 + 制表符 + 长段落
+// 验收：标点与制表符原样保留；words 大于 100；导出 PDF。
+// 考察：write 对大段中文（约 1 200 字）不截断；`\t` 在 Word 里是制表位不是字面字符；
+//       info.words 在长文上的计数（中文按词切分）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/90-long.docx", "create": true } },
+
+  { "op": "word.write", "args": { "text": "【测试项】\t中文标点：。，、；：「」『』（）——……\r\n这是一段用于验证长文写入的正文，内容重复若干次以接近一千二百字。打印机驱动、浏览器自动化、办公文档处理三件事都可以由同一套命令驱动，调用方只需要描述做什么，而不必关心 COM、UIA、CDP 的差异。\r\n为了避免只测到短文本，这里把同一段文字重复两次，确保字数统计与导出都能在长文上工作。打印机驱动、浏览器自动化、办公文档处理三件事都可以由同一套命令驱动，调用方只需要描述做什么，而不必关心 COM、UIA、CDP 的差异。" } },
+
+  { "op": "word.read", "args": {} },
+
+  { "op": "word.info", "args": {} },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/90-long.docx" }, "expect": { "file_exists": "artifacts/bench/90-long.docx" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/90.pdf" }, "expect": { "file_exists": "artifacts/bench/90.pdf" } }
+]

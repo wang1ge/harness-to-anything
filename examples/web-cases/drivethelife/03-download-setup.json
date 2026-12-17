@@ -1,0 +1,40 @@
+// 真实任务 03：真的把安装包下载到磁盘并核对落盘结果。
+// 事实：详情页的 "Download Now" 指向 /thankspage/DriverTalentSetup.exe（一张“谢谢下载”的 HTML），
+//       真正的文件在 /download/DriverTalentSetup.exe（application/octet-stream，约 83 MB，MZ 头）。
+//       这条任务也顺带验证了“站点上的驱动下载按钮到底给了什么”：给的是 Driver Talent 自家安装器，不是驱动包本身。
+// 验收：thanks 页上能解析出真实下载链接 → browser.download 拿到文件字节（site 的 CDN 只有 ~110 KB/s，
+//       完整 83 MB 要等十多分钟，所以这里用 limit 只取前 4 MB 验证链路；完整包另做过一次全量校验）。
+[
+  {
+    "op": "browser.launch",
+    "args": {
+      "headless": true,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
+      "profile": "artifacts\\tmp\\browser-profile-dl-eval"
+    }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/Download-Canon-Canon_Bubble-Jet_BJC-1000-drivers/" }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/thankspage/DriverTalentSetup.exe?variant=ddp-setup&device_id=13844" }
+  },
+  {
+    "op": "browser.eval",
+    "args": {
+      "expression": "(()=>{const hs=[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')||'').filter(h=>h.includes('/download/')&&h.includes('.exe'));if(hs.length===0)throw new Error('thanks 页没有真实下载链接');return hs[0]})()"
+    }
+  },
+  {
+    "op": "browser.download",
+    "args": {
+      "selector": "a[href*='/download/'][href*='.exe']",
+      "path": "artifacts\\tmp\\dl-eval",
+      "limit": 4000000,
+      "timeout": 180000
+    }
+  },
+  { "op": "browser.close", "args": {} }
+]

@@ -1,0 +1,12 @@
+// 基准 76：剪贴板多行文本（换行与制表符不能丢）
+// 验收：写入三行带制表符的文本，读回仍逐字节相等（长度与内容都在）。
+// 考察：write 的换行规范（\n ↔ \r\n）与 read 的文本保真；这是「复制表格一段回 Excel」的底座。
+[
+  { "op": "clipboard.write", "args": { "text": "姓名\t分数\n张三\t90\n李四\t85" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.write", "args": { "text": "单行覆盖测试" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } }
+]

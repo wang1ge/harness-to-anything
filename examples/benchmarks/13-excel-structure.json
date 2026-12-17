@@ -1,0 +1,62 @@
+// 基准 13：工作表增/改名/切换、列宽两写法、冻结、合并、下拉校验、定义名称
+// 验收：info 里工作表是 [数据, 统计] 且活动表是 统计；Names.Count=1；合并区是 $A$6:$C$6。
+// 考察：sheet rename 走的是先按 sheet 取旧表；widths 对象写法与 autofit 互斥；validation 三项清单。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/13-structure.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "数据" } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "汇总" } },
+
+  { "op": "excel.sheet", "args": { "action": "delete", "sheet": "Sheet1" } },
+
+  { "op": "excel.write", "args": { "sheet": "数据", "range": "A1:B4", "values": [
+      ["指标", "数值"],
+      ["客户数", 128],
+      ["订单数", 342],
+      ["收入", 98600]
+  ] } },
+
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "汇总", "name": "统计" } },
+
+  { "op": "excel.info" },
+
+  { "op": "excel.sheet", "args": { "action": "select", "sheet": "统计" } },
+
+  { "op": "excel.write", "args": { "sheet": "统计", "range": "A1:C4", "values": [
+      ["项目", "预算", "实际"],
+      ["市场", 50000, 48000],
+      ["研发", 80000, 95000],
+      ["运营", 30000, 27600]
+  ] } },
+
+  { "op": "excel.width", "args": { "sheet": "统计", "cols": "A:C", "autofit": true } },
+
+  { "op": "excel.width", "args": { "sheet": "统计", "widths": { "A": 18, "B": 14, "C": 14 } } },
+
+  { "op": "excel.freeze", "args": { "sheet": "统计", "cell": "A2" } },
+
+  { "op": "excel.merge", "args": { "sheet": "统计", "range": "A6:C6", "center": true } },
+
+  { "op": "excel.validation", "args": { "sheet": "统计", "range": "B5", "list": ["高", "中", "低"] } },
+
+  { "op": "excel.name", "args": { "name": "本期总额", "refers_to": "统计!$C$2" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveWorkbook", "Names", "Count" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["A6"] }, "MergeArea", "Address" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["B5"] }, "Validation", "Formula1" ]
+  } },
+
+  { "op": "excel.read", "args": { "sheet": "统计", "range": "A1:C4" } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.info", "expect": { "file_exists": "artifacts/bench/13-structure.xlsx" } }
+]

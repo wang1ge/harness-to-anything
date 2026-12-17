@@ -1,0 +1,265 @@
+{
+  "app": "uia",
+  "title": "通用 UI Automation（任意桌面软件兜底通道）",
+  "transport": "uia",
+  "version": "*",
+  "ops": {
+    "tree": {
+      "tier": "read",
+      "layer": "L1",
+      "desc": "把目标窗口的控件树按层打印出来（只留有名字/AutomationId 的节点，最多 300 条）；每个节点带稳定 ref，可直接用于 click/type/read/wait。不带 process/title 时列出桌面上所有顶层窗口",
+      "params": {
+        "process": "进程名，如 notepad",
+        "title": "窗口标题，支持 * 通配",
+        "winclass": "可选：窗口类名过滤（支持 * ?），如 Qt51514QWindowIcon",
+        "depth": "从根往下的层数，默认 3",
+        "all": "true 时连无名节点也输出",
+        "ref": "以某个节点为根看子树（ref 来自上一次 tree/find）"
+      },
+      "example": "uia.tree process=notepad depth=3",
+      "caps": [
+        "uia"
+      ]
+    },
+    "window": {
+      "tier": "read",
+      "layer": "L1",
+      "desc": "只读地报告目标窗口状态：是否在前台、是否可见、是否最小化。用来在发键盘前区分「窗口在前台」和「在后台」，本身不改任何东西",
+      "params": {
+        "process": "进程名",
+        "title": "窗口标题",
+        "hwnd": "直接给窗口句柄（可选）"
+      },
+      "example": "uia.window process=notepad",
+      "caps": [
+        "uia"
+      ]
+    },
+    "find": {
+      "tier": "read",
+      "layer": "L1",
+      "desc": "按选择器找控件，返回序号、类型、名字、AutomationId、稳定性 ref、是否可见/可用",
+      "params": {
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "控件名（支持 * 通配）",
+        "type": "控件类型，如 Button/MenuItem/Edit",
+        "id": "AutomationId",
+        "class": "ClassName",
+        "index": "第几个匹配，默认 0",
+        "ref": "直接按 ref 取这一个控件"
+      },
+      "example": "uia.find process=notepad type=MenuItem name=*保存*",
+      "caps": [
+        "uia"
+      ]
+    },
+    "click": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "对控件执行语义动作：依次尝试 Invoke / Toggle / SelectionItem / ExpandCollapse",
+      "params": {
+            "verify": "动作后校验：closed（窗口消失）/ visible / text（配合 verify_text），不通过就报错",
+            "verify_text": "verify=text 时的期望文本，默认取 text 参数",
+            "verify_timeout": "verify 的等待毫秒数，默认 3000",
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "控件名",
+        "type": "控件类型",
+        "id": "AutomationId",
+        "index": "第几个匹配",
+        "ref": "上一次 tree/find 给出的稳定 ref"
+      },
+      "example": "uia.click process=notepad name=*保存* type=MenuItem",
+      "caps": [
+        "uia",
+        "input"
+      ]
+    },
+    "type": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "给输入框设值：优先 ValuePattern；控件不支持时，若目标窗口在前台则用键盘输入（Unicode SendInput）；整窗自绘应用（微信）必须用 focus_keys 先聚焦输入框，否则直接拒绝",
+      "params": {
+            "verify": "动作后校验：closed（窗口消失）/ visible / text（配合 verify_text），不通过就报错",
+            "verify_text": "verify=text 时的期望文本，默认取 text 参数",
+            "verify_timeout": "verify 的等待毫秒数，默认 3000",
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "控件名",
+        "id": "AutomationId",
+        "text": "要写入的文本",
+        "ref": "上一次 tree/find 给出的稳定 ref",
+        "focus_keys": "打字前先发的按键（如 ctrl+f 打开搜索框）；微信这类整窗自绘进程必须给，否则拒绝盲打",
+        "unsafe": "等于 true 时允许对整窗自绘进程盲打（会把字打到当前有焦点的输入框，慎用）",
+        "focus_wait": "发完 focus_keys 后等多少毫秒再打字（默认 600）；微信搜索框约 300–600ms 就绪",
+        "foreground": "false 时不自动切前台：目标窗口不在前台就直接报错（默认 true，会先抢前台再发键）"
+      },
+      "example": "{\"op\":\"uia.type\",\"args\":{\"process\":\"Weixin\",\"focus_keys\":\"ctrl+f\",\"text\":\"母婴群\"}}",
+      "caps": [
+        "input"
+      ]
+    },
+    "read": {
+      "tier": "read",
+      "layer": "L1",
+      "desc": "读控件内容：ValuePattern → TextPattern → Name 依次回退",
+      "params": {
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "控件名",
+        "id": "AutomationId",
+        "type": "控件类型",
+        "ref": "上一次 tree/find 给出的稳定 ref"
+      },
+      "example": "uia.read process=notepad id=15",
+      "caps": [
+        "uia"
+      ]
+    },
+    "keys": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "发按键/组合键。目标窗口不在前台时先切到前台（切不过去直接报错，绝不盲打）；给了 name/type/id/ref 时先把该控件设为焦点。esc / alt+f4 / win 默认拒绝，需 unsafe=true",
+      "params": {
+            "verify": "动作后校验：closed（窗口消失）/ visible / text（配合 verify_text），不通过就报错",
+            "verify_text": "verify=text 时的期望文本，默认取 text 参数",
+            "verify_timeout": "verify 的等待毫秒数，默认 3000",
+        "process": "进程名",
+        "title": "窗口标题",
+        "keys": "按键序列，如 ctrl+s、alt+f4、ctrl+a, del",
+        "name": "可选：先聚焦的控件名",
+        "type": "可选：先聚焦的控件类型",
+        "ref": "可选：先聚焦的控件 ref",
+        "delay": "每个动作之间的毫秒数，默认 25",
+        "unsafe": "危险键（esc / alt+f4 / win 组合）默认拒绝；确认要发传 true",
+        "foreground": "false 时不自动切前台：目标窗口不在前台就直接报错（默认 true，会先抢前台再发键）"
+      },
+      "example": "uia.keys process=notepad keys=ctrl+end",
+      "caps": [
+        "input"
+      ]
+    },
+    "menu": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "按菜单路径逐级展开并激活最后一项；弹出菜单落在同进程的 #32768 窗口里也能找到。经典菜单栏会自动先按 Alt",
+      "params": {
+            "verify": "动作后校验：closed（窗口消失）/ visible / text（配合 verify_text），不通过就报错",
+            "verify_text": "verify=text 时的期望文本，默认取 text 参数",
+            "verify_timeout": "verify 的等待毫秒数，默认 3000",
+        "process": "进程名",
+        "title": "窗口标题",
+        "path": "菜单路径，数组 [\"文件\",\"另存为\"] 或字符串 \"文件>另存为\"",
+        "index": "最后一级同名菜单项取第几个，默认 0",
+        "type": "可选：菜单项控件类型，默认 MenuItem",
+        "foreground": "false 时不自动切前台：目标窗口不在前台就直接报错（默认 true，会先抢前台再发键）"
+      },
+      "example": "uia.menu process=notepad path=文件>新建",
+      "caps": [
+        "uia"
+      ]
+    },
+    "wait": {
+      "tier": "read",
+      "layer": "L1",
+      "desc": "等界面变化：等控件出现/消失/可用/禁用，或等文本、值匹配；返回等了多久和命中的控件",
+      "params": {
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "控件名",
+        "type": "控件类型",
+        "id": "AutomationId",
+        "ref": "稳定 ref",
+        "for": "exists（默认）/gone/enabled/disabled/text/value",
+        "text": "for=text/value 时的期望值",
+        "exact": "true 时全等，默认包含匹配",
+        "normalize": "匹配前归一化文本：none（默认）/ count_suffix（去掉标题末尾的「(5)」这类未读数）",
+        "min": "至少匹配几个，默认 1",
+        "timeout": "超时毫秒数，默认 5000",
+        "interval": "轮询间隔毫秒数，默认 150"
+      },
+      "example": "uia.wait process=notepad type=Document for=text text=hello timeout=3000",
+      "caps": [
+        "uia"
+      ]
+    },
+    "copy": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "对目标窗口发 Ctrl+C，并等剪贴板序号变化（默认最多 1500 ms）；返回 seq 与 changed。自绘窗口读不回文本时，这是确认「真的复制到东西」的唯一可靠信号",
+      "params": {
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "可选：先聚焦的控件名",
+        "type": "可选：先聚焦的控件类型",
+        "ref": "可选：先聚焦的控件 ref",
+        "timeout": "等剪贴板变化的超时毫秒数，默认 1500",
+        "interval": "轮询间隔毫秒数，默认 40",
+        "foreground": "false 时不自动切前台：目标窗口不在前台就直接报错（默认 true，会先抢前台再发键）"
+      },
+      "example": "uia.copy process=notepad",
+      "caps": [
+        "clipboard",
+        "input"
+      ]
+    },
+    "paste": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "对目标窗口发 Ctrl+V（把当前剪贴板内容贴进去）；返回剪贴板 seq。配合 clipboard.read 先确认剪贴板内容",
+      "params": {
+        "process": "进程名",
+        "title": "窗口标题",
+        "name": "可选：先聚焦的控件名",
+        "type": "可选：先聚焦的控件类型",
+        "ref": "可选：先聚焦的控件 ref",
+        "delay": "按键之间的毫秒数，默认 25",
+        "foreground": "false 时不自动切前台：目标窗口不在前台就直接报错（默认 true，会先抢前台再发键）"
+      },
+      "example": "uia.paste process=notepad",
+      "caps": [
+        "clipboard",
+        "input"
+      ]
+    },
+    "chat": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "搜索会话 → 进入 → （可选）发一条消息，一次做完。拆成多条 op 时中间任何停顿都可能让会话被切走，消息就发错地方了",
+      "params": {
+            "verify": "动作后校验：closed（窗口消失）/ visible / text（配合 verify_text），不通过就报错",
+            "verify_text": "verify=text 时的期望文本，默认取 text 参数",
+            "verify_timeout": "verify 的等待毫秒数，默认 3000",
+        "chat": "要搜索并进入的会话名（必填）",
+        "message": "进入后要发的消息；省略则只进会话",
+        "focus_wait": "按下 Ctrl+F 后等搜索框就绪的毫秒数（默认 800）",
+        "settle": "回车进会话后等消息框拿到焦点的毫秒数（默认 400）",
+        "process": "进程名，如 Weixin",
+        "title": "窗口标题子串",
+        "foreground": "false 时不自动切前台：目标窗口不在前台就直接报错（默认 true，会先抢前台再发键）"
+      },
+      "example": "uia.chat process=Weixin chat=母婴群 message=你好",
+      "caps": [
+        "uia",
+        "input"
+      ]
+    },
+    "launch": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "启动一个程序，顺带解决「什么时候该关」：已经开着就复用它、收尾也不关（返回 reused=true）；本来没开才启动，并记成「本次拉起」，一个请求结束时只关这些自己拉起来的窗口（先请它正常退，弹「是否保存」选不保存，超时才强制结束）。用户自己开的窗口一个都不碰",
+      "params": {
+        "exe": "可执行文件，如 notepad.exe 或 C:\\Tools\\app.exe（支持 %ENV%）",
+        "args": "可选：命令行参数",
+        "process": "可选：进程名，默认取 exe 的文件名",
+        "title": "可选：窗口标题（支持 * 通配），用来认领/复用的更精确",
+        "wait": "等窗口出现的毫秒数，默认 10000"
+      },
+      "example": "uia.launch exe=notepad.exe",
+      "caps": [
+        "uia"
+      ]
+    }
+  }
+}

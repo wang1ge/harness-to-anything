@@ -1,0 +1,11 @@
+// 基准 106：正文截断（text 的 max 参数 → 长度受限但仍是正文开头）
+// 验收：第一次 max=300 返回不超过 300 字；第二次全文命中末尾标记。
+// 考察：browser.text 的 max 是"截断返回"而不是"只读前 N 个节点"，截断后仍要能 contains 断言。
+// 前置：同名 .pre.ps1 写一个 3 000 字的本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-106" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-long.html" } },
+  { "op": "browser.text", "args": { "max": 300 } },
+  { "op": "browser.text", "args": { "contains": "末尾标记-106" } },
+  { "op": "browser.close", "args": {} }
+]

@@ -1,0 +1,18 @@
+// 基准 69：大小写敏感的替换 + 再查证（只换精确匹配，其余保留）
+// 验收：69-replace.docx / 69-replace.pdf 落盘；ACME 全部替换、Acme 保留。
+// 考察：word.replace 的 case 参数与 all 默认值；替换后再 find 验证残留。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/69-replace.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "ACME 公司 2026 年营收 1.2 亿。\r合作方 Acme 需要单独复核。\rACME 与 Acme 是两家。" } },
+
+  { "op": "word.replace", "args": { "find": "ACME", "replace": "华信", "all": true, "case": true } },
+
+  { "op": "word.find", "args": { "text": "Acme", "case": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.save", "expect": { "file_exists": "artifacts/bench/69-replace.docx" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/69-replace.pdf" }, "expect": { "file_exists": "artifacts/bench/69-replace.pdf" } }
+]

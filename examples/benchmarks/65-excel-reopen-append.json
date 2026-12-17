@@ -1,0 +1,26 @@
+// 基准 65：保存后重新打开再追加（新建 → 写 → 存 → 关档重开 → 续写 → 再存）
+// 验收：65-reopen.xlsx 落盘；重开后读回原数据仍在。
+// 考察：excel.open 对已有文件的行为、excel.save 就地保存、write 追加到已有区域下方。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/65-reopen.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+      ["月份", "销量"],
+      ["一月", 120],
+      ["二月", 135]
+  ] } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.open", "args": { "path": "artifacts/bench/65-reopen.xlsx", "create": false } },
+
+  { "op": "excel.read", "args": { "range": "A1:B3" } },
+
+  { "op": "excel.write", "args": { "range": "A4:B4", "values": [["三月", 150]] } },
+
+  { "op": "excel.calc", "args": { "range": "B2:B4" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/65-reopen.xlsx" } },
+
+  { "op": "excel.read", "args": { "range": "A1:B4" } }
+]

@@ -1,0 +1,34 @@
+{
+  "total": 100,
+  "needReorder": 17,
+  "low": 13,
+  "normal": 70,
+  "totalValue": 2394703.19,
+  "byCategory": {
+    "电子配件": {
+      "count": 20,
+      "value": 452579.88
+    },
+    "办公用品": {
+      "count": 20,
+      "value": 456685.62
+    },
+    "家居日用": {
+      "count": 20,
+      "value": 402047.64
+    },
+    "户外运动": {
+      "count": 20,
+      "value": 657922.76
+    },
+    "食品饮料": {
+      "count": 20,
+      "value": 425467.29
+    }
+  },
+  "lookupId": "P0042",
+  "lookupName": "办公用品商品042",
+  "lookupSupplier": "供应商G",
+  "lookupStock": 187,
+  "lookupPrice": 86.48
+}

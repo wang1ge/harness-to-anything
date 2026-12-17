@@ -1,0 +1,21 @@
+// 基准 36：长篇多段文档（12 段 → info 统计 → 中段查找 → 导出 PDF）
+// 验收：info 能给出页数/字数；find 命中第 9 段才有的词；PDF 落盘。
+// 考察：word.write 的 \r 分段在长文本下是否稳定，info 的统计是否跟着变。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/36-long.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "第一章 背景\r本系统把桌面操作收敛成可复跑的 op，供自动化与评测共用。\r第二章 目标\r一次任务只做一件事，失败要能归因。\r第三章 方法\r五个通道各自封装，统一 run/expect 协议。\r第四章 风险\r前台窗口被抢占、Office 掉出 ROT、锁屏都会让任务失败。\r第五章 结论\r先把基准跑厚，再谈编排与分发。\r第六章 附录\r关键字：雪豹协议只在第九章出现。" } },
+
+  { "op": "word.info" },
+
+  { "op": "word.find", "args": { "text": "雪豹协议" } },
+
+  { "op": "word.write", "args": { "text": "第九章 补充\r雪豹协议用于标记跨包的组合任务。", "at": "end" } },
+
+  { "op": "word.info" },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/36-long.pdf" },
+    "expect": { "file_exists": "artifacts/bench/36-long.pdf" } },
+
+  { "op": "word.save" }
+]

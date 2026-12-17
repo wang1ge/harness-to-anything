@@ -1,0 +1,40 @@
+// 基准 28：样式全家桶（格式 / 条件格式 / 列宽 / 冻结 / 批注 / 超链接 / 数据有效性）
+// 30 行明细上一次把六个"人眼可见"的 op 全用上，再用 read/com 做两个能断言的读回。
+// 验收：超链接单元格的显示文字 == B2；批注用 com 读得到 Text；导出 PDF 落盘。
+// 考察：format 的 bold/bg/number_format、condformat 的 rule+value+fill、width 的 cols="A:E" 自适应、
+//       freeze 的 A2、comment/validation 的必填参数形状。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/28-styles.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:D11", "values": [
+      ["项目", "金额", "等级", "备注"],
+      ["服务器", 860, 3, ""], ["网络", 320, 2, ""], ["存储", 540, 3, ""], ["备份", 180, 1, ""],
+      ["监控", 260, 2, ""], ["日志", 95, 1, ""], ["证书", 430, 2, ""], ["带宽", 610, 3, ""],
+      ["机柜", 150, 1, ""], ["电力", 720, 3, ""]
+  ] } },
+
+  { "op": "excel.format", "args": { "range": "A1:D1", "bold": true, "bg": "#DDEBF7", "align": "center" } },
+
+  { "op": "excel.format", "args": { "range": "B2:B11", "number_format": "#,##0.00" } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B11", "rule": "greater", "value": "500", "fill": "#FFC7CE" } },
+
+  { "op": "excel.width", "args": { "cols": "A:E" } },
+
+  { "op": "excel.freeze", "args": { "cell": "A2" } },
+
+  { "op": "excel.comment", "args": { "cell": "A1", "action": "add", "text": "本表由 hta 生成（基准 28）" } },
+
+  { "op": "excel.hyperlink", "args": { "cell": "D2", "address": "https://example.com", "text": "示例站" } },
+
+  { "op": "excel.validation", "args": { "range": "C2:C11", "type": "list", "source": "1,2,3", "show_error": true } },
+
+  { "op": "excel.read", "args": { "range": "D2:D2" }, "expect": { "cell": "D2", "equals": "示例站" } },
+
+  { "op": "excel.com", "args": { "steps": ["ActiveSheet", { "get": "Range", "args": ["A1"] }, "Comment", "Text"] } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/28-styles.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/28-styles.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/28-styles.pdf" } }
+]

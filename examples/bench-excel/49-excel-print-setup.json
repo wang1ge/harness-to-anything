@@ -1,0 +1,33 @@
+// 基准 49：打印设置——打印区域、顶端标题行、横向、水平居中，逐项用 com 读回
+// PageSetup 的这几个属性只能用 get 读；用 call 取 PrintTitleRows 会报 0x800A03EC。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/49-print-setup.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "Sheet1", "name": "明细" } },
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["地区", "品类", "金额"],
+      ["华东", "甲", 1000],
+      ["华北", "乙", 800],
+      ["华东", "丙", 1200],
+      ["华南", "甲", 600],
+      ["华北", "丁", 1500],
+      ["华东", "乙", 900],
+      ["华南", "丙", 700]
+  ] } },
+
+  { "op": "excel.print", "args": { "print_area": "A1:C8", "title_rows": "1:1", "orientation": "landscape", "center": true },
+    "expect": { "data_contains": "landscape" } },
+
+  { "op": "excel.com", "args": { "steps": [{ "get": "ActiveSheet" }, { "get": "PageSetup" }, { "get": "PrintArea" }] },
+    "expect": { "data_contains": "$A$1:$C$8" } },
+
+  { "op": "excel.com", "args": { "steps": [{ "get": "ActiveSheet" }, { "get": "PageSetup" }, { "get": "PrintTitleRows" }] },
+    "expect": { "data_contains": "$1:$1" } },
+
+  { "op": "excel.com", "args": { "steps": [{ "get": "ActiveSheet" }, { "get": "PageSetup" }, { "get": "Orientation" }] },
+    "expect": { "data_matches": "\"value\"\\s*:\\s*2" } },
+
+  { "op": "excel.com", "args": { "steps": [{ "get": "ActiveSheet" }, { "get": "PageSetup" }, { "get": "CenterHorizontally" }] },
+    "expect": { "data_contains": "true" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/49-print-setup.xlsx" } }
+]

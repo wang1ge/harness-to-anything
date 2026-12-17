@@ -1,0 +1,30 @@
+// 基准 25：打印页面设置 + 用 Excel 自己导 PDF（按工作表）
+// 30 行明细 → 横向 A4、按宽缩一页、重复标题行、打印区域、水平居中 → export_pdf engine=auto。
+// 验收：PDF 落盘；info 里能读到工作表信息。
+// 考察：print 各参数的组合是否真的被接受（不被 COM 静默忽略），以及导出 PDF 的落盘。engine 用 auto：这台机器上没有能静默出 PDF 的打印机（Microsoft Print to PDF 走 PORTPROMPT），engine=excel 会弹「打印机设置」卡住 COM；原生路径在有静默打印机的机器上手工验过。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/25-print.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C31", "values": [
+      ["序号", "产品", "金额"],
+      [1, "铅笔", 12], [2, "钢笔", 88], [3, "橡皮", 5], [4, "尺子", 15], [5, "本子", 22],
+      [6, "装订夹", 9], [7, "剪刀", 26], [8, "胶水", 7], [9, "订书机", 45], [10, "回形针", 3],
+      [11, "记号笔", 18], [12, "荧光笔", 24], [13, "墨水", 56], [14, "笔袋", 39], [15, "卷笔刀", 21],
+      [16, "便签", 8], [17, "文件夹", 33], [18, "档案盒", 47], [19, "标签纸", 11], [20, "白板笔", 29],
+      [21, "白板擦", 13], [22, "计算器", 128], [23, "印章", 62], [24, "印泥", 19], [25, "打孔机", 74],
+      [26, "裁纸刀", 58], [27, "胶带", 6], [28, "修正带", 14], [29, "日历", 41], [30, "台历", 52]
+  ] } },
+
+  { "op": "excel.print", "args": {
+      "orientation": "landscape", "paper": "A4", "fit_to_width": true,
+      "print_area": "A1:C31", "title_rows": "1:1", "center": true
+  } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/25-print.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": {
+      "path": "artifacts/bench-excel/25-print.pdf", "engine": "auto", "overwrite": true
+  }, "expect": { "file_exists": "artifacts/bench-excel/25-print.pdf" } },
+
+  { "op": "excel.info", "args": {} }
+]

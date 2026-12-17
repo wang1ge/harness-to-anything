@@ -1,0 +1,23 @@
+// 基准 52：定义名称的列出与删除——定义两个、list 数到 2，删一个、list 只剩 1
+// list 会跳过 _FilterDatabase 这类 Excel 自己维护的隐藏名；删除按名字精确匹配。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/52-name-list.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "Sheet1", "name": "数据" } },
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [["项目", "金额"], ["甲", 100], ["乙", 200]] } },
+
+  { "op": "excel.name", "args": { "action": "define", "name": "销售额", "refers_to": "=数据!$B$2:$B$3" },
+    "expect": { "data_contains": "$B$2:$B$3" } },
+  { "op": "excel.name", "args": { "action": "define", "name": "临时", "refers_to": "=数据!$A$1" },
+    "expect": { "data_contains": "$A$1" } },
+
+  { "op": "excel.name", "args": { "action": "list" },
+    "expect": { "data_matches": "\"count\"\\s*:\\s*2" } },
+
+  { "op": "excel.name", "args": { "action": "delete", "name": "临时" },
+    "expect": { "data_contains": "deleted" } },
+
+  { "op": "excel.name", "args": { "action": "list" },
+    "expect": { "data_matches": "\"count\"\\s*:\\s*1" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/52-name-list.xlsx" } }
+]

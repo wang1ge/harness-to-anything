@@ -1,0 +1,9 @@
+// 基准 127：下载不限字节（limit:0 完整取）+ 字节数与 truncated
+// 验收：落盘字节数等于 pre 生成的样例文件大小；truncated=false。
+// 考察：limit 缺省/0 都是完整下载；小文件走浏览器或 HTTP 路径都要拿到全量。
+// 前置：同名 .pre.ps1 生成 256 KB 样例文件并给出 file:// 链接。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-127" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-dl.html" } },
+  { "op": "browser.download", "args": { "selector": "#dl", "path": "artifacts\\tmp\\dl127", "timeout": 60000 } }
+]

@@ -1,0 +1,15 @@
+// 基准 333：先写字，再全选覆盖
+// 验收：ctrl+a 之后重新输入，读回来的是新内容。
+// 考察：keys 的按键序列语法、type 的覆盖语义（不是追加）。
+[
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "AAA-旧内容-AAA" } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "BBB-新内容-BBB" } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" },
+    "expect": { "data_contains": "BBB-新内容-BBB" } }
+]

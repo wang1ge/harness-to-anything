@@ -1,0 +1,586 @@
+{
+  "purpose": "库存管理仪表板：KPI + 分类汇总 + 状态预警 + XLOOKUP 查询 + 图表",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/06-inventory/data/inventory-raw.xlsx"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "看板"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "select",
+        "name": "看板"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A1",
+        "values": [
+          [
+            "库存管理仪表板"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A2:F2",
+        "values": [
+          [
+            "商品总数",
+            "需补货",
+            "偏低",
+            "正常",
+            "库存总值",
+            "平均单价"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A3:A8",
+        "values": [
+          [
+            "=COUNTA(数据!A2:A101)"
+          ],
+          [
+            "=COUNTIF(数据!H2:H101,\"补货\")"
+          ],
+          [
+            "=COUNTIF(数据!H2:H101,\"偏低\")"
+          ],
+          [
+            "=COUNTIF(数据!H2:H101,\"正常\")"
+          ],
+          [
+            "=SUM(数据!I2:I101)"
+          ],
+          [
+            "=AVERAGE(数据!G2:G101)"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G2:I2",
+        "values": [
+          [
+            "分类",
+            "商品数",
+            "库存金额"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G3",
+        "values": [
+          [
+            "电子配件"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H3",
+        "values": [
+          [
+            "=COUNTIF(数据!C2:C101,\"电子配件\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I3",
+        "values": [
+          [
+            "=SUMIF(数据!C2:C101,\"电子配件\",数据!I2:I101)"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G4",
+        "values": [
+          [
+            "办公用品"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H4",
+        "values": [
+          [
+            "=COUNTIF(数据!C2:C101,\"办公用品\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I4",
+        "values": [
+          [
+            "=SUMIF(数据!C2:C101,\"办公用品\",数据!I2:I101)"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G5",
+        "values": [
+          [
+            "家居日用"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H5",
+        "values": [
+          [
+            "=COUNTIF(数据!C2:C101,\"家居日用\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I5",
+        "values": [
+          [
+            "=SUMIF(数据!C2:C101,\"家居日用\",数据!I2:I101)"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G6",
+        "values": [
+          [
+            "户外运动"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H6",
+        "values": [
+          [
+            "=COUNTIF(数据!C2:C101,\"户外运动\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I6",
+        "values": [
+          [
+            "=SUMIF(数据!C2:C101,\"户外运动\",数据!I2:I101)"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G7",
+        "values": [
+          [
+            "食品饮料"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H7",
+        "values": [
+          [
+            "=COUNTIF(数据!C2:C101,\"食品饮料\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I7",
+        "values": [
+          [
+            "=SUMIF(数据!C2:C101,\"食品饮料\",数据!I2:I101)"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K2:L2",
+        "values": [
+          [
+            "状态",
+            "数量"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K3:K5",
+        "values": [
+          [
+            "补货"
+          ],
+          [
+            "偏低"
+          ],
+          [
+            "正常"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L3:L5",
+        "values": [
+          [
+            "=COUNTIF(数据!H2:H101,\"补货\")"
+          ],
+          [
+            "=COUNTIF(数据!H2:H101,\"偏低\")"
+          ],
+          [
+            "=COUNTIF(数据!H2:H101,\"正常\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G9",
+        "values": [
+          [
+            "输入商品ID"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H9",
+        "values": [
+          [
+            "P0042"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G10",
+        "values": [
+          [
+            "商品名称"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H10",
+        "values": [
+          [
+            "=IFERROR(XLOOKUP($H$9,数据!A2:A101,数据!B2:B101),\"未找到\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G11",
+        "values": [
+          [
+            "供应商"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H11",
+        "values": [
+          [
+            "=IFERROR(XLOOKUP($H$9,数据!A2:A101,数据!D2:D101),\"未找到\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G12",
+        "values": [
+          [
+            "库存"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H12",
+        "values": [
+          [
+            "=IFERROR(XLOOKUP($H$9,数据!A2:A101,数据!E2:E101),\"未找到\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G13",
+        "values": [
+          [
+            "单价"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H13",
+        "values": [
+          [
+            "=IFERROR(XLOOKUP($H$9,数据!A2:A101,数据!G2:G101),\"未找到\")"
+          ]
+        ],
+        "type": "value"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A1",
+        "bold": true,
+        "size": 16
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A2:F2",
+        "bold": true,
+        "fill": "#1F4E78",
+        "color": "#FFFFFF"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "G2:I2,K2:L2",
+        "bold": true,
+        "fill": "#D9E1F2"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A3:A8",
+        "size": 12,
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "E3",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "I3:I7",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "H13",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "G9",
+        "bold": true,
+        "fill": "#FFF2CC"
+      }
+    },
+    {
+      "op": "excel.condformat",
+      "args": {
+        "sheet": "数据",
+        "range": "H2:H101",
+        "rule": "formula",
+        "formula": "=$H2=\"补货\"",
+        "fill": "#F8CBAD",
+        "color": "#9C0006",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.condformat",
+      "args": {
+        "sheet": "数据",
+        "range": "H2:H101",
+        "rule": "formula",
+        "formula": "=$H2=\"偏低\"",
+        "fill": "#FFE699",
+        "color": "#7F6000"
+      }
+    },
+    {
+      "op": "excel.filter",
+      "args": {
+        "sheet": "数据",
+        "range": "A1:I101",
+        "field": 8,
+        "criteria": "补货"
+      }
+    },
+    {
+      "op": "excel.freeze",
+      "args": {
+        "sheet": "数据",
+        "cell": "A2"
+      }
+    },
+    {
+      "op": "excel.freeze",
+      "args": {
+        "sheet": "看板",
+        "cell": "A2"
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": {
+        "auto": true
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "sheet": "看板",
+        "range": "G2:I7",
+        "at": "G15",
+        "type": "column",
+        "title": "各分类库存金额"
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "sheet": "看板",
+        "range": "K2:L5",
+        "at": "G31",
+        "type": "pie",
+        "title": "库存状态分布"
+      }
+    },
+    {
+      "op": "excel.calc",
+      "args": {}
+    },
+    {
+      "op": "excel.save",
+      "args": {}
+    }
+  ]
+}

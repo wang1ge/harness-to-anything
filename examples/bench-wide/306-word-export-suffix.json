@@ -1,0 +1,16 @@
+// 基准 306：导出 PDF 自动补扩展名 + 替换未命中不报错
+// 验收：给导出路径不带 .pdf，落盘的是同名 .pdf；replace 找不到时 replaced=false 但请求仍成功。
+// 考察：word.export 的路径规整、replace 未命中的返回形状（不抛异常）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/wide-306.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "306 号：导出路径不带扩展名，适配器应补成 .pdf。" } },
+
+  { "op": "word.replace", "args": { "find": "根本没写过的词", "replace": "X" },
+    "expect": { "data_contains": "\"replaced\":false" } },
+
+  { "op": "word.save" },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/wide-306-导出" },
+    "expect": { "file_exists": "artifacts/bench/wide-306-导出.pdf" } }
+]

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hta.Uia</RootNamespace>
+    <Description>UIA 适配器的纯函数规格层：按键序列、菜单路径、稳定 ref、等待条件。不依赖 WPF/UI Automation，便于单测。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hta.Core\Hta.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,29 @@
+// 基准 50：自动筛选——按地区筛「华东」应剩 4 行可见（表头 + 3 行数据），清掉后 FilterMode 回 false
+// 判分看返回的 visible 与 ActiveSheet.FilterMode，不依赖屏幕。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/50-filter.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "Sheet1", "name": "明细" } },
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["地区", "品类", "金额"],
+      ["华东", "甲", 1000],
+      ["华北", "乙", 800],
+      ["华东", "丙", 1200],
+      ["华南", "甲", 600],
+      ["华北", "丁", 1500],
+      ["华东", "乙", 900],
+      ["华南", "丙", 700]
+  ] } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C8", "field": 1, "criteria": "华东" },
+    "expect": { "data_matches": "\"visible\"\\s*:\\s*4" } },
+
+  { "op": "excel.com", "args": { "steps": [{ "get": "ActiveSheet" }, { "get": "FilterMode" }] },
+    "expect": { "data_contains": "true" } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C8", "field": 1, "criteria": "华东", "clear": true } },
+
+  { "op": "excel.com", "args": { "steps": [{ "get": "ActiveSheet" }, { "get": "FilterMode" }] },
+    "expect": { "data_contains": "false" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/50-filter.xlsx" } }
+]

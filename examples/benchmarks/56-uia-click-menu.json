@@ -1,0 +1,17 @@
+// 基准 56：UIA 鼠标点击展开菜单（写字 → 点「编辑」→ 找到「全选」→ 收尾）
+// 验收：点击后菜单里出现「全选」，说明鼠标点击真的触发了 MenuBarItem 展开。
+// 考察：uia.click 对 MenuItem 的 Invoke/Expand 路径（与键盘 menu 通道不同）。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA 56 点击菜单", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.click", "args": { "process": "notepad", "type": "MenuItem", "name": "*编辑*" } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "MenuItem", "name": "*全选*" } },
+
+  { "op": "uia.click", "args": { "process": "notepad", "type": "MenuItem", "name": "*全选*" } },
+
+  { "op": "uia.copy", "args": { "process": "notepad", "timeout": 2000 } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } }
+]

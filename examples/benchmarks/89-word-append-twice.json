@@ -1,0 +1,17 @@
+// 基准 89：两次追加到末尾，顺序不乱
+// 验收：正文顺序是「开头 → 第一次追加 → 第二次追加」，不是倒过来。
+// 考察：write{at:"end"} 的实现是 Content.InsertAfter（在最后一个段落之后），连续两次追加的先后；
+//       追加不会把已有段落覆盖掉。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/89-append.docx", "create": true } },
+
+  { "op": "word.write", "args": { "text": "【开头】这份文档用来测追加顺序。" } },
+
+  { "op": "word.write", "args": { "text": "【第一次追加】", "at": "end" } },
+
+  { "op": "word.write", "args": { "text": "【第二次追加】", "at": "end" } },
+
+  { "op": "word.read", "args": {} },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/89-append.docx" }, "expect": { "file_exists": "artifacts/bench/89-append.docx" } }
+]

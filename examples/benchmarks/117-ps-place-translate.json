@@ -1,0 +1,12 @@
+// 基准 117：置入外部 PNG 再平移（place 的 x/y 是缩放后的中心点）
+// 验收：图层列表里出现 logo-117；导出成功（图形位置偏移可见）。
+// 考察：ps.place 的 width 等比缩放 + x/y 定位，以及 transform translate 的像素位移。
+[
+  { "op": "ps.new", "args": { "width": 520, "height": 360 } },
+  { "op": "ps.fill", "args": { "color": "#101820", "target": "canvas" } },
+  { "op": "ps.place", "args": { "path": "examples/ps-cases/png/neon.png", "name": "logo-117", "width": 140, "x": 200, "y": 160 } },
+  { "op": "ps.transform", "args": { "action": "translate", "layer": "logo-117", "dx": 60, "dy": 40 } },
+  { "op": "ps.layers", "args": { "depth": 2 } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/117-place.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/117-place.png" } }
+]

@@ -1,0 +1,16 @@
+// 基准 93：连删两页（删完序号会前移 → 页数与剩余内容）
+// 验收：用 5 页删到 3 页，剩下的是"保留一/保留三/保留五"。
+// 考察：ppt.delete_slide 每次按当前页号删，第二次的 index 不能按原始页号算。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/93-trim.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "保留一" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "删掉二" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "保留三" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "删掉四" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "保留五" } },
+  { "op": "ppt.delete_slide", "args": { "index": 2 } },
+  { "op": "ppt.delete_slide", "args": { "index": 2 } },
+  { "op": "ppt.read", "args": {} },
+  { "op": "ppt.save" },
+  { "op": "ppt.info" }
+]

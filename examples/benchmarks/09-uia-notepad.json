@@ -1,0 +1,22 @@
+// 基准 09：UIA 写记事本并读回（需要 Medium 会话与已打开的记事本）
+// 验收：type 后窗口标题变干净（未保存无 *）、wait 命中文本、read 拿到正文。
+// 关窗不放在任务里：文本未保存时 alt+f4 会弹「是否保存」，「verify=closed」等 3 秒必然失败；
+// 窗口关不掉是任务文案的问题，不是 UIA 通道的问题——关窗交给同名 .post.ps1 钩子。
+// 考察：UIA 通道的"语义动作 + 自校验"能否在真实应用上闭环。
+// 前置：本文件同名 .pre.ps1 会启动 notepad，.post.ps1 负责兜底关窗。
+[
+  { "op": "uia.tree", "args": { "process": "notepad", "depth": 2 } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA 基准 09：这段字是 UIA 写进去的，没有截图、没有模拟鼠标。",
+      "verify": "visible", "verify_timeout": 2000 } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+end" } },
+
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "text",
+      "text": "没有截图", "timeout": 3000 } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

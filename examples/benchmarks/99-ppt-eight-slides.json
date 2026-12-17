@@ -1,0 +1,19 @@
+// 基准 99：八页长文档（批量建页 → 读末页 → 页数 → 导出）
+// 验收：info 页数为 8；读回第 8 页标题是"第八页"；PDF 落盘。
+// 考察：页数增长的稳定性与 read 指定页的定位（不要求全量读）。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/99-eight.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第一页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第二页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第三页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "第四页", "body": "四" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第五页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第六页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第七页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第八页" } },
+  { "op": "ppt.read", "args": { "slide": 8 } },
+  { "op": "ppt.save" },
+  { "op": "ppt.info" },
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/99-eight.pdf", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench/99-eight.pdf" } }
+]

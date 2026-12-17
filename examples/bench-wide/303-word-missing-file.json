@@ -1,0 +1,8 @@
+// 基准 303：负向——打开不存在的文档
+// 验收：报错「文件不存在」并提示加 create=true；不该悄悄新建空文档。
+{
+  "ops": [
+    { "op": "word.open", "args": { "path": "artifacts/bench/wide-303-没有这个文件.docx" } }
+  ],
+  "expectError": "文件不存在"
+}

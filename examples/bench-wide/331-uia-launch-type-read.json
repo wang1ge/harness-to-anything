@@ -1,0 +1,13 @@
+// 基准 331：拉起记事本 → 打字 → 读回
+// 验收：launch 新起窗口、type 写入并校验可见、read 读得到原文；请求结束后适配器关掉自己拉起的记事本。
+// 考察：uia.launch 的归属、type 的 verify、read 的取值回退链。
+[
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 },
+    "expect": { "data_contains": "\"reused\":false" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "UIA-331：launch 拉起、type 写入、read 读回。", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" },
+    "expect": { "data_contains": "UIA-331" } }
+]

@@ -1,0 +1,30 @@
+﻿[
+    {
+        "name":  "s1-notepad",
+        "steps":  6,
+        "tokens":  618,
+        "failed":  0,
+        "ok":  true
+    },
+    {
+        "name":  "s2-replace",
+        "steps":  6,
+        "tokens":  217,
+        "failed":  0,
+        "ok":  true
+    },
+    {
+        "name":  "s3-clipboard",
+        "steps":  8,
+        "tokens":  268,
+        "failed":  0,
+        "ok":  true
+    },
+    {
+        "name":  "s4-browser",
+        "steps":  6,
+        "tokens":  43,
+        "failed":  5,
+        "ok":  false
+    }
+]

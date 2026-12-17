@@ -1,0 +1,23 @@
+// 基准 25：UIA 记事本 + 剪贴板往返（复制→剪贴板→改剪贴板→粘贴）
+// 验收：copy 后剪贴板里有刚打的字；write 改剪贴板后 paste 把新内容贴回去；read 读到的就是新内容。
+// 考察：uia.copy/paste 依赖"窗口在前台 + Ctrl+C/V"，clipboard.read 是唯一能证明复制真发生的信号。
+// 前置：.pre.ps1 起干净记事本；.post.ps1 兜底关窗（这里不按 alt+f4——记事本里有未保存内容会弹
+// 「是否保存」，窗口不会真关，verify=closed 必然超时；关窗交给后置钩子）。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "复制粘贴往返-第一段", "verify": "visible", "verify_timeout": 2000 } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.copy", "args": { "process": "notepad", "timeout": 2000 } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.write", "args": { "text": "第二段：来自剪贴板的内容" } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.paste", "args": { "process": "notepad" } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

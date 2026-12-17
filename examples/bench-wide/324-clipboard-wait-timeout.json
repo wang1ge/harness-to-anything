@@ -1,0 +1,10 @@
+// 基准 324：负向——等剪贴板变化，但没人改它
+// 验收：wait=true 超时后报「剪贴板没有变化」，不该静默返回旧内容。
+// 考察：wait/timeout 的语义、超时文案。
+{
+  "ops": [
+    { "op": "clipboard.write", "args": { "text": "WAIT-324 写完就没人动它" } },
+    { "op": "clipboard.read", "args": { "wait": true, "timeout": 400, "interval": 50 } }
+  ],
+  "expectError": "剪贴板没有变化"
+}

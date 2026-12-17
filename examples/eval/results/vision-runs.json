@@ -1,0 +1,104 @@
+{
+  "schema": "hta-eval-vision-v1",
+  "generatedAt": "2026-12-15T01:26:00+08:00",
+  "operator": "agent-as-vision-proxy (wincu screenshot/click/type only, no UIA tree, no app objects)",
+  "tokenModel": {
+    "frameTokens": "ceil(w/28)*ceil(h/28) per screenshot",
+    "actionTokens": 40
+  },
+  "runs": [
+    {
+      "id": "V1",
+      "task": "notepad-write-read",
+      "equivalentBenchTask": "09-uia-notepad",
+      "frames": 3,
+      "frameSize": "994x655",
+      "frameTokens": 864,
+      "actions": ["click text area", "ctrl+a", "type (clipboard paste, failed)", "activate", "ctrl+a again", "type (sendinput)"],
+      "actionCount": 6,
+      "failedActions": 2,
+      "outcome": "success",
+      "evidence": "title + body became 'vision baseline 01 line one' (27 chars)",
+      "totalTokens": 2712
+    },
+    {
+      "id": "V2",
+      "task": "excel-enter-block-and-save",
+      "equivalentBenchTask": "01-excel-clean",
+      "frames": 8,
+      "frameSize": "1920x1032",
+      "frameTokens": 2553,
+      "actions": ["ctrl+g (go-to dialog)", "type H1", "enter (invalid reference error)", "dismiss error", "cancel go-to", "click H1 (missed, stayed A1)", "paste TSV", "click name box (hit ribbon)", "type H1", "enter", "ctrl+s"],
+      "actionCount": 11,
+      "failedActions": 4,
+      "outcome": "partial",
+      "evidence": "3x2 block written at A1:B3 instead of H1:I3; file saved (13,216 bytes, 01:17:31)",
+      "totalTokens": 20664
+    },
+    {
+      "id": "V3",
+      "task": "browser-form-fill-submit",
+      "equivalentBenchTask": "28-browser-form",
+      "frames": 5,
+      "frameSize": "1920x1080",
+      "frameTokens": 2646,
+      "actions": ["click edge taskbar icon", "click profile prompt 明白", "click Name", "type name", "click Email", "type email", "click Submit"],
+      "actionCount": 7,
+      "failedActions": 0,
+      "outcome": "success",
+      "evidence": "page showed 'Thanks MK Vision' after submit",
+      "totalTokens": 13510
+    },
+    {
+      "id": "V4",
+      "task": "notepad-save-as",
+      "equivalentBenchTask": null,
+      "frames": 3,
+      "frameSize": "1920x1080",
+      "frameTokens": 2646,
+      "actions": ["ctrl+s", "type absolute path", "enter"],
+      "actionCount": 3,
+      "failedActions": 1,
+      "outcome": "failure",
+      "evidence": "no file at target path and no matching file anywhere under the user profile; save dialog ignored the typed absolute path",
+      "totalTokens": 8058
+    },
+    {
+      "id": "V5",
+      "task": "notepad-clipboard-roundtrip",
+      "equivalentBenchTask": "43-clipboard-seq",
+      "frames": 2,
+      "frameSize": "1920x1080",
+      "frameTokens": 2646,
+      "actions": ["ctrl+a", "ctrl+c", "ctrl+n", "ctrl+v"],
+      "actionCount": 4,
+      "failedActions": 0,
+      "outcome": "success",
+      "evidence": "new tab received 'vision baseline 01 line one'",
+      "totalTokens": 5452
+    },
+    {
+      "id": "V6",
+      "task": "excel-navigate-read-last-row",
+      "equivalentBenchTask": "100-uia-tree-find",
+      "frames": 2,
+      "frameSize": "1920x1080",
+      "frameTokens": 2646,
+      "actions": ["activate excel", "ctrl+end"],
+      "actionCount": 2,
+      "failedActions": 0,
+      "outcome": "success",
+      "evidence": "jumped to E101; last rows readable from pixels (2026-12-31 交通 打车 210.16 支出 / 36.71 支出)",
+      "totalTokens": 5412
+    }
+  ],
+  "summary": {
+    "runs": 6,
+    "success": 4,
+    "partial": 1,
+    "failure": 1,
+    "successRate": 0.75,
+    "totalTokens": 55808,
+    "avgTokensPerTask": 9301
+  }
+}

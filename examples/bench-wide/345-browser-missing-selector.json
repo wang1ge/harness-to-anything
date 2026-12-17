@@ -1,0 +1,12 @@
+// 基准 345：负向——点一个不存在的选择器
+// 验收：报「页面上找不到 #nope-345」，不静默成功。
+// 前置：同名 .pre.ps1 写本地页。
+{
+  "ops": [
+    { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-345" } },
+    { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-wide-345.html" } },
+    { "op": "browser.click", "args": { "selector": "#nope-345" } },
+    { "op": "browser.close", "args": {} }
+  ],
+  "expectError": "页面上找不到 #nope-345"
+}

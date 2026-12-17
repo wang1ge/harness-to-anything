@@ -1,0 +1,11 @@
+// 基准 129：按标题定位窗口 + 按名字通配找控件
+// 验收：window 报出标题与 pid；find 用 name:"*" 与 type 命中；read 读回正文。
+// 考察：uia.window 与 uia.find 的定位参数（title 片段匹配、name 支持 * 通配）。
+// 前置/后置：同名 .pre.ps1 / .post.ps1 管记事本。
+[
+  { "op": "uia.type", "args": { "text": "TITLE-129", "process": "notepad" } },
+  { "op": "uia.window", "args": { "process": "notepad" } },
+  { "op": "uia.find", "args": { "name": "*129*", "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } },
+  { "op": "uia.window", "args": { "process": "notepad" } }
+]

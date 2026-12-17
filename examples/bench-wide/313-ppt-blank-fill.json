@@ -1,0 +1,16 @@
+// 基准 313：空白版式没有占位符也能写字
+// 验收：blank 页 fill 返回 applied=true 且 via=textbox，read 能读到那段字。
+// 考察：fill 在无占位符页面上的降级路径（新建文本框），以及 applied/via 的语义。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/wide-313.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": 1, "text": "空白页也能写：适配器新建文本框。" },
+    "expect": { "data_contains": "\"via\":\"textbox\"" } },
+
+  { "op": "ppt.read", "args": { "slide": 2 },
+    "expect": { "data_contains": "空白页也能写" } },
+
+  { "op": "ppt.save" }
+]

@@ -1,0 +1,27 @@
+// 基准 47：按表头排序（中文 by=金额），降序/升序各读回一次
+// 排序按表头文字找列，表头本身不动；金额降序首行 1500、升序首行 600。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/47-sort.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "Sheet1", "name": "明细" } },
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["地区", "品类", "金额"],
+      ["华东", "甲", 1000],
+      ["华北", "乙", 800],
+      ["华东", "丙", 1200],
+      ["华南", "甲", 600],
+      ["华北", "丁", 1500],
+      ["华东", "乙", 900],
+      ["华南", "丙", 700]
+  ] } },
+
+  { "op": "excel.sort", "args": { "range": "A1:C8", "by": "金额", "desc": true },
+    "expect": { "data_contains": "\"desc\":true" } },
+  { "op": "excel.read", "args": { "range": "A2:C2" },
+    "expect": { "data_contains": "1500" } },
+
+  { "op": "excel.sort", "args": { "range": "A1:C8", "by": "金额", "desc": false } },
+  { "op": "excel.read", "args": { "range": "A2:C2" },
+    "expect": { "data_contains": "600" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/47-sort.xlsx" } }
+]

@@ -1,0 +1,35 @@
+// 基准 22：透视表（行字段 + 列字段 + 求和聚合）并读回结果
+// 6 行明细（3 地区 × 2 季度），在 H2 建透视表：rows=地区、cols=季度、values=金额、agg=sum。
+// 验收：读回区域里出现「华东, 1000」这一行（华东 Q1 求和）；用 excel.com 读回 PivotTables/DataFields 数量。
+// 不按固定单元格断言：紧凑布局上方会多一行「求和项:金额」，起止行随布局变，按行内容匹配才稳。
+// 考察：pivot 的 rows/cols/values 逗号分隔语义、agg=sum，以及 com 的 {"get":"Item","args":[...]} 形状。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/22-pivot.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C7", "values": [
+      ["地区", "季度", "金额"],
+      ["华东", "Q1", 1000],
+      ["华东", "Q2", 1200],
+      ["华北", "Q1", 800],
+      ["华北", "Q2", 900],
+      ["华南", "Q1", 600],
+      ["华南", "Q2", 700]
+  ] } },
+
+  { "op": "excel.pivot", "args": {
+      "source": "A1:C7", "at": "H2", "name": "透视_22",
+      "rows": "地区", "cols": "季度", "values": "金额", "agg": "sum"
+  } },
+
+  { "op": "excel.read", "args": { "range": "H1:K12" }, "expect": { "data_matches": "\\[\"华东\",1000" } },
+
+  { "op": "excel.read", "args": { "range": "H1:K12" }, "expect": { "data_matches": "\"Q1\",\"Q2\"" } },
+
+  { "op": "excel.read", "args": { "range": "H1:K12" }, "expect": { "data_matches": "\\[\"华北\",800" } },
+
+  { "op": "excel.com", "args": { "steps": ["ActiveSheet", "PivotTables", "Count"] } },
+
+  { "op": "excel.com", "args": { "steps": ["ActiveSheet", "PivotTables", { "get": "Item", "args": [1] }, "DataFields", "Count"] } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/22-pivot.xlsx" } }
+]

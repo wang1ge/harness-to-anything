@@ -1,0 +1,13 @@
+// 基准 121：长文里做词替换 + 计数校验 + 另存副本
+// 验收：替换后「旧版流程」出现 0 次、「新版流程」出现 4 次；副本与 PDF 都落盘。
+// 考察：replace 的 all 默认全量；read 取全文后能用字符串计数做断言（不靠 Word 查找窗口）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/121-old.docx", "create": true } },
+  { "op": "word.write", "args": { "text": "旧版流程第一步：登记。旧版流程第二步：复核。旧版流程第三步：归档。旧版流程第四步：回访。" } },
+  { "op": "word.replace", "args": { "find": "旧版流程", "replace": "新版流程", "all": true } },
+  { "op": "word.read", "args": {} },
+  { "op": "word.save", "args": { "path": "artifacts/bench/121-new.docx" },
+    "expect": { "file_exists": "artifacts/bench/121-new.docx" } },
+  { "op": "word.export", "args": { "path": "artifacts/bench/121-new.pdf" },
+    "expect": { "file_exists": "artifacts/bench/121-new.pdf" } }
+]

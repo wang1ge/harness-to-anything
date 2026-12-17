@@ -1,0 +1,25 @@
+// 基准 51：跨表汇总——明细表列求和，汇总表用 =SUM(明细!C2:C8) 算总数
+// 公式里带工作表名（中文表名不加引号也能解析），算出 6700。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/51-cross-sheet.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "Sheet1", "name": "数据" } },
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["地区", "品类", "金额"],
+      ["华东", "甲", 1000],
+      ["华北", "乙", 800],
+      ["华东", "丙", 1200],
+      ["华南", "甲", 600],
+      ["华北", "丁", 1500],
+      ["华东", "乙", 900],
+      ["华南", "丙", 700]
+  ] } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "汇总" } },
+  { "op": "excel.write", "args": { "range": "A1:B2", "values": [["合计", ""], ["=SUM(数据!C2:C8)", ""]] } },
+  { "op": "excel.calc", "args": { "range": "A2" },
+    "expect": { "data_contains": "6700" } },
+  { "op": "excel.read", "args": { "sheet": "汇总", "range": "A1:B2" },
+    "expect": { "data_contains": "合计" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/51-cross-sheet.xlsx" } }
+]

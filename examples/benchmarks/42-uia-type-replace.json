@@ -1,0 +1,17 @@
+// 基准 42：全选覆盖（写入 → ctrl+a → 再写 → wait 命中新文本）
+// 验收：wait 等到「第二版」就算过（等不到会抛超时）；read 里应只剩新版。
+// 考察：uia.type 的键盘回退路径与「选中再打字」这种真实编辑动作。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "第一版：这段应该被整段替换掉。", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "第二版：整段替换成功。", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "text",
+      "text": "第二版：整段替换成功。", "timeout": 3000 } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

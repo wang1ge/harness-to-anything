@@ -1,0 +1,10 @@
+// 基准 63：剪贴板格式清单（写文本 → 列格式 → 应含 UnicodeText）
+// 验收：formats 里出现 UnicodeText 或 Text 之一。
+// 考察：clipboard.read format=formats 的返回形状与写文本后真实可用的格式。
+[
+  { "op": "clipboard.write", "args": { "text": "HTA 63 格式清单" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } }
+]

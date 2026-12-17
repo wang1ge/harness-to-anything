@@ -1,0 +1,21 @@
+// 基准 06：模板填充（写占位符 → 全部替换 → 读回确认 → 另存为）
+// 验收：读回的正文不再含 {{客户}}，且出现「杭州云杉」；另存文件存在。
+// 考察：replace 的 all=true 是否真的全量替换、read 能否当验收手段。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/06-template.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "尊敬的 {{客户}}：\r感谢贵司在 {{月份}} 的采购。\r本次对账金额 {{金额}} 元，请于 {{截止日}} 前确认。\r——{{客户}} 项目组" } },
+
+  { "op": "word.replace", "args": { "find": "{{客户}}", "replace": "杭州云杉", "all": true } },
+
+  { "op": "word.replace", "args": { "find": "{{月份}}", "replace": "11 月", "all": true } },
+
+  { "op": "word.replace", "args": { "find": "{{金额}}", "replace": "38,200", "all": true } },
+
+  { "op": "word.replace", "args": { "find": "{{截止日}}", "replace": "12-20", "all": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/06-template-filled.docx" },
+    "expect": { "file_exists": "artifacts/bench/06-template-filled.docx" } }
+]

@@ -1,0 +1,54 @@
+{
+  "app": "clipboard",
+  "title": "Windows 剪贴板",
+  "transport": "clipboard",
+  "version": "10",
+  "ops": {
+    "read": {
+      "tier": "read",
+      "layer": "L1",
+      "desc": "读系统剪贴板。format=text（默认，返回文本、长度、预览）/ formats（返回所有格式名，含注册格式）/ image（返回 DIB 宽高与字节数）；wait=true 时先等剪贴板变化（timeout 默认 3000、interval 默认 100）。只读，不改剪贴板。",
+      "params": {
+        "format": "text | formats | image，默认 text",
+        "wait": "true 表示先等一次剪贴板变化再读，默认 false",
+        "timeout": "wait=true 时的超时毫秒数，默认 3000（0–60000）",
+        "interval": "轮询间隔毫秒数，默认 100（20–1000）"
+      },
+      "example": "{\"op\":\"clipboard.read\",\"args\":{\"format\":\"text\"}}",
+      "caps": [
+        "clipboard"
+      ]
+    },
+    "write": {
+      "tier": "mutate",
+      "layer": "L1",
+      "desc": "把文本写进系统剪贴板（CF_UNICODETEXT），返回写入后的序号、长度与预览。用于「读回来 → 改写 → 粘贴」这类流程；会覆盖当前剪贴板内容。",
+      "params": {
+        "text": "必填，要写入的文本"
+      },
+      "example": "{\"op\":\"clipboard.write\",\"args\":{\"text\":\"HTA 剪贴板测试\"}}",
+      "caps": [
+        "clipboard"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "task": "把剪贴板文本读出来、改写成新文本再读回",
+      "ops": [
+        "read",
+        "write",
+        "read"
+      ],
+      "steps": [
+        { "op": "read", "id": "before", "args": { "format": "text" } },
+        { "op": "write", "args": { "text": "HTA 配方：剪贴板往返" } },
+        { "op": "read", "id": "after", "args": { "format": "text" } }
+      ],
+      "args": {
+        "write": { "text": "HTA 配方：剪贴板往返" }
+      },
+      "note": "第一次 read 拿原文（text/preview/length）；write 会覆盖剪贴板；第二次 read 验证长度与内容。要换文案就传 args:{write:{text:…}}"
+    }
+  ]
+}

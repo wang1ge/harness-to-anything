@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Hta.Browser</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hta.Core\Hta.Core.csproj" />
+    <ProjectReference Include="..\Hta.Browser.Spec\Hta.Browser.Spec.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="pack.json" LogicalName="Hta.Browser.pack.json" />
+  </ItemGroup>
+</Project>

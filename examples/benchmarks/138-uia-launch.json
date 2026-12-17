@@ -1,0 +1,15 @@
+// 基准 138：用 uia.launch 起程序——开着就复用，没开才启动，收尾只关自己拉起的
+// 验收：第一次 launch 返回 reused=false（新起，带 pid/hwnd），第二次 launch 返回 reused=true（23 ms 内认领同一个窗口），
+//       type 能写进去、find 能找到 Document；跑完（任务结束、适配器 DisposeAsync）记事本应当被关掉。
+// 考察：不再靠 .pre.ps1 自己 Start-Process；"谁拉起的谁负责关"这条归属规则在真实应用上闭环。
+// 注意：关窗不写进任务（DisposeAsync 在任务结束后才跑），由同名 .post.ps1 记录结果。
+[
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA 基准 138：这个记事本是 uia.launch 拉起来的。", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document" } },
+
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 5000 } }
+]

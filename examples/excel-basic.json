@@ -1,0 +1,25 @@
+// 一条完整的「新建 → 写 → 读 → 排序 → 算合计 → 保存」链路。
+// 跑法：hta run examples/excel-basic.json --allow-write
+// 想先看看会做什么而不真动 Excel：加 --dry-run
+[
+  { "op": "excel.open", "args": { "path": "artifacts/demo.xlsx", "create": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C6", "values": [
+      ["产品", "销量", "单价"],
+      ["键盘", 120, 199],
+      ["鼠标", 340, 89],
+      ["显示器", 45, 1299],
+      ["耳机", 210, 459],
+      ["键盘垫", 88, 39]
+  ] } },
+
+  { "op": "excel.read", "args": { "range": "A1:C6" } },
+
+  { "op": "excel.sort", "args": { "range": "A1:C6", "by": "B", "desc": true },
+    "expect": { "cell": "B2", "equals": 340 } },
+
+  { "op": "excel.write", "args": { "range": "E1:E2", "values": [["合计"], ["=SUM(B2:B6)"]] } },
+
+  { "op": "excel.save",
+    "expect": { "file_exists": "artifacts/demo.xlsx" } }
+]

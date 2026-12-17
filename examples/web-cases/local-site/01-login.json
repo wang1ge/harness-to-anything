@@ -1,0 +1,21 @@
+// 本地站用例 01：登录表单（填账号密码 → 点登录 → 断言欢迎语 → eval 读标题）
+// 验收：正文出现「欢迎 alice，登录成功」；页面里原本只有「未登录」。
+// 考察：fill 的两个字段、button 的真实点击、text 的 contains 断言。
+// 前置：先跑 examples/web-cases/local-site/setup.ps1。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-local-01" } },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\local-site\\login.html" } },
+
+  { "op": "browser.fill", "args": { "selector": "#user", "text": "alice" } },
+
+  { "op": "browser.fill", "args": { "selector": "#pass", "text": "s3cret" } },
+
+  { "op": "browser.click", "args": { "selector": "#go" } },
+
+  { "op": "browser.text", "args": { "contains": "欢迎 alice，登录成功" } },
+
+  { "op": "browser.eval", "args": { "expression": "document.title" } },
+
+  { "op": "browser.close", "args": {} }
+]

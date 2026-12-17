@@ -1,0 +1,12 @@
+// 基准 118：带样式的文字（字体/字号/颜色/对齐）再改写内容
+// 验收：图层名"样式层"存在；改写后导出成功；layers 里文字层仍在。
+// 考察：ps.text add 的 font/size/color/align 组合，以及 set 按图层名改写而不新建。
+[
+  { "op": "ps.new", "args": { "width": 560, "height": 320 } },
+  { "op": "ps.fill", "args": { "color": "#ffffff", "target": "canvas" } },
+  { "op": "ps.text", "args": { "content": "样式文字 118", "name": "样式层", "size": 44, "color": "#0055aa", "align": "center" } },
+  { "op": "ps.text", "args": { "action": "set", "layer": "样式层", "content": "改写后的文字 118" } },
+  { "op": "ps.layers", "args": { "depth": 2 } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/118-text.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/118-text.png" } }
+]

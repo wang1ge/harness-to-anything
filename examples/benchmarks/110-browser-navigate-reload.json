@@ -1,0 +1,13 @@
+// 基准 110：同一地址重复 navigate（强制重载）+ eval 计数
+// 验收：第二次 navigate 后页面里的计数器从 1 重新变回 0（脚本是新执行的，不是缓存状态）。
+// 考察：browser.navigate 对已打开地址是否真的重载，而不是"已经在就不动"。
+// 前置：同名 .pre.ps1 写带计数器的本地页（每次加载把 window.__n 置 0 再自增）。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-110" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-counter.html" } },
+  { "op": "browser.eval", "args": { "expression": "window.__n = (window.__n || 0) + 1" } },
+  { "op": "browser.eval", "args": { "expression": "window.__n" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-counter.html" } },
+  { "op": "browser.eval", "args": { "expression": "window.__n" } },
+  { "op": "browser.close", "args": {} }
+]

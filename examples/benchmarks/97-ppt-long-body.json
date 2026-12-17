@@ -1,0 +1,12 @@
+// 基准 97：长正文（10 行中文 + 英文术语 → 读回不截断）
+// 验收：读回第 1 页正文包含"第十行"与"HTA"。
+// 考察：fill 写长文本时换行是否保留、read 是否有长度上限。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/97-long.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "长正文" } },
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "body", "text": "第一行：背景\n第二行：目标\n第三行：范围\n第四行：方式\n第五行：节奏\n第六行：资源\n第七行：风险\n第八行：依赖\n第九行：验收 HTA\n第十行：收尾" } },
+  { "op": "ppt.read", "args": { "slide": 1 } },
+  { "op": "ppt.save" },
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/97-long.pdf", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench/97-long.pdf" } }
+]

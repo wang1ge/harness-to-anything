@@ -1,0 +1,31 @@
+// 基准 42：页眉页脚写进 PageSetup 并读回（导出 PDF 能看到「第 x 页」分页字样）
+// com 的 set 作用在最后一个 get 上：ActiveSheet.PageSetup 之后 set CenterFooter。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/42-header-footer.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.write", "args": { "range": "A1:C4", "values": [
+      ["部门", "人数", "预算"],
+      ["研发", 12, 300000],
+      ["市场", 6, 150000],
+      ["行政", 3, 60000]
+  ] } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "PageSetup" } ],
+      "set": { "name": "CenterFooter", "value": "第 &P 页 / 共 &N 页" } },
+    "expect": { "data_contains": "CenterFooter" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "PageSetup" }, { "get": "CenterFooter" } ] },
+    "expect": { "data_matches": "第 &P 页" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "PageSetup" } ],
+      "set": { "name": "LeftHeader", "value": "内部资料" } } },
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "PageSetup" }, { "get": "LeftHeader" } ] },
+    "expect": { "data_contains": "内部资料" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/42-header-footer.xlsx" } },
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/42-excel-header-footer.pdf", "engine": "auto", "scope": "sheet", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/42-excel-header-footer.pdf" } }
+]

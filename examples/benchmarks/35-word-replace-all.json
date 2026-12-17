@@ -1,0 +1,19 @@
+// 基准 35：查找替换闭环（三处「甲方」→「乙方」，再查回并导出 PDF）
+// 验收：replace 后 read 里不再出现甲方、find 乙方 命中、PDF 落盘。
+// 考察：word.replace 的 all 语义与 find 的大小写/子串匹配。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/35-replace.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "甲方联系人：张三\r乙方联系人：李四\r甲方应在 12-17 前提交，甲方逾期视为放弃。" } },
+
+  { "op": "word.replace", "args": { "find": "甲方", "replace": "乙方", "all": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.find", "args": { "text": "乙方逾期" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/35-replace.pdf" },
+    "expect": { "file_exists": "artifacts/bench/35-replace.pdf" } },
+
+  { "op": "word.save" }
+]

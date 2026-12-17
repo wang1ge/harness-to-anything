@@ -1,0 +1,17 @@
+// 基准 64：浏览器 attach（外部起的带调试端口实例 → 附着 → 读页面 → 断开）
+// 验收：attach 后 pages/status 能读到同一个实例，正文含「HTA 64」。
+// 考察：browser.attach 的端口解析与"附着不拥有进程"（close 只断开）语义。
+// 前置：同名 .pre.ps1 用独立 profile 起一个 headless Edge（端口 9338）；.post.ps1 收尾。
+[
+  { "op": "browser.attach", "args": { "endpoint": "http://127.0.0.1:9338" } },
+
+  { "op": "browser.status", "args": {} },
+
+  { "op": "browser.pages", "args": {} },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\attach-64.html" } },
+
+  { "op": "browser.text", "args": { "contains": "HTA 64" } },
+
+  { "op": "browser.close", "args": {} }
+]

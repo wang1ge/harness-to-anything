@@ -1,0 +1,13 @@
+// 基准 92：把新页插到中间（index 语义 → 读回顺序 → 页数）
+// 验收：读回第 2 页是新插入的"补充页"，info 页数为 4。
+// 考察：ppt.add_slide 的 index 是从 1 起的插入位置，不是替换。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/92-order.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第一页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第二页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第三页" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "补充页", "index": 2 } },
+  { "op": "ppt.read", "args": {} },
+  { "op": "ppt.save" },
+  { "op": "ppt.info" }
+]

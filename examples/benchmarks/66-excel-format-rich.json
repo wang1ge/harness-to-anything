@@ -1,0 +1,34 @@
+// 基准 66：一表多种格式（数字格式 / 对齐 / 边框 / 换行 / 列宽 / 冻结 / 定义名称 / 打印区域）
+// 验收：66-format.xlsx 落盘；COM 读回 A2 的数字格式与冻结设置。
+// 考察：excel.format 的多参数组合、width 的 autofit、freeze、name 的 define、print 的 print_area 是否都落到工作簿上。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/66-format.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C3", "values": [
+      ["产品", "单价", "备注"],
+      ["键盘", 199.5, "机械轴，长时间打字更省力"],
+      ["鼠标", 89, "无线"]
+  ] } },
+
+  { "op": "excel.format", "args": { "range": "A1:C1", "bold": true, "bg": "#DDEBF7", "align": "center", "border": "thin" } },
+
+  { "op": "excel.format", "args": { "range": "B2:B3", "number_format": "#,##0.00", "align": "right" } },
+
+  { "op": "excel.format", "args": { "range": "C2:C3", "wrap": true, "border": "thin" } },
+
+  { "op": "excel.width", "args": { "cols": "A:C", "autofit": true } },
+
+  { "op": "excel.freeze", "args": { "cell": "B2" } },
+
+  { "op": "excel.name", "args": { "name": "单价区", "refers_to": "=Sheet1!$B$2:$B$3" } },
+
+  { "op": "excel.print", "args": { "print_area": "A1:C3", "orientation": "landscape", "fit_to_width": true } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/66-format.xlsx" } },
+
+  { "op": "excel.com", "args": { "steps": [
+      "ActiveSheet",
+      { "get": "Range", "args": ["B2"] },
+      "NumberFormat"
+  ] } }
+]

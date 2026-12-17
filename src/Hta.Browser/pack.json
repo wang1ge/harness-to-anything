@@ -1,0 +1,303 @@
+{
+  "app": "browser",
+  "title": "浏览器（Edge / Chrome，CDP）",
+  "transport": "cdp",
+  "version": "1.0",
+  "ops": {
+    "launch": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "启动一个独立的浏览器实例（独立 profile，不碰用户正在用的窗口），开远程调试端口并连上。exe 缺省自动找 Edge（x86/x64）或 Chrome；profile 缺省是 HTA 数据目录下的 browser/profile；headless=true 走无头模式。已经在跑就复用当前会话。",
+      "params": {
+        "exe": "浏览器可执行文件路径，缺省自动探测 Edge / Chrome",
+        "profile": "用户数据目录，缺省 <HTA_HOME>/browser/profile",
+        "port": "调试端口，缺省 0（由浏览器自己挑，从 DevToolsActivePort 读回）",
+        "headless": "true 走 --headless=new，默认 false",
+        "ua": "User-Agent 覆盖字符串；headless 默认 UA 会被部分站点 403，填一个普通桌面 UA 即可",
+        "url": "启动后打开的地址，默认 about:blank",
+        "width": "窗口宽，默认 1280（320–7680）",
+        "height": "窗口高，默认 900（240–4320）",
+        "timeout": "启动等待毫秒数，默认 20000（1000–120000）"
+      },
+      "example": "{\"op\":\"browser.launch\",\"args\":{\"url\":\"https://example.com\"}}",
+      "caps": [
+        "process",
+        "net",
+        "fs"
+      ],
+      "paths": [
+        "profile",
+        "exe"
+      ]
+    },
+    "attach": {
+      "tier": "destructive",
+      "layer": "L0",
+      "desc": "附着到一个已经开着远程调试端口的浏览器（用户自己的会话，或别处起的实例），之后的 op 都作用在它的当前页面。前提是那个浏览器启动时带了 --remote-debugging-port=N。close 只断开连接，不关对方的浏览器。",
+      "params": {
+        "endpoint": "调试端点，如 http://127.0.0.1:9222；只写端口（9222）也行，缺省 9222",
+        "port": "endpoint 没写时用它，如 9222",
+        "timeout": "连接等待毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.attach\",\"args\":{\"endpoint\":\"http://127.0.0.1:9222\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "status": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "当前浏览器会话概览：是否在跑、是否附着模式、进程号、调试端口、profile 路径、当前页面地址与标题。没启动过时返回 running=false 与默认 profile。",
+      "example": "{\"op\":\"browser.status\"}",
+      "caps": [
+        "net"
+      ]
+    },
+    "navigate": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "打开一个地址并等页面加载完（readyState 到 interactive/complete，再沉降 120ms）。没有会话时会自动启动浏览器。导航后旧的 ref 全部失效，要重新 snapshot。url 也可以直接给本机文件路径（相对或绝对，常见 %TEMP%\\a.html），会转成 file:// 打开。",
+      "params": {
+        "url": "必填；不带协议时补 https://；本机文件路径（含 %VAR%）直接转 file://",
+        "timeout": "加载等待毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.navigate\",\"args\":{\"url\":\"https://example.com\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "snapshot": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "取无障碍树快照，返回可点击/可填入的元素列表（ref、角色、名字、当前值）。ref 只在这一次快照内有效；默认只留交互元素与有名字的节点，max 默认 200，all=true 表示不限制深度与数量。",
+      "params": {
+        "max": "最多返回多少个节点，默认 200（1–2000）",
+        "all": "true 表示连非交互节点也保留、不限深度（默认只保交互元素）",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.snapshot\"}",
+      "caps": [
+        "net"
+      ]
+    },
+    "click": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "点快照里的元素：先滚到可见，再按元素盒子中心发真实鼠标事件（被别的元素盖住时会点到上面那个）。拿不到盒子时退化成 JS 的 this.click()。",
+      "params": {
+        "ref": "snapshot 返回的 ref（如 e7）；与 selector 二选一", "selector": "CSS 选择器（如 #submit、button[type=submit]）；给了它就不用 ref，基准里更稳",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.click\",\"args\":{\"ref\":\"e7\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "fill": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "往输入框里填文本：聚焦、全选、用 insertText 覆盖（先清空再写），然后回读实际值。适合 input / textarea / contenteditable。",
+      "params": {
+        "ref": "snapshot 返回的 ref；与 selector 二选一",
+        "selector": "CSS 选择器；给了它就不用 ref",
+        "text": "要填的文本，默认空串（等于清空）；也接受 value（和 select 保持一致）",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.fill\",\"args\":{\"ref\":\"e3\",\"text\":\"hello\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "select": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "给 <select> 选值：按 option 的 value 设上并派发 input/change 事件，返回选中后的值。",
+      "params": {
+        "ref": "snapshot 返回的 ref；与 selector 二选一",
+        "selector": "CSS 选择器；给了它就不用 ref",
+        "value": "必填，option 的 value",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.select\",\"args\":{\"ref\":\"e9\",\"value\":\"cn\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "text": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "读当前页面的可见正文（document.body.innerText），返回地址、标题、字数与文本（默认截到 20000 字）。表单里没提交的值读不到，要读输入框就用 snapshot 的 value。",
+      "params": {
+        "max": "最多返回多少字，默认 20000（100–200000）", "contains": "可选：正文里必须出现的字符串，没有就报错（基准/自检用）"
+      },
+      "example": "{\"op\":\"browser.text\",\"args\":{\"max\":5000}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "eval": {
+      "tier": "destructive",
+      "layer": "L0",
+      "desc": "在当前页面里执行一段 JS 表达式并返回值（returnByValue + awaitPromise）。字符串原样返回，对象/数组给 JSON 文本。等价于用户在该页控制台里敲一行——能读到页面的全部数据，也能改它，所以定成 destructive。执行后旧 ref 失效。",
+      "params": {
+        "expression": "必填，要执行的 JS 表达式或 IIFE，如 document.title 或 (()=>{...})()",
+        "max": "返回值最多保留多少字，默认 20000（100–2000000）",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.eval\",\"args\":{\"expression\":\"document.title\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "pages": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "列出浏览器里所有页面标签（/json/list），给出序号、target id、地址、标题，标出当前所在的那个。序号从 1 开始，可以直接喂给 switch_page / close_page。",
+      "example": "{\"op\":\"browser.pages\"}",
+      "caps": [
+        "net"
+      ]
+    },
+    "new_page": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "开一个新标签并切过去（之后的 op 都作用在新标签上）。url 缺省 about:blank。原标签还在，用 pages 看一眼、switch_page 切回去。",
+      "params": {
+        "url": "新标签打开的地址，缺省 about:blank",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.new_page\",\"args\":{\"url\":\"https://example.com/a\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "switch_page": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "切到另一个标签：page 可以是序号（2 / #2）、target id（或其前缀）、地址片段、标题片段；不写就回到活动页。切换后旧 ref 失效，要重新 snapshot。",
+      "params": {
+        "page": "序号 / id / 地址或标题片段；缺省当前活动页",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.switch_page\",\"args\":{\"page\":\"2\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "close_page": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "关掉一个标签（默认当前页）。关的是当前页时会自动连到剩下的第一个标签；全关完了会话还在（进程活着），可以再 new_page。",
+      "params": {
+        "page": "序号 / id / 地址或标题片段；缺省当前活动页",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.close_page\",\"args\":{\"page\":\"2\"}}",
+      "caps": [
+        "net"
+      ]
+    },
+    "upload": {
+      "tier": "destructive",
+      "layer": "L0",
+      "desc": "把本地文件填进页面上的 <input type=file>：用 CDP 的 DOM.setFileInputFiles 直接设值，不模拟点系统文件对话框（那个根本点不到）。填完回读控件里的文件名；页面若还有「上传」按钮，再 click 它。",
+      "params": {
+        "ref": "必填，文件输入框的 ref",
+        "files": "必填，一个路径字符串（多个用分号隔开）或字符串数组",
+        "timeout": "超时毫秒数，默认 20000"
+      },
+      "example": "{\"op\":\"browser.upload\",\"args\":{\"ref\":\"e5\",\"files\":[\"C:\\\\data\\\\a.csv\"]}}",
+      "caps": [
+        "fs",
+        "net"
+      ],
+      "paths": [
+        "files"
+      ]
+    },
+    "download": {
+      "tier": "destructive",
+      "layer": "L0",
+      "desc": "触发一次下载并等文件落盘：ref/selector 指向页面里的下载按钮（会先真实点击它，带用户手势），或者给 url 直接下载（绝对 http(s) 地址完全绕过浏览器，由适配器直接 HTTP 取——浏览器扩展会劫持下载；导航型下载的 ERR_ABORTED 属正常）。目录默认是 <HTA_HOME>/browser/downloads，返回落了哪些文件、多大、耗时多少、how 是 browser 还是 http。浏览器有时不把文件写进 path（实测 Edge 忽略 downloadPath，改写到用户默认下载目录），这时适配器会盯着用户默认下载目录（注册表 Known Folder，通常是 D:\\Downloads），文件稳定后搬回 path；HTTP 已经取到成品时，默认目录里的重复副本会被删掉。浏览器的下载管道真的取不到（服务端没有 GET、需要登录态）时，适配器会把链接抄下来自己 HTTP 取一次兜底（安静超过 wait 毫秒就提前转，默认 0.5 秒；HTTP 也取不到就回去等满 timeout），所以正常情况不会干等满 timeout；file:// 页面上的链接同样兜底（直接从磁盘复制，limit 仍然生效），本地页面验证下载不必先起 http 服务。",
+      "params": {
+        "ref": "页面上触发下载的元素 ref",
+        "selector": "触发下载的 CSS 选择器（比 ref 稳，和 ref 二选一）",
+"url": "下载地址（和 ref/selector 三选一）；给绝对 http(s) 地址时完全绕过浏览器、由适配器直接 HTTP 取（捕获下载类扩展会劫持浏览器下载）",
+        "path": "下载目录，缺省 <HTA_HOME>/browser/downloads；浏览器把文件写到用户默认下载目录时会被搬回这里",
+        "limit": "HTTP 兜底时最多取多少字节（0 = 完整下载）；给大文件做「链路能通」验证用，返回的 truncated 标明是否截断",
+        "wait": "浏览器安静多少毫秒就转 HTTP 直取（默认 500，最小 200）。浏览器管道根本不落盘的机器上，这个值直接决定下载快慢；HTTP 兜底失败时仍会回到浏览器等满 timeout",
+        "timeout": "等文件落盘的毫秒数，默认 20000（1000–120000）"
+      },
+      "example": "{\"op\":\"browser.download\",\"args\":{\"ref\":\"e12\",\"path\":\"C:\\\\data\\\\out\"}}",
+      "caps": [
+        "fs",
+        "net"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "close": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "关掉浏览器（先 Browser.close 优雅退出，5 秒不退就强杀）。profile 目录保留，下次启动还是这个身份。附着模式（attach 进来的）只断开连接，不关对方的窗口。",
+      "example": "{\"op\":\"browser.close\"}",
+      "caps": [
+        "net",
+        "process"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "task": "打开一个页面把正文读出来",
+      "ops": ["navigate", "text"],
+      "note": "navigate 已经等过加载；只要正文就不必 snapshot。读长文用 max 控制长度"
+    },
+    {
+      "task": "登录一个表单页",
+      "ops": ["navigate", "snapshot", "fill", "fill", "click", "snapshot"],
+      "note": "snapshot 一次拿全表单的 ref，填完再点提交；提交后页面变了要重新 snapshot，旧 ref 不能复用"
+    },
+    {
+      "task": "翻页抓表格",
+      "ops": ["navigate", "snapshot", "text", "click", "text"],
+      "note": "点「下一页」用 snapshot 里的 ref；点完等 click 返回的地址/标题变化，再 text"
+    },
+    {
+      "task": "下载页面上的报表",
+      "ops": ["navigate", "snapshot", "download"],
+      "note": "download 会自己点那个 ref 并等文件落盘；目录里原本就有的文件不算，只报新落的那个"
+    },
+    {
+      "task": "上传一个附件",
+      "ops": ["navigate", "snapshot", "upload", "click"],
+      "note": "upload 只把文件填进控件，提交要靠页面自己的「上传」按钮（再 click 它）；路径按 fs 授权检查"
+    },
+    {
+      "task": "对照两个标签页的数据",
+      "ops": ["new_page", "text", "pages", "switch_page", "text"],
+      "note": "switch_page 用序号最省事；切完 schema 变了要重新 snapshot"
+    },
+    {
+      "task": "接着用户已经登录的浏览器干活",
+      "ops": ["attach", "status", "text", "close"],
+      "note": "对方要带 --remote-debugging-port=N 启动；close 只是断开，不会关用户的窗口"
+    }
+  ],
+  "gotchas": [
+    "ref 只在同一次 snapshot 内有效：导航、点链接、页面局部重绘、切标签都可能让旧 ref 失效，报「没有 ref e7（先 snapshot）」就重新快照",
+    "click 发的是坐标点击：元素被浮层/固定页头盖住时会点到上面那层，先关掉遮罩或用键盘操作",
+    "低完整性（Low 沙箱）下 Chrome/Edge 起不来（crashpad 与 mojo 都要 OpenProcess，报拒绝访问），浏览器 op 需要在普通桌面（Medium 以上）里跑",
+    "headless 下没有真实窗口，依赖可见性的页面（懒加载图片、IntersectionObserver）可能表现不同",
+    "同一个 profile 只能开一个实例：上一次没关干净（端口文件还在）会启动失败，先调 browser.close",
+    "eval 是页面里的任意 JS：能读 cookie/localStorage 和页面上的全部数据，也能改 DOM，定成 destructive 就是为了让调用方明确知道这件事"
+  ],
+  "limits": [
+    "upload 只支持 <input type=file>：拖拽上传区、canvas 画出来的上传控件要先找它背后的 input，找不到就只能用 uia 走系统对话框",
+    "download 只等「文件出现在目录里」：浏览器拦了下载（不安全站点/多文件）不会替你点地址栏的允许；要只验证链路、不等几十 MB 下完，就传 limit（HTTP 兜底截断，返回 truncated=true）",
+    "attach 要求对方本来就开着调试端口：没开的话帮不上（关掉重开是用户自己的选择）",
+    "不做截图、网络请求拦截、Cookie 管理、PDF 打印",
+    "不模拟浏览器之外的桌面输入：需要操作系统控件时用 uia 包"
+  ]
+}

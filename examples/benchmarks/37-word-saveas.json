@@ -1,0 +1,16 @@
+// 基准 37：另存为（新建 → 写入 → save 到第二个路径 → 两个文件都在）
+// 验收：37-saveas.docx 与 37-copy.docx 都存在；再导出 PDF。
+// 考察：word.save 带 path 的「另存为」语义（不是覆盖原文件）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/37-saveas.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "另存为基准：这份内容应该同时出现在源文件和副本里。\r第二行用来确认多段落没有被压平。" } },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/37-copy.docx" },
+    "expect": { "file_exists": "artifacts/bench/37-copy.docx" } },
+
+  { "op": "word.info" },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/37-copy.pdf" },
+    "expect": { "file_exists": "artifacts/bench/37-copy.pdf" } }
+]

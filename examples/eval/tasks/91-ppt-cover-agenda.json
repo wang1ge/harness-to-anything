@@ -1,0 +1,13 @@
+// 基准 91：封面 + 议程页（按序号填占位符 → 读回全文 → 导出 PDF）
+// 验收：91-deck.pdf 落盘；读回第 2 页能看到三行议程。
+// 考察：ppt.add_slide 的两种版式、fill 用序号定位、read 全量、export 同轮完成。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/91-deck.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "HTA 91 季度回顾" } },
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "议程", "body": "一、数字\n二、问题\n三、下季度" } },
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": 1, "text": "议程（修订）" } },
+  { "op": "ppt.read", "args": {} },
+  { "op": "ppt.save" },
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/91-deck.pdf", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench/91-deck.pdf" } }
+]

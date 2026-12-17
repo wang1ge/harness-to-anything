@@ -1,0 +1,20 @@
+// 基准 39：占位符填充（建页 → 按序号/按名字各填一个 → 读回 → 保存）
+// 验收：第 1 页标题变「按序号填充」，第 2 页正文变「按名字填充」。
+// 考察：ppt.fill 的 placeholder 既认序号（1 起）也认名字（title/body）。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/39-fill.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "title": "占位符 1", "body": "正文 1" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "占位符 2", "body": "正文 2" } },
+
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": 1, "text": "按序号填充" } },
+
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": "body", "text": "按名字填充" } },
+
+  { "op": "ppt.read", "args": { "slide": 1 } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.save" }
+]

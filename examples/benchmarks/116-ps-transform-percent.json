@@ -1,0 +1,12 @@
+// 基准 116：按百分比缩放图层（resize 150%）并读 bounds 变化
+// 验收：缩放后图层 bounds 明显变大；导出成功。
+// 考察：ps.transform resize 与 scale 的区别（percent 是百分比，width/height 是目标像素）。
+[
+  { "op": "ps.new", "args": { "width": 480, "height": 320 } },
+  { "op": "ps.fill", "args": { "color": "#f2f2f2", "target": "canvas" } },
+  { "op": "ps.text", "args": { "content": "SCALE-116", "name": "缩放层", "size": 40, "x": 80, "y": 140 } },
+  { "op": "ps.transform", "args": { "action": "resize", "layer": "缩放层", "percent": 150 } },
+  { "op": "ps.layers", "args": { "depth": 2 } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/116-scale.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/116-scale.png" } }
+]

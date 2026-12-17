@@ -1,0 +1,27 @@
+// 基准 18：Word 模板占位符填充 → 存盘 → 导出 PDF
+// 验收：4 个 {{...}} 全被替换（read 里不再出现花括号）；docx 与 pdf 都存在且 pdf 非空。
+// 考察：replace 连续多次、每次都是全量替换；export 的 path 可省略扩展名、file_exists 校验产物。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/18-template.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": {
+      "text": "合同编号：{{no}}\r甲方：{{party}}\r金额：{{amount}} 元\r签署日期：{{date}}",
+      "at": "end"
+  } },
+
+  { "op": "word.replace", "args": { "find": "{{no}}", "replace": "HTA-2026-001", "all": true } },
+
+  { "op": "word.replace", "args": { "find": "{{party}}", "replace": "示例科技有限公司", "all": true } },
+
+  { "op": "word.replace", "args": { "find": "{{amount}}", "replace": "128000", "all": true } },
+
+  { "op": "word.replace", "args": { "find": "{{date}}", "replace": "2026-12-11", "all": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.info" },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/18-template-final.docx" }, "expect": { "file_exists": "artifacts/bench/18-template-final.docx" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/18-template" }, "expect": { "file_exists": "artifacts/bench/18-template.pdf" } }
+]

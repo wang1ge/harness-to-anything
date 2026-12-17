@@ -1,0 +1,31 @@
+# Normalize line endings on checkout; the repository stores LF for text files.
+* text=auto
+
+*.cs      text diff=csharp
+*.csproj  text
+*.props   text
+*.sln     text
+*.json    text
+*.md      text
+*.py      text
+*.yml     text
+*.yaml    text
+*.svg     text
+
+# Windows scripts need CRLF, and .cmd must stay ASCII.
+*.ps1     text eol=crlf
+*.psm1    text eol=crlf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+
+# Binary fixtures
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.psd     binary
+*.xlsx    binary
+*.docx    binary
+*.pptx    binary
+*.pdf     binary
+*.ico     binary

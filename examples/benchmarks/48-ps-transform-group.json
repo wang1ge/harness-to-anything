@@ -1,0 +1,21 @@
+// 基准 48：Photoshop 文字旋转 + 透明度 + 编组（底色 → 文字 → 旋转 → 不透明度 → 编组 → 导出）
+// 验收：48-transform.png 落盘；图层不存在时 ps.layer/ps.group 会直接报错，等于隐式断言。
+// 考察：ps.transform rotate、ps.layer opacity、ps.group 的图层定位（按名字找层，找不到不建空组）。
+[
+  { "op": "ps.new", "args": { "width": 480, "height": 360, "name": "bench48-trans" } },
+
+  { "op": "ps.fill", "args": { "color": "#1B2A38", "target": "canvas" } },
+
+  { "op": "ps.text", "args": { "content": "TRANS", "size": 72, "color": "#FFD24A", "x": 60, "y": 220 } },
+
+  { "op": "ps.transform", "args": { "action": "rotate", "layer": "TRANS", "angle": 12 } },
+
+  { "op": "ps.layer", "args": { "action": "opacity", "layer": "TRANS", "opacity": 90 } },
+
+  { "op": "ps.group", "args": { "action": "group", "layer": "TRANS", "name": "文字组" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/48-transform.png" },
+    "expect": { "file_exists": "artifacts/bench/48-transform.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

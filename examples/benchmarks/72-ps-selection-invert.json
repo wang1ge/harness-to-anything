@@ -1,0 +1,28 @@
+// 基准 72：选区修饰链（矩形 → 羽化 → 只给选区上色 → 扩张 → 再上色 → 反选 → 取消）
+// 验收：72-selection.psd 与 72-selection.png 落盘且非空。
+// 考察：selection 的 rect/feather/expand/invert/none 顺序语义；fill target=selection 只作用在选区像素上。
+// 注意：反选之后不立刻 fill（空选区会让 PS 弹「未选择任何像素」模态框，整条自动化会卡死），
+//       这里只验证 invert 本身能执行，随后直接 deselect。
+[
+  { "op": "ps.new", "args": { "width": 400, "height": 300, "name": "选区修饰" } },
+
+  { "op": "ps.fill", "args": { "target": "canvas", "color": "#FFFFFF" } },
+
+  { "op": "ps.selection", "args": { "action": "rect", "x": 60, "y": 50, "width": 200, "height": 150, "feather": 6 } },
+
+  { "op": "ps.fill", "args": { "target": "selection", "color": "#2F5597" } },
+
+  { "op": "ps.selection", "args": { "action": "expand", "amount": 12 } },
+
+  { "op": "ps.fill", "args": { "target": "selection", "color": "#ED7D31", "opacity": 60 } },
+
+  { "op": "ps.selection", "args": { "action": "invert" } },
+
+  { "op": "ps.selection", "args": { "action": "none" } },
+
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/bench/72-selection.psd" }, "expect": { "file_exists": "artifacts/bench/72-selection.psd" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/72-selection.png" }, "expect": { "file_exists": "artifacts/bench/72-selection.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

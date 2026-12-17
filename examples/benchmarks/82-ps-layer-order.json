@@ -1,0 +1,26 @@
+// 基准 82：Photoshop 图层顺序与可见性
+// 验收：三层文档，把底层 move 到顶端后 layers 的先后顺序变化；隐藏一层后 visible=false 读得回。
+// 考察：layer.action=move 的 direction（up/top）与 visible 开关；这些是「图层整理」类任务的底座。
+[
+  { "op": "ps.new", "args": { "width": 400, "height": 300, "name": "图层顺序" } },
+
+  { "op": "ps.fill", "args": { "target": "canvas", "color": "#EEEEEE" } },
+
+  { "op": "ps.text", "args": { "content": "底层", "size": 40, "x": 30, "y": 40 } },
+
+  { "op": "ps.text", "args": { "content": "中层", "size": 40, "x": 30, "y": 120 } },
+
+  { "op": "ps.text", "args": { "content": "顶层", "size": 40, "x": 30, "y": 200 } },
+
+  { "op": "ps.layer", "args": { "action": "move", "layer": "底层", "direction": "top" } },
+
+  { "op": "ps.layer", "args": { "action": "visible", "layer": "中层", "visible": false } },
+
+  { "op": "ps.layers", "args": { "depth": 1 } },
+
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/bench/82-order.psd" }, "expect": { "file_exists": "artifacts/bench/82-order.psd" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/82-order.png" }, "expect": { "file_exists": "artifacts/bench/82-order.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

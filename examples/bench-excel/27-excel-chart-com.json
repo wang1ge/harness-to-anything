@@ -1,0 +1,30 @@
+// 基准 27：图表 + 用 excel.com 读回图表对象 + 连同图表导 PDF
+// 6 个月两列数据（收入/成本），在 E2 起插一张柱状图，再用 com 数 ChartObjects。
+// 验收：ChartObjects 数量读得到；xlsx 与 PDF 都落盘（PDF 里有图表，人工可核）。
+// 考察：chart 的 range 含表头、title/at/width/height；com 的 ["ActiveSheet","ChartObjects","Count"] 形状。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/27-chart.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C7", "values": [
+      ["月份", "收入", "成本"],
+      ["一月", 120, 80],
+      ["二月", 150, 95],
+      ["三月", 180, 110],
+      ["四月", 210, 130],
+      ["五月", 190, 120],
+      ["六月", 240, 150]
+  ] } },
+
+  { "op": "excel.chart", "args": { "range": "A1:C7", "type": "column", "title": "月度收支", "at": "E2", "width": 520, "height": 320 } },
+
+  { "op": "excel.com", "args": { "steps": ["ActiveSheet", "ChartObjects", "Count"] } },
+
+  { "op": "excel.com", "args": { "steps": ["ActiveSheet", "ChartObjects", { "get": "Item", "args": [1] }, "Chart", "HasTitle"] } },
+
+  { "op": "excel.format", "args": { "range": "A1:C1", "bold": true, "bg": "#DDEBF7" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/27-chart.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/27-chart.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/27-chart.pdf" } }
+]
