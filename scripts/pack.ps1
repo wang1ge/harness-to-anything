@@ -1,9 +1,11 @@
 ﻿# Build every app package into apps\<id>\ next to hta.exe and into artifacts\packs\*.htapkg.
-# Usage: powershell -ExecutionPolicy Bypass -File scripts\pack.ps1 [-Release]
+# Usage: powershell -ExecutionPolicy Bypass -File scripts\pack.ps1 [-Release] [-NoSign]
+#   -NoSign  只打包不签名：发布目录里的包由 scripts\publish.ps1 一起带上，用户装的时候不做验签。
 $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path -Parent $PSScriptRoot
 $configuration = if ($args -contains '-Release') { 'Release' } else { 'Debug' }
+$noSign = $args -contains '-NoSign'
 $dotnet = Join-Path $repo '.tools\dotnet\dotnet.exe'
 
 $env:DOTNET_ROOT = Join-Path $repo '.tools\dotnet'
@@ -82,38 +84,45 @@ foreach ($app in $apps) {
 
     # 签名：开发期用 keys\dev.pk8（没有就生成一次）。信任列表由开发者一次性 `hta pack trust` 建立。
     # 签名要用 Medium 完整性的 hta（仓库构建出的 exe 带 Low 标签，写不了 keys）；优先用 hta.cmd 的副本
-    $la = $env:LOCALAPPDATA
-    if ([string]::IsNullOrWhiteSpace($la)) { $la = Join-Path $env:USERPROFILE 'AppData\Local' }
-    $hta = Join-Path $la 'hta\bin\hta.exe'
-    if (-not (Test-Path $hta)) { $hta = Join-Path $repo "src\Hta.Cli\bin\$configuration\net10.0-windows\hta.exe" }
-    if (-not (Test-Path $hta)) { throw "先构建 CLI（scripts\build.cmd）再打包：$hta" }
-    # 私钥目录跟着 HTA_HOME 走（执行器会把 HTA_HOME 指到仓库 .tools\hta，密钥通常还在 %LOCALAPPDATA%\hta\keys）
-    $htaHome = $env:HTA_HOME
-    if ([string]::IsNullOrWhiteSpace($htaHome)) { $htaHome = Join-Path $la 'hta' }
-    $keyDir = Join-Path $htaHome 'keys'
-    New-Item -ItemType Directory -Force -Path $keyDir | Out-Null
-    if (-not (Test-Path (Join-Path $keyDir 'dev.pk8'))) {
-        $donor = Join-Path $la 'hta\keys'
-        if (Test-Path (Join-Path $donor 'dev.pk8')) {
-            Copy-Item (Join-Path $donor 'dev.pk8') $keyDir -Force
-            Copy-Item (Join-Path $donor 'dev.pub') $keyDir -Force
-            Write-Host "[pack] 复用 $donor 的开发密钥（$htaHome 里没有）"
+    # -NoSign 时整段跳过：发布目录里的包随 CLI 一起装，用户那边不验签，省掉「发布者的开发密钥」这一环。
+    if (-not $noSign) {
+        $la = $env:LOCALAPPDATA
+        if ([string]::IsNullOrWhiteSpace($la)) { $la = Join-Path $env:USERPROFILE 'AppData\Local' }
+        $hta = Join-Path $la 'hta\bin\hta.exe'
+        if (-not (Test-Path $hta)) { $hta = Join-Path $repo "src\Hta.Cli\bin\$configuration\net10.0-windows\hta.exe" }
+        if (-not (Test-Path $hta)) { throw "先构建 CLI（scripts\build.cmd）再打包：$hta" }
+        # 私钥目录跟着 HTA_HOME 走（执行器会把 HTA_HOME 指到仓库 .tools\hta，密钥通常还在 %LOCALAPPDATA%\hta\keys）
+        $htaHome = $env:HTA_HOME
+        if ([string]::IsNullOrWhiteSpace($htaHome)) { $htaHome = Join-Path $la 'hta' }
+        $keyDir = Join-Path $htaHome 'keys'
+        New-Item -ItemType Directory -Force -Path $keyDir | Out-Null
+        if (-not (Test-Path (Join-Path $keyDir 'dev.pk8'))) {
+            $donor = Join-Path $la 'hta\keys'
+            if (Test-Path (Join-Path $donor 'dev.pk8')) {
+                Copy-Item (Join-Path $donor 'dev.pk8') $keyDir -Force
+                Copy-Item (Join-Path $donor 'dev.pub') $keyDir -Force
+                Write-Host "[pack] 复用 $donor 的开发密钥（$htaHome 里没有）"
+            }
+        }
+        # 在 Low 完整性会话里跑时，hta.exe 会往 stderr 打一行「当前进程是低完整性」警告；
+        # PowerShell 把原生命令的 stderr 当错误记录，$ErrorActionPreference='Stop' 会直接终止打包。
+        # 这里只放宽这一段：真正的失败仍然靠 $LASTEXITCODE 抛。
+        $savedEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            if (-not (Test-Path (Join-Path $keyDir 'dev.pk8'))) { & $hta pack keygen --name dev | Out-Null }
+            $devPub = Join-Path $keyDir 'dev.pub'
+            if (Test-Path $devPub) { & $hta pack trust $devPub *> $null }
+            & $hta pack sign $target | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "sign failed: $($app.id)" }
+        }
+        finally {
+            $ErrorActionPreference = $savedEap
         }
     }
-    # 在 Low 完整性会话里跑时，hta.exe 会往 stderr 打一行「当前进程是低完整性」警告；
-    # PowerShell 把原生命令的 stderr 当错误记录，$ErrorActionPreference='Stop' 会直接终止打包。
-    # 这里只放宽这一段：真正的失败仍然靠 $LASTEXITCODE 抛。
-    $savedEap = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    try {
-        if (-not (Test-Path (Join-Path $keyDir 'dev.pk8'))) { & $hta pack keygen --name dev | Out-Null }
-        $devPub = Join-Path $keyDir 'dev.pub'
-        if (Test-Path $devPub) { & $hta pack trust $devPub *> $null }
-        & $hta pack sign $target | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "sign failed: $($app.id)" }
-    }
-    finally {
-        $ErrorActionPreference = $savedEap
+    if ($noSign) {
+        Write-Host "[pack] $($app.id) -> $target（未签名）"
+        continue
     }
     $zip = Join-Path $artifactDir "$($app.id)-$($app.version).htapkg"
     $tmpZip = [IO.Path]::ChangeExtension($zip, '.zip')

@@ -64,10 +64,20 @@ jobs:
       - name: Smoke-test the published CLI
         shell: pwsh
         run: |
-          $exe = Join-Path $PWD 'artifacts\dist\smoke\hta.exe'
+          $dir = Join-Path $PWD 'artifacts\dist\smoke'
+          $exe = Join-Path $dir 'hta.exe'
           if (-not (Test-Path $exe)) { throw "published hta.exe missing" }
+          # The release must carry the app packs, or an installed copy has no adapters.
+          $packs = (Get-ChildItem (Join-Path $dir 'apps') -Directory).Name | Sort-Object
+          if (($packs -join ',') -ne 'browser,clipboard,excel,ppt,ps,uia,word') {
+            throw "published apps\ is wrong: '$($packs -join ', ')'"
+          }
           & $exe --version
           if ($LASTEXITCODE -ne 0) { throw "hta --version failed" }
+          $env:HTA_HOME = Join-Path $PWD 'artifacts\smoke-home'
+          $env:HTA_APPS = Join-Path $dir 'apps'
+          $listed = & $exe apps | ConvertFrom-Json
+          if ($listed.apps.Count -lt 7) { throw "hta apps sees $($listed.apps.Count) packs, expected >= 7" }
 
       - name: Build MSI
         shell: pwsh

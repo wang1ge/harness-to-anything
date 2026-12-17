@@ -2769,6 +2769,7 @@ hta —— 让 AI 用少量 token 可靠地操作桌面应用
   hta install [--source 发布目录] [--no-path]  把 hta 装到 %LOCALAPPDATA%\hta\app 并记清单（--no-path 不动 PATH）
   hta install --verify     核对当前安装：缺了哪些、被改过哪些、版本与安装时间
   hta uninstall [--purge]  卸掉 hta 本体与用户 PATH 项（--purge 连状态一起删）
+  hta upgrade [--check] [--from 目录|URL]  从发布目录升级（源也可用 %HTA_UPDATE_FEED%；CLI 与它带的包一起换）
   hta ping [--via-http]    看守护进程在不在（管道或 HTTP）
   hta warm                 预先把宿主应用拉起来（把冷启动的等待挪到现在）
   hta doctor               体检：Office 版本、Excel 进程、LibreOffice、守护进程

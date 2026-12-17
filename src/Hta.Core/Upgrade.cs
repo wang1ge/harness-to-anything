@@ -290,17 +290,17 @@ public sealed class Upgrade
                 }
             }
 
+            InstallManifest manifest;
             try
             {
                 log?.Invoke($"安装 {info.Version} 到 {bin}…");
                 Directory.CreateDirectory(root);
-                var manifest = CopyPayload(payload, bin);
+                manifest = CopyPayload(payload, bin);
                 manifest.Version = info.Version;
                 manifest.Source = baseDir;
                 manifest.InstalledAt = DateTimeOffset.Now.ToString("O");
                 manifest.Save(manifestPath);
-                log?.Invoke($"已升级到 {info.Version}（{manifest.Files.Count} 个文件）");
-                return (from, info.Version, manifest);            }
+            }
             catch
             {
                 // 回滚：删掉半成品，把备份换回去
@@ -315,6 +315,12 @@ public sealed class Upgrade
                 }
                 throw;
             }
+
+            // 包和 CLI 分开放：CLI 在 app\，包在 <root>\apps。装包失败不影响已装好的 CLI，
+            // 重跑 upgrade --force 或 pack install 都能补上，所以放在回滚范围之外。
+            Distribution.InstallPacks(payload, Path.Combine(root, "apps"), log);
+            log?.Invoke($"已升级到 {info.Version}（{manifest.Files.Count} 个文件）");
+            return (from, info.Version, manifest);
         }
         finally
         {
@@ -350,7 +356,15 @@ public sealed class Upgrade
     private static InstallManifest CopyPayload(string payload, string bin)
     {
         Directory.CreateDirectory(bin);
-        CopyTree(payload, bin);
+        // apps\ 不算 CLI 文件：发布包把 7 个应用包和 CLI 打在一起，包要落到 <root>\apps，运行时才找得到。
+        foreach (var file in Directory.EnumerateFiles(payload, "*", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(payload, file);
+            if (Distribution.IsPackPath(rel)) continue;
+            var target = Path.Combine(bin, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target, overwrite: true);
+        }
         // 备份目录夹在安装根里，别让它混进新清单
         var manifest = InstallManifest.Build(bin, "", payload, bin);
         return manifest;

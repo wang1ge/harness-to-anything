@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Release bundles the app packs**: `scripts/publish.ps1` now builds the seven packs (`pack.ps1 -Release
+  -NoSign`) and copies them under `apps\<id>\` next to the CLI, so a zip or MSI is usable right after
+  installing — no separate pack download. `hta install` copies `apps\` into the state directory, drops
+  packs the release no longer ships, and keeps them out of `install.json`.
+- **`docs/install-from-release.md`**: end-user install guide (MSI / zip), install locations, verification,
+  upgrade and uninstall, and troubleshooting; README links it from "Install".
+- `hta upgrade` now appears in `hta --help`.
+
+### Changed
+
+- Release workflow publishes self-contained (`-SelfContained`), so the download needs no .NET runtime.
+  The MSI is verified by an administrative install before upload.
+
 ## [0.9.0] — 2026-12-17
 
 First public preview. Windows 10/11 x64 only.
@@ -28,7 +43,7 @@ First public preview. Windows 10/11 x64 only.
 - **Distribution**: `hta install` / `uninstall` / `upgrade` (signed release manifest, SHA-256 check,
   directory rollback), optional login autostart, and a user-level MSI built by `scripts/build-msi.py`.
 - **Optional user isolation**: ops can run under a separate local account with its own desktop session.
-- **Quality gates**: 292 unit/integration checks, 138 end-to-end benchmark tasks (plus 62 widened
+- **Quality gates**: 294 unit/integration checks, 138 end-to-end benchmark tasks (plus 62 widened
   cases), `scripts/verify-all.ps1` running build → test → pack → sign → install → self-check → benches.
 - **Measured baselines**: 24-task comparison of `hta` vs raw UI Automation vs screenshots, with token
   cost, success rate, and a cost/success curve (see `docs/eval-three-baselines.md`).
