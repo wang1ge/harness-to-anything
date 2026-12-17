@@ -1,4 +1,4 @@
-﻿# 构建与测试
+# 构建与测试
 
 Windows 10/11 x64，PowerShell 5.1 或 7 都可以。下面所有命令都在仓库根目录执行。
 
@@ -121,10 +121,13 @@ python .\scripts\build-msi.py --source artifacts\dist\hta-<版本>-win-x64 --out
 ```
 
 - `publish.ps1` 产出框架依赖的单目录版本（目标机需装 .NET 10 Desktop Runtime；要自带运行时用
-  `-SelfContained`）。
-- `build-msi.py` 生成用户级 MSI：装到 `%LOCALAPPDATA%\hta\app`、追加用户 PATH、创建开始菜单项、
-  登记卸载项。需要 Python ≤ 3.12。
-- 发布流程由 `.github/workflows/release.yml` 完成：打 `v*` 标签 → 测试 → publish → zip + MSI + SHA256SUMS → 草稿 Release。
+  `-SelfContained`，Release 用的是这个）。它先跑 `pack.ps1 -Release -NoSign` 把 7 个应用包打出来，
+  再和 CLI 一起放进 `apps\<id>\`——所以发布目录拷到别的机器上就能直接干活，不用另外下包。
+- `build-msi.py` 生成用户级 MSI：CLI 装到 `%LOCALAPPDATA%\hta\app`、7 个包装到 `\apps`、追加用户
+  PATH、创建开始菜单项、登记卸载项。需要 Python ≤ 3.12。
+- 发布流程由 `.github/workflows/release.yml` 完成：打 `v*` 标签 → 测试 → publish（自包含）→ zip + MSI +
+  SHA256SUMS → 用 `msiexec /a` 摊开 MSI 数一遍 7 个包 → 草稿 Release。终端用户的安装说明见
+  [install-from-release.md](install-from-release.md)。
 
 ## 8. 常见问题
 

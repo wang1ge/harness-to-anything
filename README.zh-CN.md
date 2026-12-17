@@ -53,9 +53,29 @@ token；截一张图要几万，而且模型还得算准点哪一格。`hta` 把
 
 ## 安装
 
-环境：Windows 10/11 x64。Office / Photoshop / Edge / Chrome 只在对应包需要。
+环境：Windows 10/11 x64。Office / Photoshop / Edge / Chrome 只在对应包需要。发布包自带运行时，
+不用另装 .NET。
 
-**从源码构建（目前推荐）：**
+**从 Release 装**（普通用户）：去 Releases 页下载，二选一：
+
+| 文件 | 怎么用 |
+| --- | --- |
+| `hta-<版本>.msi` | 双击装；进 `%LOCALAPPDATA%\hta\app`，追加用户 PATH、开始菜单与卸载项，不需要管理员 |
+| `hta-<版本>-win-x64.zip` | 解压到任意目录直接跑 `hta.exe`，或 `hta.exe install --source .` 让它进 PATH |
+
+两个包都带 CLI 和 `apps\<id>\` 下 7 个应用包。装完**新开一个终端**再验证：
+
+```powershell
+hta --version
+hta apps          # 7 个包
+hta doctor        # Office 版本、LibreOffice、守护进程
+```
+
+升级：先卸旧 MSI 再装新 MSI（`msiexec /x` + `msiexec /i`），或把新 zip 解压覆盖旧目录。状态目录
+（`%LOCALAPPDATA%\hta\{apps,keys,audit.log,…}`）两种方式都留着；`hta uninstall --purge` 才连状态一起删。
+完整步骤、安装位置与排错见 [`docs/install-from-release.md`](docs/install-from-release.md)。
+
+**从源码构建**（想改代码）：
 
 ```powershell
 git clone <本仓库>
@@ -65,15 +85,14 @@ cd hta
 .\scripts\hta.cmd run examples\excel-basic.json --allow-write
 ```
 
-**用户级 MSI**（装到 `%LOCALAPPDATA%\hta\app`，追加用户 PATH、开始菜单快捷方式与卸载项，不需要管理员）：
+**自己打发布包**（MSI 或 zip）：
 
 ```powershell
-python scripts\build-msi.py --source artifacts\dist\hta-0.9.0-win-x64 --out artifacts\dist\hta-0.9.0.msi
-msiexec /i artifacts\dist\hta-0.9.0.msi /qn
-hta doctor
+python scripts\build-msi.py --source artifacts\dist\hta-win-x64 --out artifacts\dist\hta-0.9.0.msi
 ```
 
-`hta install`、`hta upgrade`、`hta autostart on` 在 CLI 里做同样的事；`hta uninstall --purge` 连状态目录一起删。
+`scripts\publish.ps1 -SelfContained` 产出的目录就是 zip 和 MSI 的来源；`hta install`、`hta upgrade`、
+`hta autostart on` 在 CLI 里做同样的事。
 
 ## 文档
 
@@ -108,7 +127,7 @@ hta doctor
 
 ## 项目状态
 
-`0.9.0` —— Windows-only 预览版，已在日常使用。测试套件 292 项，CI 每次 push 构建并跑全量；op 面
+`0.9.0` —— Windows-only 预览版，已在日常使用。测试套件 294 项，CI 每次 push 构建并跑全量；op 面
 已经可以照着写脚本，但 1.0 之前仍可能有破坏性调整。
 
 已知缺口：不支持 Linux/macOS；浏览器自动化需要带 CDP 的 Edge/Chrome；部分 Photoshop 操作仍要走
