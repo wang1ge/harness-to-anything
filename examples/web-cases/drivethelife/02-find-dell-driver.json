@@ -1,0 +1,35 @@
+// 真实任务 02：换一个品牌（Dell）+ 换一个设备分类（Laptops & Desktops），验证上面的流程能泛化。
+// URL 里的 & 要写成 %26，否则站点按参数截断。
+// 验收：分类页能数到 ≥20 个 /Download-Dell-* 型号链接 → 打开其中一个 → 详情页有 "Supported OS"。
+[
+  {
+    "op": "browser.launch",
+    "args": {
+      "headless": true,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
+      "profile": "artifacts\\tmp\\browser-profile-dl-eval"
+    }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/drivers/brands/Dell/Laptops_%26_Desktops/" }
+  },
+  {
+    "op": "browser.eval",
+    "args": {
+      "expression": "(()=>{const hs=[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')||'').filter(h=>/^\\/Download-Dell-/.test(h));if(hs.length<20)throw new Error('Dell 分类页型号链接只有 '+hs.length+' 个');return {count:hs.length,sample:hs.slice(0,5)}})()"
+    }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/Download-Dell-Adamo_13-drivers/" }
+  },
+  { "op": "browser.text", "args": { "contains": "Supported OS" } },
+  {
+    "op": "browser.eval",
+    "args": {
+      "expression": "(()=>{const t=document.body.innerText;const os=(t.match(/Supported OS:[^\\n]*/)||[])[0]||null;if(!os)throw new Error('Dell 详情页没有 Supported OS');return {title:document.title,os}})()"
+    }
+  },
+  { "op": "browser.close", "args": {} }
+]

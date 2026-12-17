@@ -1,0 +1,25 @@
+// 真实任务 04：站内搜索。站点把 search 拼成了 serach（/serach/?q=...），结果静态 HTML 里看不到，
+// 怀疑是 JS 渲染；这条任务就是拿它当“已知薄弱点”的对照组：成功说明 JS 结果也能读，失败说明要走别的路。
+// 验收：页面上能数到 ≥1 个 /Download- 结果链接，否则 eval 抛错（记为失败）。
+[
+  {
+    "op": "browser.launch",
+    "args": {
+      "headless": true,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
+      "profile": "artifacts\\tmp\\browser-profile-dl-eval"
+    }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/serach/?q=printer+driver" }
+  },
+  { "op": "browser.text", "args": { "contains": "Driver Talent" } },
+  {
+    "op": "browser.eval",
+    "args": {
+      "expression": "(()=>{const hs=[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')||'').filter(h=>h.includes('/Download-'));if(hs.length===0)throw new Error('搜索结果里没有模型链接（JS 渲染或需要接口）');const t=document.body.innerText;return {count:hs.length,sample:hs.slice(0,5),bodyHead:t.slice(0,200)}})()"
+    }
+  },
+  { "op": "browser.close", "args": {} }
+]

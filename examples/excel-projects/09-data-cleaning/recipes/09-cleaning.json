@@ -1,0 +1,1137 @@
+{
+  "purpose": "Datacamp 项目⑨数据清理：去重 + TRIM/PROPER/LOWER + 文本转日期金额 + 异常标记",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/09-data-cleaning/data/orders-raw.xlsx"
+      }
+    },
+    {
+      "op": "excel.dedupe",
+      "args": {
+        "range": "原始!A1:G101",
+        "keys": "A"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "清洗"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "select",
+        "name": "清洗"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A1:G1",
+        "values": [
+          [
+            "订单号",
+            "客户名",
+            "邮箱",
+            "下单日期",
+            "金额",
+            "校验",
+            "地区"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A2:G91",
+        "values": [
+          [
+            "=原始!A2",
+            "=PROPER(TRIM(原始!B2))",
+            "=LOWER(TRIM(原始!C2))",
+            "=IFERROR(DATEVALUE(原始!D2),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E2,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D2=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G2)"
+          ],
+          [
+            "=原始!A3",
+            "=PROPER(TRIM(原始!B3))",
+            "=LOWER(TRIM(原始!C3))",
+            "=IFERROR(DATEVALUE(原始!D3),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E3,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D3=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G3)"
+          ],
+          [
+            "=原始!A4",
+            "=PROPER(TRIM(原始!B4))",
+            "=LOWER(TRIM(原始!C4))",
+            "=IFERROR(DATEVALUE(原始!D4),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E4,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D4=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G4)"
+          ],
+          [
+            "=原始!A5",
+            "=PROPER(TRIM(原始!B5))",
+            "=LOWER(TRIM(原始!C5))",
+            "=IFERROR(DATEVALUE(原始!D5),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E5,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D5=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G5)"
+          ],
+          [
+            "=原始!A6",
+            "=PROPER(TRIM(原始!B6))",
+            "=LOWER(TRIM(原始!C6))",
+            "=IFERROR(DATEVALUE(原始!D6),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E6,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D6=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G6)"
+          ],
+          [
+            "=原始!A7",
+            "=PROPER(TRIM(原始!B7))",
+            "=LOWER(TRIM(原始!C7))",
+            "=IFERROR(DATEVALUE(原始!D7),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E7,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D7=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G7)"
+          ],
+          [
+            "=原始!A8",
+            "=PROPER(TRIM(原始!B8))",
+            "=LOWER(TRIM(原始!C8))",
+            "=IFERROR(DATEVALUE(原始!D8),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E8,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D8=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G8)"
+          ],
+          [
+            "=原始!A9",
+            "=PROPER(TRIM(原始!B9))",
+            "=LOWER(TRIM(原始!C9))",
+            "=IFERROR(DATEVALUE(原始!D9),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E9,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D9=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G9)"
+          ],
+          [
+            "=原始!A10",
+            "=PROPER(TRIM(原始!B10))",
+            "=LOWER(TRIM(原始!C10))",
+            "=IFERROR(DATEVALUE(原始!D10),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E10,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D10=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G10)"
+          ],
+          [
+            "=原始!A11",
+            "=PROPER(TRIM(原始!B11))",
+            "=LOWER(TRIM(原始!C11))",
+            "=IFERROR(DATEVALUE(原始!D11),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E11,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D11=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G11)"
+          ],
+          [
+            "=原始!A12",
+            "=PROPER(TRIM(原始!B12))",
+            "=LOWER(TRIM(原始!C12))",
+            "=IFERROR(DATEVALUE(原始!D12),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E12,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D12=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G12)"
+          ],
+          [
+            "=原始!A13",
+            "=PROPER(TRIM(原始!B13))",
+            "=LOWER(TRIM(原始!C13))",
+            "=IFERROR(DATEVALUE(原始!D13),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E13,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D13=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G13)"
+          ],
+          [
+            "=原始!A14",
+            "=PROPER(TRIM(原始!B14))",
+            "=LOWER(TRIM(原始!C14))",
+            "=IFERROR(DATEVALUE(原始!D14),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E14,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D14=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G14)"
+          ],
+          [
+            "=原始!A15",
+            "=PROPER(TRIM(原始!B15))",
+            "=LOWER(TRIM(原始!C15))",
+            "=IFERROR(DATEVALUE(原始!D15),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E15,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D15=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G15)"
+          ],
+          [
+            "=原始!A16",
+            "=PROPER(TRIM(原始!B16))",
+            "=LOWER(TRIM(原始!C16))",
+            "=IFERROR(DATEVALUE(原始!D16),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E16,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D16=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G16)"
+          ],
+          [
+            "=原始!A17",
+            "=PROPER(TRIM(原始!B17))",
+            "=LOWER(TRIM(原始!C17))",
+            "=IFERROR(DATEVALUE(原始!D17),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E17,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D17=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G17)"
+          ],
+          [
+            "=原始!A18",
+            "=PROPER(TRIM(原始!B18))",
+            "=LOWER(TRIM(原始!C18))",
+            "=IFERROR(DATEVALUE(原始!D18),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E18,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D18=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G18)"
+          ],
+          [
+            "=原始!A19",
+            "=PROPER(TRIM(原始!B19))",
+            "=LOWER(TRIM(原始!C19))",
+            "=IFERROR(DATEVALUE(原始!D19),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E19,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D19=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G19)"
+          ],
+          [
+            "=原始!A20",
+            "=PROPER(TRIM(原始!B20))",
+            "=LOWER(TRIM(原始!C20))",
+            "=IFERROR(DATEVALUE(原始!D20),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E20,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D20=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G20)"
+          ],
+          [
+            "=原始!A21",
+            "=PROPER(TRIM(原始!B21))",
+            "=LOWER(TRIM(原始!C21))",
+            "=IFERROR(DATEVALUE(原始!D21),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E21,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D21=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G21)"
+          ],
+          [
+            "=原始!A22",
+            "=PROPER(TRIM(原始!B22))",
+            "=LOWER(TRIM(原始!C22))",
+            "=IFERROR(DATEVALUE(原始!D22),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E22,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D22=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G22)"
+          ],
+          [
+            "=原始!A23",
+            "=PROPER(TRIM(原始!B23))",
+            "=LOWER(TRIM(原始!C23))",
+            "=IFERROR(DATEVALUE(原始!D23),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E23,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D23=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G23)"
+          ],
+          [
+            "=原始!A24",
+            "=PROPER(TRIM(原始!B24))",
+            "=LOWER(TRIM(原始!C24))",
+            "=IFERROR(DATEVALUE(原始!D24),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E24,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D24=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G24)"
+          ],
+          [
+            "=原始!A25",
+            "=PROPER(TRIM(原始!B25))",
+            "=LOWER(TRIM(原始!C25))",
+            "=IFERROR(DATEVALUE(原始!D25),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E25,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D25=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G25)"
+          ],
+          [
+            "=原始!A26",
+            "=PROPER(TRIM(原始!B26))",
+            "=LOWER(TRIM(原始!C26))",
+            "=IFERROR(DATEVALUE(原始!D26),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E26,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D26=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G26)"
+          ],
+          [
+            "=原始!A27",
+            "=PROPER(TRIM(原始!B27))",
+            "=LOWER(TRIM(原始!C27))",
+            "=IFERROR(DATEVALUE(原始!D27),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E27,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D27=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G27)"
+          ],
+          [
+            "=原始!A28",
+            "=PROPER(TRIM(原始!B28))",
+            "=LOWER(TRIM(原始!C28))",
+            "=IFERROR(DATEVALUE(原始!D28),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E28,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D28=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G28)"
+          ],
+          [
+            "=原始!A29",
+            "=PROPER(TRIM(原始!B29))",
+            "=LOWER(TRIM(原始!C29))",
+            "=IFERROR(DATEVALUE(原始!D29),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E29,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D29=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G29)"
+          ],
+          [
+            "=原始!A30",
+            "=PROPER(TRIM(原始!B30))",
+            "=LOWER(TRIM(原始!C30))",
+            "=IFERROR(DATEVALUE(原始!D30),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E30,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D30=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G30)"
+          ],
+          [
+            "=原始!A31",
+            "=PROPER(TRIM(原始!B31))",
+            "=LOWER(TRIM(原始!C31))",
+            "=IFERROR(DATEVALUE(原始!D31),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E31,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D31=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G31)"
+          ],
+          [
+            "=原始!A32",
+            "=PROPER(TRIM(原始!B32))",
+            "=LOWER(TRIM(原始!C32))",
+            "=IFERROR(DATEVALUE(原始!D32),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E32,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D32=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G32)"
+          ],
+          [
+            "=原始!A33",
+            "=PROPER(TRIM(原始!B33))",
+            "=LOWER(TRIM(原始!C33))",
+            "=IFERROR(DATEVALUE(原始!D33),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E33,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D33=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G33)"
+          ],
+          [
+            "=原始!A34",
+            "=PROPER(TRIM(原始!B34))",
+            "=LOWER(TRIM(原始!C34))",
+            "=IFERROR(DATEVALUE(原始!D34),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E34,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D34=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G34)"
+          ],
+          [
+            "=原始!A35",
+            "=PROPER(TRIM(原始!B35))",
+            "=LOWER(TRIM(原始!C35))",
+            "=IFERROR(DATEVALUE(原始!D35),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E35,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D35=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G35)"
+          ],
+          [
+            "=原始!A36",
+            "=PROPER(TRIM(原始!B36))",
+            "=LOWER(TRIM(原始!C36))",
+            "=IFERROR(DATEVALUE(原始!D36),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E36,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D36=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G36)"
+          ],
+          [
+            "=原始!A37",
+            "=PROPER(TRIM(原始!B37))",
+            "=LOWER(TRIM(原始!C37))",
+            "=IFERROR(DATEVALUE(原始!D37),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E37,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D37=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G37)"
+          ],
+          [
+            "=原始!A38",
+            "=PROPER(TRIM(原始!B38))",
+            "=LOWER(TRIM(原始!C38))",
+            "=IFERROR(DATEVALUE(原始!D38),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E38,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D38=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G38)"
+          ],
+          [
+            "=原始!A39",
+            "=PROPER(TRIM(原始!B39))",
+            "=LOWER(TRIM(原始!C39))",
+            "=IFERROR(DATEVALUE(原始!D39),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E39,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D39=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G39)"
+          ],
+          [
+            "=原始!A40",
+            "=PROPER(TRIM(原始!B40))",
+            "=LOWER(TRIM(原始!C40))",
+            "=IFERROR(DATEVALUE(原始!D40),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E40,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D40=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G40)"
+          ],
+          [
+            "=原始!A41",
+            "=PROPER(TRIM(原始!B41))",
+            "=LOWER(TRIM(原始!C41))",
+            "=IFERROR(DATEVALUE(原始!D41),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E41,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D41=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G41)"
+          ],
+          [
+            "=原始!A42",
+            "=PROPER(TRIM(原始!B42))",
+            "=LOWER(TRIM(原始!C42))",
+            "=IFERROR(DATEVALUE(原始!D42),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E42,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D42=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G42)"
+          ],
+          [
+            "=原始!A43",
+            "=PROPER(TRIM(原始!B43))",
+            "=LOWER(TRIM(原始!C43))",
+            "=IFERROR(DATEVALUE(原始!D43),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E43,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D43=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G43)"
+          ],
+          [
+            "=原始!A44",
+            "=PROPER(TRIM(原始!B44))",
+            "=LOWER(TRIM(原始!C44))",
+            "=IFERROR(DATEVALUE(原始!D44),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E44,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D44=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G44)"
+          ],
+          [
+            "=原始!A45",
+            "=PROPER(TRIM(原始!B45))",
+            "=LOWER(TRIM(原始!C45))",
+            "=IFERROR(DATEVALUE(原始!D45),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E45,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D45=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G45)"
+          ],
+          [
+            "=原始!A46",
+            "=PROPER(TRIM(原始!B46))",
+            "=LOWER(TRIM(原始!C46))",
+            "=IFERROR(DATEVALUE(原始!D46),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E46,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D46=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G46)"
+          ],
+          [
+            "=原始!A47",
+            "=PROPER(TRIM(原始!B47))",
+            "=LOWER(TRIM(原始!C47))",
+            "=IFERROR(DATEVALUE(原始!D47),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E47,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D47=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G47)"
+          ],
+          [
+            "=原始!A48",
+            "=PROPER(TRIM(原始!B48))",
+            "=LOWER(TRIM(原始!C48))",
+            "=IFERROR(DATEVALUE(原始!D48),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E48,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D48=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G48)"
+          ],
+          [
+            "=原始!A49",
+            "=PROPER(TRIM(原始!B49))",
+            "=LOWER(TRIM(原始!C49))",
+            "=IFERROR(DATEVALUE(原始!D49),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E49,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D49=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G49)"
+          ],
+          [
+            "=原始!A50",
+            "=PROPER(TRIM(原始!B50))",
+            "=LOWER(TRIM(原始!C50))",
+            "=IFERROR(DATEVALUE(原始!D50),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E50,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D50=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G50)"
+          ],
+          [
+            "=原始!A51",
+            "=PROPER(TRIM(原始!B51))",
+            "=LOWER(TRIM(原始!C51))",
+            "=IFERROR(DATEVALUE(原始!D51),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E51,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D51=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G51)"
+          ],
+          [
+            "=原始!A52",
+            "=PROPER(TRIM(原始!B52))",
+            "=LOWER(TRIM(原始!C52))",
+            "=IFERROR(DATEVALUE(原始!D52),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E52,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D52=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G52)"
+          ],
+          [
+            "=原始!A53",
+            "=PROPER(TRIM(原始!B53))",
+            "=LOWER(TRIM(原始!C53))",
+            "=IFERROR(DATEVALUE(原始!D53),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E53,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D53=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G53)"
+          ],
+          [
+            "=原始!A54",
+            "=PROPER(TRIM(原始!B54))",
+            "=LOWER(TRIM(原始!C54))",
+            "=IFERROR(DATEVALUE(原始!D54),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E54,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D54=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G54)"
+          ],
+          [
+            "=原始!A55",
+            "=PROPER(TRIM(原始!B55))",
+            "=LOWER(TRIM(原始!C55))",
+            "=IFERROR(DATEVALUE(原始!D55),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E55,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D55=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G55)"
+          ],
+          [
+            "=原始!A56",
+            "=PROPER(TRIM(原始!B56))",
+            "=LOWER(TRIM(原始!C56))",
+            "=IFERROR(DATEVALUE(原始!D56),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E56,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D56=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G56)"
+          ],
+          [
+            "=原始!A57",
+            "=PROPER(TRIM(原始!B57))",
+            "=LOWER(TRIM(原始!C57))",
+            "=IFERROR(DATEVALUE(原始!D57),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E57,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D57=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G57)"
+          ],
+          [
+            "=原始!A58",
+            "=PROPER(TRIM(原始!B58))",
+            "=LOWER(TRIM(原始!C58))",
+            "=IFERROR(DATEVALUE(原始!D58),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E58,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D58=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G58)"
+          ],
+          [
+            "=原始!A59",
+            "=PROPER(TRIM(原始!B59))",
+            "=LOWER(TRIM(原始!C59))",
+            "=IFERROR(DATEVALUE(原始!D59),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E59,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D59=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G59)"
+          ],
+          [
+            "=原始!A60",
+            "=PROPER(TRIM(原始!B60))",
+            "=LOWER(TRIM(原始!C60))",
+            "=IFERROR(DATEVALUE(原始!D60),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E60,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D60=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G60)"
+          ],
+          [
+            "=原始!A61",
+            "=PROPER(TRIM(原始!B61))",
+            "=LOWER(TRIM(原始!C61))",
+            "=IFERROR(DATEVALUE(原始!D61),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E61,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D61=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G61)"
+          ],
+          [
+            "=原始!A62",
+            "=PROPER(TRIM(原始!B62))",
+            "=LOWER(TRIM(原始!C62))",
+            "=IFERROR(DATEVALUE(原始!D62),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E62,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D62=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G62)"
+          ],
+          [
+            "=原始!A63",
+            "=PROPER(TRIM(原始!B63))",
+            "=LOWER(TRIM(原始!C63))",
+            "=IFERROR(DATEVALUE(原始!D63),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E63,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D63=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G63)"
+          ],
+          [
+            "=原始!A64",
+            "=PROPER(TRIM(原始!B64))",
+            "=LOWER(TRIM(原始!C64))",
+            "=IFERROR(DATEVALUE(原始!D64),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E64,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D64=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G64)"
+          ],
+          [
+            "=原始!A65",
+            "=PROPER(TRIM(原始!B65))",
+            "=LOWER(TRIM(原始!C65))",
+            "=IFERROR(DATEVALUE(原始!D65),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E65,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D65=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G65)"
+          ],
+          [
+            "=原始!A66",
+            "=PROPER(TRIM(原始!B66))",
+            "=LOWER(TRIM(原始!C66))",
+            "=IFERROR(DATEVALUE(原始!D66),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E66,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D66=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G66)"
+          ],
+          [
+            "=原始!A67",
+            "=PROPER(TRIM(原始!B67))",
+            "=LOWER(TRIM(原始!C67))",
+            "=IFERROR(DATEVALUE(原始!D67),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E67,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D67=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G67)"
+          ],
+          [
+            "=原始!A68",
+            "=PROPER(TRIM(原始!B68))",
+            "=LOWER(TRIM(原始!C68))",
+            "=IFERROR(DATEVALUE(原始!D68),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E68,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D68=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G68)"
+          ],
+          [
+            "=原始!A69",
+            "=PROPER(TRIM(原始!B69))",
+            "=LOWER(TRIM(原始!C69))",
+            "=IFERROR(DATEVALUE(原始!D69),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E69,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D69=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G69)"
+          ],
+          [
+            "=原始!A70",
+            "=PROPER(TRIM(原始!B70))",
+            "=LOWER(TRIM(原始!C70))",
+            "=IFERROR(DATEVALUE(原始!D70),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E70,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D70=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G70)"
+          ],
+          [
+            "=原始!A71",
+            "=PROPER(TRIM(原始!B71))",
+            "=LOWER(TRIM(原始!C71))",
+            "=IFERROR(DATEVALUE(原始!D71),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E71,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D71=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G71)"
+          ],
+          [
+            "=原始!A72",
+            "=PROPER(TRIM(原始!B72))",
+            "=LOWER(TRIM(原始!C72))",
+            "=IFERROR(DATEVALUE(原始!D72),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E72,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D72=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G72)"
+          ],
+          [
+            "=原始!A73",
+            "=PROPER(TRIM(原始!B73))",
+            "=LOWER(TRIM(原始!C73))",
+            "=IFERROR(DATEVALUE(原始!D73),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E73,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D73=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G73)"
+          ],
+          [
+            "=原始!A74",
+            "=PROPER(TRIM(原始!B74))",
+            "=LOWER(TRIM(原始!C74))",
+            "=IFERROR(DATEVALUE(原始!D74),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E74,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D74=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G74)"
+          ],
+          [
+            "=原始!A75",
+            "=PROPER(TRIM(原始!B75))",
+            "=LOWER(TRIM(原始!C75))",
+            "=IFERROR(DATEVALUE(原始!D75),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E75,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D75=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G75)"
+          ],
+          [
+            "=原始!A76",
+            "=PROPER(TRIM(原始!B76))",
+            "=LOWER(TRIM(原始!C76))",
+            "=IFERROR(DATEVALUE(原始!D76),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E76,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D76=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G76)"
+          ],
+          [
+            "=原始!A77",
+            "=PROPER(TRIM(原始!B77))",
+            "=LOWER(TRIM(原始!C77))",
+            "=IFERROR(DATEVALUE(原始!D77),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E77,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D77=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G77)"
+          ],
+          [
+            "=原始!A78",
+            "=PROPER(TRIM(原始!B78))",
+            "=LOWER(TRIM(原始!C78))",
+            "=IFERROR(DATEVALUE(原始!D78),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E78,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D78=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G78)"
+          ],
+          [
+            "=原始!A79",
+            "=PROPER(TRIM(原始!B79))",
+            "=LOWER(TRIM(原始!C79))",
+            "=IFERROR(DATEVALUE(原始!D79),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E79,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D79=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G79)"
+          ],
+          [
+            "=原始!A80",
+            "=PROPER(TRIM(原始!B80))",
+            "=LOWER(TRIM(原始!C80))",
+            "=IFERROR(DATEVALUE(原始!D80),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E80,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D80=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G80)"
+          ],
+          [
+            "=原始!A81",
+            "=PROPER(TRIM(原始!B81))",
+            "=LOWER(TRIM(原始!C81))",
+            "=IFERROR(DATEVALUE(原始!D81),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E81,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D81=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G81)"
+          ],
+          [
+            "=原始!A82",
+            "=PROPER(TRIM(原始!B82))",
+            "=LOWER(TRIM(原始!C82))",
+            "=IFERROR(DATEVALUE(原始!D82),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E82,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D82=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G82)"
+          ],
+          [
+            "=原始!A83",
+            "=PROPER(TRIM(原始!B83))",
+            "=LOWER(TRIM(原始!C83))",
+            "=IFERROR(DATEVALUE(原始!D83),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E83,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D83=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G83)"
+          ],
+          [
+            "=原始!A84",
+            "=PROPER(TRIM(原始!B84))",
+            "=LOWER(TRIM(原始!C84))",
+            "=IFERROR(DATEVALUE(原始!D84),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E84,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D84=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G84)"
+          ],
+          [
+            "=原始!A85",
+            "=PROPER(TRIM(原始!B85))",
+            "=LOWER(TRIM(原始!C85))",
+            "=IFERROR(DATEVALUE(原始!D85),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E85,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D85=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G85)"
+          ],
+          [
+            "=原始!A86",
+            "=PROPER(TRIM(原始!B86))",
+            "=LOWER(TRIM(原始!C86))",
+            "=IFERROR(DATEVALUE(原始!D86),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E86,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D86=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G86)"
+          ],
+          [
+            "=原始!A87",
+            "=PROPER(TRIM(原始!B87))",
+            "=LOWER(TRIM(原始!C87))",
+            "=IFERROR(DATEVALUE(原始!D87),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E87,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D87=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G87)"
+          ],
+          [
+            "=原始!A88",
+            "=PROPER(TRIM(原始!B88))",
+            "=LOWER(TRIM(原始!C88))",
+            "=IFERROR(DATEVALUE(原始!D88),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E88,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D88=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G88)"
+          ],
+          [
+            "=原始!A89",
+            "=PROPER(TRIM(原始!B89))",
+            "=LOWER(TRIM(原始!C89))",
+            "=IFERROR(DATEVALUE(原始!D89),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E89,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D89=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G89)"
+          ],
+          [
+            "=原始!A90",
+            "=PROPER(TRIM(原始!B90))",
+            "=LOWER(TRIM(原始!C90))",
+            "=IFERROR(DATEVALUE(原始!D90),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E90,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D90=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G90)"
+          ],
+          [
+            "=原始!A91",
+            "=PROPER(TRIM(原始!B91))",
+            "=LOWER(TRIM(原始!C91))",
+            "=IFERROR(DATEVALUE(原始!D91),\"\")",
+            "=VALUE(SUBSTITUTE(SUBSTITUTE(原始!E91,\"¥\",\"\"),\",\",\"\"))",
+            "=IF(D91=\"\",\"待核对\",\"OK\")",
+            "=TRIM(原始!G91)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A1:G1",
+        "bold": true,
+        "fill": "#DDEBF7"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "D2:D91",
+        "number_format": "yyyy-mm-dd"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "E2:E91",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.condformat",
+      "args": {
+        "range": "F2:F91",
+        "rule": "formula",
+        "formula": "=$F2=\"待核对\"",
+        "fill": "#FFC7CE",
+        "color": "#9C0006"
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": {
+        "autofit": false,
+        "widths": {
+          "A": 12,
+          "B": 18,
+          "C": 26,
+          "D": 13,
+          "E": 12,
+          "F": 9,
+          "G": 8
+        }
+      }
+    },
+    {
+      "op": "excel.freeze",
+      "args": {
+        "sheet": "清洗",
+        "cell": "A2"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "汇总"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "select",
+        "name": "汇总"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A1",
+        "values": [
+          [
+            "订单数据汇总"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A3:B3",
+        "values": [
+          [
+            "地区",
+            "金额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A4:A8",
+        "values": [
+          [
+            "华东"
+          ],
+          [
+            "华南"
+          ],
+          [
+            "华北"
+          ],
+          [
+            "西南"
+          ],
+          [
+            "东北"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B4:B8",
+        "values": [
+          [
+            "=SUMIF(清洗!$G$2:$G$91,A4,清洗!$E$2:$E$91)"
+          ],
+          [
+            "=SUMIF(清洗!$G$2:$G$91,A5,清洗!$E$2:$E$91)"
+          ],
+          [
+            "=SUMIF(清洗!$G$2:$G$91,A6,清洗!$E$2:$E$91)"
+          ],
+          [
+            "=SUMIF(清洗!$G$2:$G$91,A7,清洗!$E$2:$E$91)"
+          ],
+          [
+            "=SUMIF(清洗!$G$2:$G$91,A8,清洗!$E$2:$E$91)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D3:E3",
+        "values": [
+          [
+            "校验状态",
+            "行数"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D4",
+        "values": [
+          [
+            "OK"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E4",
+        "values": [
+          [
+            "=COUNTIF(清洗!$F$2:$F$91,\"OK\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D5",
+        "values": [
+          [
+            "待核对"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E5",
+        "values": [
+          [
+            "=COUNTIF(清洗!$F$2:$F$91,\"待核对\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D6",
+        "values": [
+          [
+            "总金额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E6",
+        "values": [
+          [
+            "=SUM(清洗!$E$2:$E$91)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "地区金额",
+        "type": "bar",
+        "range": "A3:B8",
+        "at": "A11",
+        "title": "各地区订单金额"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A1",
+        "bold": true,
+        "size": 16,
+        "color": "#1F4E78"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A3:B3",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "D3:E3",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B4:B8",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "E6",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.calc",
+      "args": {}
+    },
+    {
+      "op": "excel.save",
+      "args": {}
+    }
+  ]
+}

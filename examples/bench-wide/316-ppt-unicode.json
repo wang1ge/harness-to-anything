@@ -1,0 +1,13 @@
+// 基准 316：中文标点与 emoji 写进正文再读回
+// 验收：read 能原样读回含 emoji 与全角标点的正文。
+// 考察：PPT 文本往返（COM 里的 Unicode），以及 data_contains 的转义还原。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/wide-316.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "Unicode 往返：『引号』", "body": "emoji 😀、全角（括号）、顿号、省略号……都该原样回来。" } },
+
+  { "op": "ppt.read", "args": { "slide": 2 },
+    "expect": { "data_contains": "emoji 😀" } },
+
+  { "op": "ppt.save" }
+]

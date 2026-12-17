@@ -1,0 +1,43 @@
+// 基准 14：一张表插三种图（柱/饼/折线）+ COM 读图表类型
+// 验收：ChartObjects.Count=3；ChartType 依次 51（柱）、5（饼）、4（折线）。
+// 考察：chart 的 at 是左上角锚点、饼图必须 byColumns 才是一个系列多扇区、COM 能反查图表对象。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/14-charts.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B8", "values": [
+      ["月份", "销售额"],
+      ["2026-01", 128],
+      ["2026-02", 156],
+      ["2026-03", 142],
+      ["2026-04", 198],
+      ["2026-05", 173],
+      ["2026-06", 221],
+      ["2026-07", 205]
+  ] } },
+
+  { "op": "excel.chart", "args": { "range": "A1:B8", "type": "column", "title": "月度销售额", "at": "D2" } },
+
+  { "op": "excel.chart", "args": { "range": "A1:B8", "type": "pie", "title": "各月占比", "at": "D18", "byColumns": true, "width": 360 } },
+
+  { "op": "excel.chart", "args": { "range": "A1:B8", "type": "line", "title": "趋势", "at": "L2", "height": 320 } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", "ChartObjects", "Count" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "ChartObjects", "args": [1] }, "Chart", "ChartType" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "ChartObjects", "args": [2] }, "Chart", "ChartType" ]
+  } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "ChartObjects", "args": [3] }, "Chart", "ChartType" ]
+  } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.info", "expect": { "file_exists": "artifacts/bench/14-charts.xlsx" } }
+]

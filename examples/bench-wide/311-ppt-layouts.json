@@ -1,0 +1,23 @@
+// 基准 311：三种版式各建一页 + 读回
+// 验收：title / blank / title_content 都能建（内置空白稿自带 1 页，追加后共 4 页）；末页读得到正文文字。
+// 考察：add_slide 的 layout 取值、title/body 写占位符、read 的 pages/shapes 形状。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/wide-311.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "封面标题", "body": "副标题" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "第三页标题", "body": "第三页正文：三种版式都建出来了。" } },
+
+  { "op": "ppt.info",
+    "expect": { "data_contains": "\"slides\":4" } },
+
+  { "op": "ppt.read", "args": { "slide": 4 },
+    "expect": { "data_contains": "第三页正文：三种版式都建出来了。" } },
+
+  { "op": "ppt.save" },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/wide-311.pdf", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench/wide-311.pdf" } }
+]

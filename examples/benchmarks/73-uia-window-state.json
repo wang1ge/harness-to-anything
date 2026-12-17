@@ -1,0 +1,19 @@
+// 基准 73：窗口状态查询（uia.window 的字段是否可信）
+// 验收：window 报出 pid/标题/类名/句柄；写完字后再查一次，标题带上改动标记。
+// 考察：uia.window 不只回 foreground，还要能拿到 hwnd 与 winclass，供脚本做窗口级判断。
+// 前置：同名 .pre.ps1 起干净的记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.window", "args": { "process": "notepad" } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA 基准 73：窗口状态查询", "verify": "visible", "verify_timeout": 2000 } },
+
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "text",
+      "text": "窗口状态查询", "timeout": 3000 } },
+
+  { "op": "uia.window", "args": { "process": "notepad" } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

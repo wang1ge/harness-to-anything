@@ -1,0 +1,17 @@
+// 基准 51：Photoshop ExtendScript 出口（底色 → eval 改活动层名 → 按新名设不透明度 → 导出）
+// 验收：51-eval.png 落盘；ps.layer 按 via-eval 找层成功，说明 eval 的改名真的生效。
+// 考察：ps.eval 的 script 参数、返回值，以及 eval 改动对后续 COM 层定位的可见性。
+[
+  { "op": "ps.new", "args": { "width": 240, "height": 180, "name": "bench51-eval" } },
+
+  { "op": "ps.fill", "args": { "color": "#223344", "target": "canvas" } },
+
+  { "op": "ps.eval", "args": { "script": "app.activeDocument.activeLayer.name = 'via-eval'; app.activeDocument.activeLayer.name" } },
+
+  { "op": "ps.layer", "args": { "action": "opacity", "layer": "via-eval", "opacity": 50 } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/51-eval.png" },
+    "expect": { "file_exists": "artifacts/bench/51-eval.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

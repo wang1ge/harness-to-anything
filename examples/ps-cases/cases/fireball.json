@@ -1,0 +1,37 @@
+{
+  "id": "fireball",
+  "title": "熔岩火球",
+  "source": "http://www.psdee.com/zone/case",
+  "style": "暗色特效 / 火焰",
+  "canvas": { "width": 800, "height": 800, "resolution": 72, "mode": "RGB" },
+  "script": "examples/ps-cases/jsx/fireball.jsx",
+  "ops": ["ps.eval", "ps.export", "ps.close"],
+  "outputs": {
+    "psd": "artifacts/ps-cases/fireball.psd",
+    "png": "artifacts/ps-cases/fireball.png",
+    "preview": "examples/ps-cases/png/fireball.png"
+  },
+  "structure": [
+    "bg: 近黑径向渐变",
+    "fire-mid/hot: 三簇火舌（LINEARDODGE，先暗后亮）",
+    "ball: 熔岩球基底渐变 + 顶光/底部压暗 + 岩壳碎块",
+    "ball-outline: 暗色轮廓，压住球体边缘",
+    "fissures/fissure-glow: 5 处热点的放射状发光裂隙",
+    "ball-rim/ball-edge: 轮廓暖光与暗边",
+    "grit: 噪点颗粒",
+    "fire-front: 球底前景小火",
+    "sparks: 110 颗火星"
+  ],
+  "palette": {
+    "background": "#040202",
+    "rock": "#120402 ~ #B24818",
+    "lava": "#FF9600 ~ #FFE68C",
+    "flame": "#FF2E02 / #FFB43C"
+  },
+  "runtime_ms": 48000,
+  "notes": [
+    "全程序化绘制，未使用外部素材；每次渲染的火舌弯曲与裂隙走向不同（无固定种子）",
+    "ps.eval 同步执行期间 Photoshop 主线程不重绘，窗口会停留白底直到脚本返回",
+    "脚本开头会关闭残留的 case-* 文档，避免标签堆积"
+  ]
+}

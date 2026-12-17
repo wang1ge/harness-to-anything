@@ -1,0 +1,12 @@
+// 基准 335：中文与 emoji 写进记事本
+// 验收：read 原样读回 emoji 与全角标点。
+// 考察：SendInput 的 Unicode 输入与读回。
+[
+  { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "UIA-335：中文标题😀『引号』（全角）……" } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" },
+    "expect": { "data_contains": "😀" } }
+]

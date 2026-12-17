@@ -1,0 +1,16 @@
+// 基准 111：存成 PSD 再重新打开（文件往返 + 图层数 + 导出）
+// 验收：111-src.psd 落盘；重新 open 后 layers 里能看到"底板"层；导出 png 落盘。
+// 考察：ps.save saveas 的 PSD 写出是否可被 ps.open 读回，以及换文档后 layers/export 还指向新文档。
+[
+  { "op": "ps.new", "args": { "width": 420, "height": 300 } },
+  { "op": "ps.fill", "args": { "color": "#3366cc", "target": "canvas" } },
+  { "op": "ps.text", "args": { "content": "OPEN-111", "size": 40, "color": "#ffffff" } },
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/ps-cases/111-src.psd" },
+    "expect": { "file_exists": "artifacts/ps-cases/111-src.psd" } },
+  { "op": "ps.close", "args": {} },
+  { "op": "ps.open", "args": { "path": "artifacts/ps-cases/111-src.psd" } },
+  { "op": "ps.layers", "args": { "depth": 2 } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/111-reopen.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/111-reopen.png" } },
+  { "op": "ps.close", "args": {} }
+]

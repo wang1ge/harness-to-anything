@@ -1,0 +1,15 @@
+// 基准 86：多段写入 + 统计 + 存盘
+// 验收：三段分别落成三行（\r\n 生效）；info.words 大于 0；文件落盘。
+// 考察：write 的 text 里换行怎么处理；info 的 words 走 ComputeStatistics；
+//       save 不传 path 是就地保存（这里本来就是新文件，所以给 path 更稳）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/86-paragraphs.docx", "create": true } },
+
+  { "op": "word.write", "args": { "text": "第一段：立项背景与目标。\r\n第二段：实现路径与里程碑。\r\n第三段：验收标准与风险。" } },
+
+  { "op": "word.read", "args": {} },
+
+  { "op": "word.info", "args": {} },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/86-paragraphs.docx" }, "expect": { "file_exists": "artifacts/bench/86-paragraphs.docx" } }
+]

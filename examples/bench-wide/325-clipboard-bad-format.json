@@ -1,0 +1,8 @@
+// 基准 325：负向——format 写错
+// 验收：报「只支持 text / formats / image」，并回显收到的值。
+{
+  "ops": [
+    { "op": "clipboard.read", "args": { "format": "xml" } }
+  ],
+  "expectError": "只支持 text / formats / image"
+}

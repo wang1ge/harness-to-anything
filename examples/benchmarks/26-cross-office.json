@@ -1,0 +1,31 @@
+// 基准 26：跨办公包——Word 备忘录 + PPT 简报一起产出，两份 PDF 都落地
+// 验收：docx/pptx 与两份 pdf 全部存在；Word 正文与 PPT 文字都读得回。
+// 考察：同一个 hta 进程里先后驱动 Word 与 PowerPoint（各自独立的 ROT 附着），互不干扰。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/26-memo.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": {
+      "text": "备忘录：本季度交付\r一、基准扩容到每包 20 条\r二、隔离线收口\r三、UIA 真应用验证",
+      "at": "end"
+  } },
+
+  { "op": "word.read" },
+
+  { "op": "word.save", "expect": { "file_exists": "artifacts/bench/26-memo.docx" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/26-memo.pdf" }, "expect": { "file_exists": "artifacts/bench/26-memo.pdf" } },
+
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/26-deck.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "本季度交付" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "下一步", "body": "基准扩容\rUIA 深挖\r跨应用编排" } },
+
+  { "op": "ppt.read" },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/26-deck.pdf" }, "expect": { "file_exists": "artifacts/bench/26-deck.pdf" } },
+
+  { "op": "ppt.save" },
+
+  { "op": "ppt.info", "expect": { "file_exists": "artifacts/bench/26-deck.pptx" } }
+]

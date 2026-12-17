@@ -1,0 +1,35 @@
+// 基准 45：给图表数据系列打开数据标签，再读回（chart 自己的 dataLabels 只在创建时管）
+// chart 返回 dataLabels:false；用 com 打开 HasDataLabels 后应读回 true，导出的 PDF 里数字写在柱子上。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/45-chart-labels.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.write", "args": { "range": "A1:C6", "values": [
+      ["季度", "收入", "成本"],
+      ["Q1", 120, 80],
+      ["Q2", 150, 95],
+      ["Q3", 180, 110],
+      ["Q4", 210, 130],
+      ["合计", 660, 415]
+  ] } },
+
+  { "op": "excel.chart", "args": { "range": "A1:C5", "at": "E2", "type": "column", "title": "季度收入与成本" },
+    "expect": { "data_matches": "\"series\":\\s*2" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ChartObjects" }, { "get": "Item", "args": [1] },
+                 { "get": "Chart" }, { "get": "SeriesCollection" }, { "get": "Item", "args": [1] } ],
+      "set": { "name": "HasDataLabels", "value": true } } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ChartObjects" }, { "get": "Item", "args": [1] },
+                 { "get": "Chart" }, { "get": "SeriesCollection" }, { "get": "Item", "args": [1] },
+                 { "get": "HasDataLabels" } ] },
+    "expect": { "data_matches": "\"value\":\\s*true" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ChartObjects" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*1" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/45-chart-labels.xlsx" } },
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/45-excel-chart-labels.pdf", "engine": "auto", "scope": "sheet", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/45-excel-chart-labels.pdf" } }
+]

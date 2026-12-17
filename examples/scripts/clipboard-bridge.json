@@ -1,0 +1,25 @@
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["excel", "clipboard", "word"],
+        "steps": [
+          { "op": "excel.open", "args": { "path": "artifacts/bench/bridge-orders.xlsx", "create": true } },
+          { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+            ["客户", "回款日"],
+            ["甲客户", "3 月 5 日"],
+            ["乙客户", "3 月 20 日"]
+          ] } },
+          { "op": "excel.read", "id": "sheet", "args": { "range": "A2:B3" } },
+          { "op": "excel.save", "args": {} },
+          { "op": "clipboard.write", "args": { "text": "${sheet.rows[0][0]}：${sheet.rows[0][1]}" } },
+          { "op": "clipboard.read", "id": "clip", "args": {} },
+          { "op": "word.open", "args": { "path": "artifacts/bench/bridge-memo.docx", "create": true } },
+          { "op": "word.write", "args": { "at": "start", "text": "回款提醒（剪贴板转写）\n第一条：${clip.text}\n共 2 条待跟。" } },
+          { "op": "word.save", "args": {} }
+        ]
+      }
+    }
+  ]
+}

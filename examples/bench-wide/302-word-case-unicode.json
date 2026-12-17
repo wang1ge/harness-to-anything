@@ -1,0 +1,28 @@
+// 基准 302：大小写敏感 + 中文标点 + emoji
+// 验收：case=true 时只替换第一处 Alpha（A1），全量替换小写 alpha 不影响大写 ALPHA；emoji 与中文引号原样读回。
+// 考察：word.find/replace 的 case 参数、Unicode 往返（surrogate pair 不被截断）。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/wide-302.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "Alpha alpha ALPHA\r中文：阿尔法、『引号』、emoji 😀、全角（括号）" } },
+
+  { "op": "word.find", "args": { "text": "Alpha", "case": true },
+    "expect": { "data_contains": "\"found\":true" } },
+
+  { "op": "word.replace", "args": { "find": "Alpha", "replace": "A1", "all": false, "case": true },
+    "expect": { "data_contains": "\"replaced\":true" } },
+
+  { "op": "word.read",
+    "expect": { "data_contains": "A1 alpha ALPHA" } },
+
+  { "op": "word.replace", "args": { "find": "alpha", "replace": "a2", "all": true, "case": true },
+    "expect": { "data_contains": "\"replaced\":true" } },
+
+  { "op": "word.read",
+    "expect": { "data_contains": "😀" } },
+
+  { "op": "word.save" },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/wide-302.pdf" },
+    "expect": { "file_exists": "artifacts/bench/wide-302.pdf" } }
+]

@@ -1,0 +1,23 @@
+// 基准 38：删页（建 4 页 → 删第 2 页 → 读回只剩 3 页 → 导出 PDF）
+// 验收：read 的返回里没有「第二页」；PDF 落盘。
+// 考察：ppt.delete_slide 的 1 起页号与删除后页序是否立刻生效。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/38-delete.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "第一页", "body": "保留" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "第二页", "body": "这一页会被删掉" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "第三页", "body": "保留" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "第四页", "body": "保留" } },
+
+  { "op": "ppt.delete_slide", "args": { "index": 2 } },
+
+  { "op": "ppt.read" },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/38-delete.pdf" },
+    "expect": { "file_exists": "artifacts/bench/38-delete.pdf" } },
+
+  { "op": "ppt.save" }
+]

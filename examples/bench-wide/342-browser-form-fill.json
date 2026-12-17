@@ -1,0 +1,15 @@
+// 基准 342：输入框 + 下拉 + 文本域，点汇总后用 eval 读状态
+// 验收：eval 读到的 city=sz、note 含标记，说明 fill/select 都落在正确的元素上。
+// 考察：fill 对 input/textarea、select 的取值、eval 读 DOM。
+// 前置：同名 .pre.ps1 写表单页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-342" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-wide-342.html" } },
+  { "op": "browser.fill", "args": { "selector": "#name", "text": "342 名字" } },
+  { "op": "browser.select", "args": { "selector": "#city", "value": "sz" } },
+  { "op": "browser.fill", "args": { "selector": "#note", "text": "备注-342" } },
+  { "op": "browser.click", "args": { "selector": "#ok" } },
+  { "op": "browser.eval", "args": { "expression": "document.querySelector('#out').textContent" },
+    "expect": { "data_contains": "342 名字/sz/备注-342" } },
+  { "op": "browser.close", "args": {} }
+]

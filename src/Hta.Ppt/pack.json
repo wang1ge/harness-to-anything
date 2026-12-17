@@ -1,0 +1,159 @@
+﻿{
+  "app": "ppt",
+  "title": "Microsoft PowerPoint",
+  "transport": "com",
+  "version": "16.0",
+  "ops": {
+    "open": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "打开或新建演示文稿。path 必填；create=true 且文件不存在时用内置空白 pptx 新建；overwrite=true 会先关掉 PowerPoint 里的旧副本再重建（重跑结果一致）；已经打开的文稿直接附着。请求结束时本次运行的文稿会关闭，PowerPoint 实例留着复用；用户自己开的文稿只附着、不关；template 用模板目录里的模板新建（等价于 create），目标已存在要加 overwrite",
+      "params": {
+        "path": "演示文稿路径（必填）",
+        "create": "true=不存在则新建",
+        "overwrite": "true=覆盖已有文件（配合 create 或 template 重建）",
+        "template": "模板名或模板文件路径；按名字到模板目录里找 .pptx/.potx（hta templates 看目录）"
+      },
+      "example": "{\"op\":\"ppt.open\",\"args\":{\"path\":\"C:/tmp/a.pptx\",\"create\":true,\"overwrite\":true}}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "info": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "当前演示文稿概览：名称、路径、页数、页面宽高（磅）",
+      "example": "{\"op\":\"ppt.info\"}",
+      "caps": [
+        "com"
+      ]
+    },
+    "read": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "读演示文稿的页面文字。默认全部页，可给 slide 只读第几页（1 起）；返回每页每个有文字的形状",
+      "params": {
+        "slide": "页码，从 1 起；缺省全部"
+      },
+      "example": "{\"op\":\"ppt.read\",\"args\":{\"slide\":1}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "add_slide": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "新增一页。layout：title_content（默认）/ title / blank；title、body 会写进对应占位符；index 省略=追加到末尾",
+      "params": {
+        "layout": "title|title_content|blank，缺省 title_content",
+        "title": "标题",
+        "body": "正文",
+        "index": "插入位置，缺省末尾"
+      },
+      "example": "{\"op\":\"ppt.add_slide\",\"args\":{\"title\":\"第二页\",\"body\":\"要点一\\n要点二\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "delete_slide": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "删除第 index 页（1 起）",
+      "params": {
+        "index": "页号，从 1 起（必填）"
+      },
+      "example": "{\"op\":\"ppt.delete_slide\",\"args\":{\"index\":2}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "fill": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "把第 slide 页的第 placeholder 个占位符（1 起，1=标题、2=正文）改成 text；空白版式没有占位符时在该页新建一个文本框（此时 applied 仍是 true，via=textbox）",
+      "params": {
+        "slide": "页号，从 1 起（必填）",
+        "placeholder": "占位符序号/名，如 1 或 title",
+        "text": "要写入的文本（必填）"
+      },
+      "example": "{\"op\":\"ppt.fill\",\"args\":{\"slide\":1,\"placeholder\":1,\"text\":\"季度汇报\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "export": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "把当前演示文稿导出为 PDF；out 不以 .pdf 结尾会自动补",
+      "params": {
+        "out": "输出 PDF 路径（必填）",
+        "overwrite": "true=允许覆盖"
+      },
+      "example": "{\"op\":\"ppt.export\",\"args\":{\"out\":\"C:/tmp/a.pdf\"}}",
+      "caps": [
+        "com"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "save": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "保存当前演示文稿；给 path 是另存为（之后 info 指向新文件）",
+      "params": {
+        "path": "另存路径；缺省保存原文件。另存后当前演示文稿跟着换到新文件（info.path 指向它）"
+      },
+      "example": "{\"op\":\"ppt.save\",\"args\":{\"path\":\"artifacts/out.pptx\"}}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "task": "把提纲做成分页演示稿并导出 PDF",
+      "ops": [
+        "open",
+        "add_slide",
+        "fill",
+        "save",
+        "export"
+      ],
+      "steps": [
+        { "op": "open", "args": { "path": "artifacts/bench/recipe-ppt-outline.pptx", "create": true } },
+        { "op": "fill", "args": { "slide": 1, "placeholder": "title", "text": "季度回顾" } },
+        { "op": "add_slide", "args": { "layout": "title_content" } },
+        { "op": "fill", "args": { "slide": 2, "placeholder": "title", "text": "三件事" } },
+        { "op": "fill", "args": { "slide": 2, "placeholder": "body", "text": "1. 交付提前一周\n2. 缺陷下降三成\n3. 新增两个客户" } },
+        { "op": "save", "args": {} },
+        { "op": "export", "args": { "path": "artifacts/bench/recipe-ppt-outline.pdf" } }
+      ],
+      "note": "open 用 create=true 新建；add_slide 的 layout 只认 title/blank/title_content；fill 用 placeholder 名字（title/body）或序号"
+    },
+    {
+      "task": "把演示稿里多余的页删掉再交付",
+      "ops": [
+        "open",
+        "read",
+        "delete_slide",
+        "save"
+      ],
+      "steps": [
+        { "op": "open", "args": { "path": "artifacts/bench/recipe-ppt-outline.pptx" } },
+        { "op": "read", "args": { "max": 400 } },
+        { "op": "delete_slide", "args": { "index": 2 } },
+        { "op": "save", "args": { "path": "artifacts/bench/recipe-ppt-outline-final.pptx" } }
+      ],
+      "note": "read 先看每页文字确认要删哪页；连删多页时后面的 index 会前移，从后往前删更稳"
+    }
+  ]
+}

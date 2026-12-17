@@ -1,0 +1,3 @@
+{"ops": [
+  {"op": "uia.type", "args": {"process": "Weixin", "focus_keys": "ctrl+f", "focus_wait": 800, "text": "母婴群", "submit": true}}
+]}

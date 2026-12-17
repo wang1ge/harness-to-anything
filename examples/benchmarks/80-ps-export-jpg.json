@@ -1,0 +1,18 @@
+// 基准 80：Photoshop 导出 JPG（质量参数真的生效）
+// 验收：同尺寸文档分别导出 quality=2 与 quality=12 两张 JPG，高质量那张字节数明显更大。
+// 考察：ps.export 的 format/quality 落到 SaveAs JPEG 的 quality 参数上；两次导出不像 PSD 那样需要另存。
+[
+  { "op": "ps.new", "args": { "width": 420, "height": 320, "name": "JPG 质量" } },
+
+  { "op": "ps.fill", "args": { "target": "canvas", "color": "#1F4E79" } },
+
+  { "op": "ps.text", "args": { "content": "JPEG QUALITY", "size": 44, "x": 30, "y": 120 } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/80-low.jpg", "quality": 2 }, "expect": { "file_exists": "artifacts/bench/80-low.jpg" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/80-high.jpg", "quality": 12 }, "expect": { "file_exists": "artifacts/bench/80-high.jpg" } },
+
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/bench/80-quality.psd" }, "expect": { "file_exists": "artifacts/bench/80-quality.psd" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

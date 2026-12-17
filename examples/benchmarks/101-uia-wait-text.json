@@ -1,0 +1,11 @@
+// 基准 101：打字后等文本出现在控件里（等待语义而不是 sleep）
+// 验收：wait for=text 命中；随后 read 读到的就是等待的那段。
+// 考察：uia.wait 的 for=text/exact/normalize 组合，命中失败应超时报错而不是假成功。
+// 前置：同名 .pre.ps1 起干净记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "等待命中-101", "verify": "visible", "verify_timeout": 2000 } },
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document",
+      "for": "text", "text": "等待命中-101", "timeout": 3000 } },
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

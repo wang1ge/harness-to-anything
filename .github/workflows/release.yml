@@ -1,0 +1,56 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (for example 0.9.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        shell: pwsh
+        run: .\scripts\test.ps1
+
+      - name: Publish (framework-dependent)
+        shell: pwsh
+        run: .\scripts\publish.ps1 -Out artifacts\dist\hta-win-x64
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = if ('${{ inputs.version }}') { '${{ inputs.version }}' } else { '${{ github.ref_name }}'.TrimStart('v') }
+          $zip = "artifacts\dist\hta-$v-win-x64.zip"
+          Compress-Archive -Path artifacts\dist\hta-win-x64\* -DestinationPath $zip -Force
+          python scripts\build-msi.py --source artifacts\dist\hta-win-x64 --out "artifacts\dist\hta-$v.msi"
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  hta-$v-win-x64.zip" | Out-File artifacts\dist\SHA256SUMS.txt -Encoding ascii
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: |
+            artifacts/dist/*.zip
+            artifacts/dist/*.msi
+            artifacts/dist/SHA256SUMS.txt

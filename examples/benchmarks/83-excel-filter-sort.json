@@ -1,0 +1,32 @@
+// 基准 83：自动筛选 + 排序 + 筛选后计数
+// 验收：按「金额」降序排；筛出「华东」后可见 3 行；清除筛选后恢复 6 行。
+// 考察：sort 与 filter 的先后（先排后筛，序号不乱）；filter 的 field 是区域内的列序号（1 起）；
+//       清除用 filter{clear:true}，不是再筛一次空条件。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/83-filter.xlsx", "create": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C7", "values": [
+      ["订单", "地区", "金额"],
+      ["A001", "华东", 1200],
+      ["A002", "华北", 800],
+      ["A003", "华东", 2400],
+      ["A004", "华南", 300],
+      ["A005", "华东", 650],
+      ["A006", "华北", 1750]
+  ] } },
+
+  { "op": "excel.sort", "args": { "range": "A1:C7", "by": "金额", "desc": true } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C7", "field": 2, "criteria": "华东" } },
+
+  { "op": "excel.read", "args": { "range": "A1:C7" } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C7", "clear": true } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/83-filter.xlsx" } },
+
+  { "op": "excel.com", "args": { "steps": [
+      "ActiveSheet",
+      { "get": "AutoFilterMode" }
+  ] } }
+]

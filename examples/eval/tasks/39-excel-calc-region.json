@@ -1,0 +1,33 @@
+// 基准 39：只重算指定区域，再看整本重算
+// 公式写进去后 Value2 还是公式文本；calc range 只算 C2:C4 并直接回结果（scope=range），
+// 不给 range 时 scope=book、回 calculated:true。两处都读一遍，确认写进去的是公式、算出来的是数。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/39-calc-region.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C4", "values": [
+      ["甲", "乙", "合计"],
+      [1, 2, "=A2+B2"],
+      [3, 4, "=A3+B3"],
+      [5, 6, "=A4+B4"]
+  ] } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "Range", "args": ["C2"] }, { "get": "Formula" } ] },
+    "expect": { "data_contains": "=A2+B2" } },
+
+  { "op": "excel.calc", "args": { "range": "C2:C4" },
+    "expect": { "data_matches": "\"scope\":\\s*\"range\"" } },
+
+  { "op": "excel.read", "args": { "range": "C1:C4" }, "expect": { "cell": "C4", "equals": 11 } },
+
+  { "op": "excel.calc", "args": {},
+    "expect": { "data_matches": "\"scope\":\\s*\"book\"" } },
+
+  { "op": "excel.read", "args": { "range": "C1:C4" }, "expect": { "cell": "C2", "equals": 3 } },
+
+  { "op": "excel.format", "args": { "range": "C2:C4", "number_format": "#,##0" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/39-calc-region.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/39-calc-region.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/39-calc-region.pdf" } }
+]

@@ -1,0 +1,12 @@
+// 基准 322：制表符、换行、中文标点、emoji 往返
+// 验收：特殊字符原样读回（不被截断、不被转义成乱码）。
+// 考察：CF_UNICODETEXT 往返与控制字符。
+[
+  { "op": "clipboard.write", "args": { "text": "第一行\r\n第二行\t制表符\r\nemoji 😀、『引号』、全角（括号）" } },
+
+  { "op": "clipboard.read",
+    "expect": { "data_contains": "emoji 😀" } },
+
+  { "op": "clipboard.read",
+    "expect": { "data_contains": "第二行\t制表符" } }
+]

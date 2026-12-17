@@ -1,0 +1,25 @@
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["browser", "word"],
+        "steps": [
+          { "op": "browser.launch", "args": { "headless": true, "profile": "browser-profile-webdoc" } },
+          { "op": "browser.navigate", "args": { "url": "examples/scripts/web-to-doc.html" } },
+          { "op": "browser.eval", "id": "title", "args": { "expression": "document.title" } },
+          { "op": "browser.eval", "id": "head", "args": { "expression": "document.querySelector('#head').textContent" } },
+          { "op": "browser.eval", "id": "detail", "args": { "expression": "document.querySelector('#detail').textContent" } },
+          { "op": "browser.close", "args": {} },
+          { "op": "word.open", "args": { "path": "artifacts/bench/web-weekly.docx", "create": true } },
+          { "op": "word.write", "args": {
+            "at": "start",
+            "text": "${title.value}\n${head.value}\n${detail.value}\n（数据来自页面，已抓回文档）"
+          } },
+          { "op": "word.save", "args": {} },
+          { "op": "word.export", "args": { "path": "artifacts/bench/web-weekly.pdf" } }
+        ]
+      }
+    }
+  ]
+}

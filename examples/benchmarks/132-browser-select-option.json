@@ -1,0 +1,12 @@
+// 基准 132：select 按 option 的 value 选中并触发 change
+// 验收：页面回显里出现选中的 value 与文案。
+// 考察：browser.select 走 DOM 设值 + dispatch change，页面监听器能收到（不是只改 value 属性）。
+// 前置：同名 .pre.ps1 写一个带 select 与 change 监听的本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-132" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-select.html" } },
+  { "op": "browser.select", "args": { "selector": "#city", "value": "sh" } },
+  { "op": "browser.text", "args": { "contains": "选中：上海（sh）" } },
+  { "op": "browser.eval", "args": { "expression": "document.querySelector('#city').value" } },
+  { "op": "browser.close", "args": {} }
+]

@@ -1,0 +1,22 @@
+// 基准 343：多标签生命周期（开新页 → 列页 → 切回 → 关页）
+// 验收：new_page 之后活动页是新的那张（pages 的 index 1）；switch_page 2 能回到第一张；
+//       close_page 之后 remaining=1、pages 里真的只剩一张。
+// 注意：pages 的 index 是 /json/list 的顺序（最近激活的排前面），新开的页是 1 号。
+// 前置：同名 .pre.ps1 写两个本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-343" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-wide-343a.html" } },
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\browser-wide-343b.html" } },
+  { "op": "browser.pages", "args": {},
+    "expect": { "data_matches": "\"count\":\\s*2" } },
+  { "op": "browser.text", "args": { "contains": "页面B-346" },
+    "expect": { "data_contains": "页面B-346" } },
+  { "op": "browser.switch_page", "args": { "page": 2 } },
+  { "op": "browser.text", "args": { "contains": "页面A-343" },
+    "expect": { "data_contains": "页面A-343" } },
+  { "op": "browser.close_page", "args": { "page": 2 },
+    "expect": { "data_matches": "\"remaining\":\\s*1" } },
+  { "op": "browser.pages", "args": {},
+    "expect": { "data_matches": "\"count\":\\s*1" } },
+  { "op": "browser.close", "args": {} }
+]

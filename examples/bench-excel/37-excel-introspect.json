@@ -1,0 +1,37 @@
+// 基准 37：用 com 做结构自省——已用区域、最后一行、首格文字
+// AI 拿一个陌生工作簿最先要问的三件事：数据有多长（UsedRange）、最后一行是哪行（End(xlUp)）、
+// 表头写的是什么。三者都用 excel.com 读，不靠猜区域。
+// 注意 Cells(1048576,1) 是「A 列最后一行」，只传一个参数会变成 A1，End 出来是 1。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/37-introspect.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["序号", "名称", "数量"],
+      [1, "甲", 10],
+      [2, "乙", 20],
+      [3, "丙", 30],
+      [4, "丁", 40],
+      [5, "戊", 50],
+      [6, "己", 60],
+      [7, "庚", 70]
+  ] } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "UsedRange" }, { "get": "Rows" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*8" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "UsedRange" }, { "get": "Address" } ] },
+    "expect": { "data_contains": "$A$1:$C$8" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "Cells", "args": [1048576, 1] }, { "get": "End", "args": [-4162] }, { "get": "Row" } ] },
+    "expect": { "data_matches": "\"value\":\\s*8" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "Cells", "args": [1, 1] }, { "get": "Value2" } ] },
+    "expect": { "data_contains": "序号" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "Cells", "args": [1048576, 3] }, { "get": "End", "args": [-4162] }, { "get": "Value2" } ] },
+    "expect": { "data_matches": "\"value\":\\s*70" } },
+
+  { "op": "excel.read", "args": { "range": "A1:C8" }, "expect": { "cell": "C8", "equals": 70 } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/37-introspect.xlsx" } }
+]

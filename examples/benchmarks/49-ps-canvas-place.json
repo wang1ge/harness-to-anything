@@ -1,0 +1,19 @@
+// 基准 49：Photoshop 置入图片 + 扩画布（底色 → 置入 PNG 并缩放定位 → 降不透明度 → 扩画布 → 导出）
+// 验收：49-canvas.png 落盘。
+// 考察：ps.place 的置入/等比缩放/中心点定位，ps.canvas action=canvas 只扩画布不动像素，ps.layer 对智能对象层改名。
+[
+  { "op": "ps.new", "args": { "width": 480, "height": 360, "name": "bench49-canvas" } },
+
+  { "op": "ps.fill", "args": { "color": "#14202C", "target": "canvas" } },
+
+  { "op": "ps.place", "args": { "path": "examples/ps-cases/png/neon.png", "width": 180, "x": 300, "y": 160, "name": "logo" } },
+
+  { "op": "ps.layer", "args": { "action": "opacity", "layer": "logo", "opacity": 75 } },
+
+  { "op": "ps.canvas", "args": { "action": "canvas", "width": 520, "height": 400, "anchor": "center" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/49-canvas.png" },
+    "expect": { "file_exists": "artifacts/bench/49-canvas.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

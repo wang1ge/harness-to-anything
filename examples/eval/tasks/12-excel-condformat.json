@@ -1,0 +1,40 @@
+// 基准 12：条件格式三条规则 + 清空 + 公式规则
+// 验收：>=90 绿、<60 红、60–89 黄；FormatConditions.Count 依次是 3、0、1。
+// 考察：condformat 的 between 要 value+value2；clear 真的把规则删干净；公式规则带相对行号。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/12-condformat.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B7", "values": [
+      ["姓名", "得分"],
+      ["陈一", 98],
+      ["林二", 45],
+      ["王三", 67],
+      ["赵四", 88],
+      ["钱五", 52],
+      ["孙六", 75]
+  ] } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B7", "rule": "greater_equal", "value": "90", "fill": "#C6EFCE", "color": "#006100", "bold": true } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B7", "rule": "less", "value": "60", "fill": "#FFC7CE", "color": "#9C0006" } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B7", "rule": "between", "value": "60", "value2": "89", "fill": "#FFEB9C" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["B2:B7"] }, "FormatConditions", "Count" ]
+  } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B7", "clear": true } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ "ActiveSheet", { "get": "Range", "args": ["B2:B7"] }, "FormatConditions", "Count" ]
+  } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B7", "rule": "formula", "formula": "$B2>80", "fill": "#FFD966" } },
+
+  { "op": "excel.read", "args": { "range": "A1:B7" } },
+
+  { "op": "excel.save" },
+
+  { "op": "excel.info", "expect": { "file_exists": "artifacts/bench/12-condformat.xlsx" } }
+]

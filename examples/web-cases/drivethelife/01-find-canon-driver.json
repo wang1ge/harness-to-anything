@@ -1,0 +1,36 @@
+// 真实任务 01：在 Driver Talent 驱动库里按品牌/分类/型号找一款驱动的详情页，并读出支持的 Windows 版本。
+// 站点结构：/drivers/brands/<Brand>/<Category>/<page>/ → 型号链接是 /Download-<Brand>-<Model>-drivers/
+// 验收：列表页的型号链接存在（eval 找不到就抛错）→ 详情页正文出现 "Supported OS" → eval 取到版本行与下载入口。
+// 注意：headless 默认 UA 会被这个站 403，必须给 ua。
+[
+  {
+    "op": "browser.launch",
+    "args": {
+      "headless": true,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
+      "profile": "artifacts\\tmp\\browser-profile-dl-eval"
+    }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/drivers/brands/Canon/Printers/2/" }
+  },
+  {
+    "op": "browser.eval",
+    "args": {
+      "expression": "(()=>{const as=[...document.querySelectorAll('a')];const hit=as.find(a=>/^\\/Download-Canon-/.test(a.getAttribute('href')||''));if(!hit)throw new Error('型号链接没找到：列表页结构变了或没加载完');return {href:hit.getAttribute('href'),text:hit.textContent.trim().replace(/\\s+/g,' '),count:as.filter(a=>/^\\/Download-Canon-/.test(a.getAttribute('href')||'')).length}})()"
+    }
+  },
+  {
+    "op": "browser.navigate",
+    "args": { "url": "https://www.drivethelife.com/Download-Canon-Canon_Bubble-Jet_BJC-1000-drivers/" }
+  },
+  { "op": "browser.text", "args": { "contains": "Supported OS" } },
+  {
+    "op": "browser.eval",
+    "args": {
+      "expression": "(()=>{const t=document.body.innerText;const os=(t.match(/Supported OS:[^\\n]*/)||[])[0]||null;const dl=[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')).find(h=>h&&h.includes('DriverTalentSetup.exe'))||null;if(!os)throw new Error('详情页没有 Supported OS 行');return {title:document.title,os,download:dl}})()"
+    }
+  },
+  { "op": "browser.close", "args": {} }
+]

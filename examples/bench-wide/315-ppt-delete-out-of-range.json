@@ -1,0 +1,10 @@
+// 基准 315：负向——删不存在的页
+// 验收：报「页号 99 超出范围」，不该静默无操作。
+{
+  "ops": [
+    { "op": "ppt.open", "args": { "path": "artifacts/bench/wide-315.pptx", "create": true, "overwrite": true } },
+    { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "只有一页", "body": "删第 99 页应报错。" } },
+    { "op": "ppt.delete_slide", "args": { "index": 99 } }
+  ],
+  "expectError": "超出范围"
+}

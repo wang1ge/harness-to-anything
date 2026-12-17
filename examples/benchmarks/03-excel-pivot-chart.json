@@ -1,0 +1,25 @@
+// 基准 03：透视表 + 柱状图（12 行明细 → 按地区/状态汇总 → 图表 → 保存）
+// 验收：透视表落在 J1 起、图表落在 H2 起；产物可打开。
+// 考察：pivot 的 source 需要「表名!区域」、chart 的 range 需要含表头。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/03-pivot.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C13", "values": [
+      ["地区", "状态", "客户ID"],
+      ["华东", "活跃", "C001"], ["华北", "流失", "C002"], ["华东", "活跃", "C003"],
+      ["华南", "活跃", "C004"], ["华北", "活跃", "C005"], ["华东", "流失", "C006"],
+      ["华南", "流失", "C007"], ["华东", "活跃", "C008"], ["华北", "活跃", "C009"],
+      ["华南", "活跃", "C010"], ["华东", "活跃", "C011"], ["华北", "流失", "C012"]
+  ] } },
+
+  { "op": "excel.pivot", "args": {
+      "source": "Sheet1!A1:C13", "at": "J1",
+      "rows": "地区", "cols": "状态", "values": "客户ID", "agg": "count"
+  } },
+
+  { "op": "excel.read", "args": { "range": "J1:M5" } },
+
+  { "op": "excel.chart", "args": { "range": "J1:M5", "type": "column", "title": "各地区客户数", "at": "H2" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/03-pivot.xlsx" } }
+]

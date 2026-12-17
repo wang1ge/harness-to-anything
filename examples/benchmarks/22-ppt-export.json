@@ -1,0 +1,20 @@
+// 基准 22：PPT 导出 PDF（真实 PowerPoint 导出链）
+// 验收：3 页全部导出成 pdf 且字节数 > 5 KB；pptx 落盘可打开。
+// 考察：PowerPoint 导出在不同版本签名不同，适配器按 ExportAsFixedFormat→SaveCopyAs→SaveAs 逐级回退。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/22-export.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "HTA 基准 22" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "导出 PDF", "body": "三页 → 一个 PDF" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "第三页", "body": "验证页数不丢" } },
+
+  { "op": "ppt.read" },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/22-export.pdf" }, "expect": { "file_exists": "artifacts/bench/22-export.pdf" } },
+
+  { "op": "ppt.save" },
+
+  { "op": "ppt.info" }
+]

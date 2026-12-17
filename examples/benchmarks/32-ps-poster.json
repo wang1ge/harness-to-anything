@@ -1,0 +1,17 @@
+// 基准 32：Photoshop 新建海报（底色 → 文字 → 图层不透明度 → 导出 PNG）
+// 验收：32-poster.png 落盘；文字层存在且不透明度 80。
+// 考察：ps.new / ps.fill / ps.text / ps.layer / ps.export 的参数语义与图层定位（文字层用内容当层名）。
+[
+  { "op": "ps.new", "args": { "width": 600, "height": 400, "name": "bench32-poster" } },
+
+  { "op": "ps.fill", "args": { "color": "#101820", "target": "canvas" } },
+
+  { "op": "ps.text", "args": { "content": "HTA", "size": 96, "color": "#F2C14E", "x": 60, "y": 240 } },
+
+  { "op": "ps.layer", "args": { "action": "opacity", "layer": "HTA", "opacity": 80 } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/32-poster.png", "format": "png" },
+    "expect": { "file_exists": "artifacts/bench/32-poster.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

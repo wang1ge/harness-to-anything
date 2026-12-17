@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hta.Core\Hta.Core.csproj" />
+    <ProjectReference Include="..\Hta.Excel.Spec\Hta.Excel.Spec.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="pack.json" LogicalName="Hta.Excel.pack.json" />
+    <EmbeddedResource Include="blank.xlsx" LogicalName="Hta.Excel.blank.xlsx" />
+    <EmbeddedResource Include="object-model.json" LogicalName="Hta.Excel.object-model.json" />
+    <EmbeddedResource Include="aliases.json" LogicalName="Hta.Excel.aliases.json" />
+  </ItemGroup>
+</Project>

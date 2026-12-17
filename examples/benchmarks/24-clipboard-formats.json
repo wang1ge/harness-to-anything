@@ -1,0 +1,20 @@
+// 基准 24：剪贴板 formats / changed 语义 / 空位图
+// 验收：同一内容连读两次 changed=false 且 seq 不变；换成新文本后 changed=true；剪贴板是文本时 image 返回 empty=true。
+// 考察：seq（GetClipboardSequenceNumber）是判断"剪贴板真的变了"的可靠信号；format=image 不会硬失败。
+[
+  { "op": "clipboard.write", "args": { "text": "纯文本 123 ABC" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "image" } },
+
+  { "op": "clipboard.write", "args": { "text": "换了一段新内容" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } }
+]

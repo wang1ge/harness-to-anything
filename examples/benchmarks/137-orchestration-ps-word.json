@@ -1,0 +1,22 @@
+// 编排：Photoshop 出图 → Word 出说明，一条脚本串起设计稿与交付文档。
+// 验收：一次 exec.script 跑完 8 步；PNG 生成成功（字节数 > 0），docx 里写着尺寸与文件名。
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["ps", "word"],
+        "steps": [
+          { "op": "ps.new", "args": { "width": 480, "height": 320, "name": "ORCH-BANNER" } },
+          { "op": "ps.fill", "args": { "color": "1F6FEB", "target": "canvas" } },
+          { "op": "ps.text", "args": { "text": "HTA 编排", "x": 40, "y": 120, "size": 48, "color": "FFFFFF" } },
+          { "op": "ps.export", "id": "png", "args": { "out": "artifacts/bench/orch-banner.png" } },
+          { "op": "ps.close", "args": {} },
+          { "op": "word.open", "args": { "path": "artifacts/bench/orch-banner.docx", "create": true } },
+          { "op": "word.write", "args": { "at": "start", "text": "配图说明\n文件名：orch-banner.png\n尺寸：480×320（导出 ${png.bytes} 字节）" } },
+          { "op": "word.save", "args": {} }
+        ]
+      }
+    }
+  ]
+}

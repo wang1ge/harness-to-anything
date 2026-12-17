@@ -1,0 +1,253 @@
+﻿{
+    "at":  "2026-12-15T01:00:44",
+    "dir":  "artifacts\\bench\\",
+    "total":  24,
+    "passed":  24,
+    "failed":  0,
+    "totalMs":  50067,
+    "wallMs":  80096,
+    "totalTokens":  19009,
+    "grouped":  true,
+    "rows":  [
+                 {
+                     "task":  "106-browser-text-max",
+                     "group":  "browser",
+                     "ok":  true,
+                     "ops":  5,
+                     "failed":  0,
+                     "ms":  2625,
+                     "tokens":  1842,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "28-browser-form",
+                     "group":  "browser",
+                     "ok":  true,
+                     "ops":  9,
+                     "failed":  0,
+                     "ms":  1006,
+                     "tokens":  954,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "29-browser-tabs",
+                     "group":  "browser",
+                     "ok":  true,
+                     "ops":  12,
+                     "failed":  0,
+                     "ms":  849,
+                     "tokens":  1280,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "45-browser-eval-dom",
+                     "group":  "browser",
+                     "ok":  true,
+                     "ops":  7,
+                     "failed":  0,
+                     "ms":  910,
+                     "tokens":  690,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "08-clipboard",
+                     "group":  "clipboard",
+                     "ok":  true,
+                     "ops":  6,
+                     "failed":  0,
+                     "ms":  222,
+                     "tokens":  469,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "23-clipboard-unicode",
+                     "group":  "clipboard",
+                     "ok":  true,
+                     "ops":  7,
+                     "failed":  0,
+                     "ms":  8,
+                     "tokens":  1183,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "43-clipboard-seq",
+                     "group":  "clipboard",
+                     "ok":  true,
+                     "ops":  6,
+                     "failed":  0,
+                     "ms":  2,
+                     "tokens":  468,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "01-excel-clean",
+                     "group":  "excel",
+                     "ok":  true,
+                     "ops":  6,
+                     "failed":  0,
+                     "ms":  3464,
+                     "tokens":  422,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "11-excel-sort-filter",
+                     "group":  "excel",
+                     "ok":  true,
+                     "ops":  11,
+                     "failed":  0,
+                     "ms":  239,
+                     "tokens":  844,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "12-excel-condformat",
+                     "group":  "excel",
+                     "ok":  true,
+                     "ops":  12,
+                     "failed":  0,
+                     "ms":  236,
+                     "tokens":  758,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "27-excel-extras",
+                     "group":  "excel",
+                     "ok":  true,
+                     "ops":  13,
+                     "failed":  0,
+                     "ms":  2069,
+                     "tokens":  848,
+                     "error":  "1 个断言没认出来（skipped）"
+                 },
+                 {
+                     "task":  "35-excel-table-listobject",
+                     "group":  "excel",
+                     "ok":  true,
+                     "ops":  9,
+                     "failed":  0,
+                     "ms":  572,
+                     "tokens":  655,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "39-excel-calc-region",
+                     "group":  "excel",
+                     "ok":  true,
+                     "ops":  10,
+                     "failed":  0,
+                     "ms":  774,
+                     "tokens":  682,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "07-ppt-deck",
+                     "group":  "ppt",
+                     "ok":  true,
+                     "ops":  10,
+                     "failed":  0,
+                     "ms":  2676,
+                     "tokens":  762,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "91-ppt-cover-agenda",
+                     "group":  "ppt",
+                     "ok":  true,
+                     "ops":  7,
+                     "failed":  0,
+                     "ms":  724,
+                     "tokens":  483,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "112-ps-layer-flags",
+                     "group":  "ps",
+                     "ok":  true,
+                     "ops":  9,
+                     "failed":  0,
+                     "ms":  19617,
+                     "tokens":  747,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "32-ps-poster",
+                     "group":  "ps",
+                     "ok":  true,
+                     "ops":  6,
+                     "failed":  0,
+                     "ms":  3853,
+                     "tokens":  461,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "50-ps-image-adjust-save",
+                     "group":  "ps",
+                     "ok":  true,
+                     "ops":  8,
+                     "failed":  0,
+                     "ms":  3069,
+                     "tokens":  640,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "09-uia-notepad",
+                     "group":  "uia",
+                     "ok":  true,
+                     "ops":  6,
+                     "failed":  0,
+                     "ms":  676,
+                     "tokens":  808,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "100-uia-tree-find",
+                     "group":  "uia",
+                     "ok":  true,
+                     "ops":  5,
+                     "failed":  0,
+                     "ms":  321,
+                     "tokens":  2130,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "138-uia-launch",
+                     "group":  "uia",
+                     "ok":  true,
+                     "ops":  4,
+                     "failed":  0,
+                     "ms":  846,
+                     "tokens":  424,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "42-uia-type-replace",
+                     "group":  "uia",
+                     "ok":  true,
+                     "ops":  5,
+                     "failed":  0,
+                     "ms":  339,
+                     "tokens":  351,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "05-word-minutes",
+                     "group":  "word",
+                     "ok":  true,
+                     "ops":  7,
+                     "failed":  0,
+                     "ms":  4639,
+                     "tokens":  418,
+                     "error":  ""
+                 },
+                 {
+                     "task":  "17-word-replace-rules",
+                     "group":  "word",
+                     "ok":  true,
+                     "ops":  13,
+                     "failed":  0,
+                     "ms":  331,
+                     "tokens":  690,
+                     "error":  ""
+                 }
+             ]
+}

@@ -1,0 +1,13 @@
+// 基准 321：写进剪贴板再读回来
+// 验收：read 拿到的正文含写入的标记；长度字段与正文一致。
+// 考察：write → read 的往返、read 的返回形状（format/length/preview）。
+[
+  { "op": "clipboard.write", "args": { "text": "CLIP-321 往返\r第二行：读回来应该一字不差。" },
+    "expect": { "data_matches": "\"length\":\\s*[1-9]" } },
+
+  { "op": "clipboard.read",
+    "expect": { "data_contains": "CLIP-321 往返" } },
+
+  { "op": "clipboard.read",
+    "expect": { "data_contains": "第二行：读回来应该一字不差。" } }
+]

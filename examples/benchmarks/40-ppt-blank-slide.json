@@ -1,0 +1,19 @@
+// 基准 40：空白版式写字（无占位符的页也要能落字 → 读回 → 导出）
+// 验收：read 第 2 页能读到 fill 写进去的两行；PDF 落盘。
+// 考察：ppt.fill 在 blank 页「新建文本框」的回退路径。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/40-blank.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "封面", "body": "空白页在后面" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": 2, "text": "这张是空白版式，没有占位符，只能新建文本框。" } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/40-blank.pdf" },
+    "expect": { "file_exists": "artifacts/bench/40-blank.pdf" } },
+
+  { "op": "ppt.save" }
+]

@@ -1,0 +1,16 @@
+// 基准 61：PPT 按占位符名字填写（title_content 版式的 title/body 各填一次 → 读回）
+// 验收：读第 1 页能看到标题与正文都被换掉。
+// 考察：ppt.fill 的 placeholder 既支持序号也支持名字（title/body）。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/61-fill.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "占位符一", "body": "占位符二" } },
+
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "title", "text": "HTA 61 按名字填标题" } },
+
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "body", "text": "HTA 61 按名字填正文" } },
+
+  { "op": "ppt.read", "args": { "slide": 1 } },
+
+  { "op": "ppt.save" }
+]

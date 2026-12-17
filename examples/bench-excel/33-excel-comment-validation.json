@@ -1,0 +1,42 @@
+// 基准 33：批注 + 数据有效性联动（读回验证）
+// 写一张参数表 → B2:B4 加下拉列表（月/季/年）并入输入提示 → 读回有效性确认是列表；
+// 给 C2/C3 加批注、逐条读回、删一条再加一条 → 删掉有效性再读回 has=false。
+// 考察：validation 新增的 action=read/delete（read 回 has/type/formula1/in_cell_dropdown），
+//       comment 的 add/read/delete 三个 action 与中文正文（读回来要和写进去的一字不差）。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/33-comment-validation.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C4", "values": [
+      ["参数", "取值", "备注"],
+      ["粒度", "月", ""],
+      ["口径", "含税", ""],
+      ["复核", "", ""]
+  ] } },
+
+  { "op": "excel.validation", "args": { "range": "B2:B4", "list": ["月", "季", "年"], "input_title": "粒度", "input_message": "选一个粒度", "error_title": "只能选下拉里的值" } },
+
+  { "op": "excel.validation", "args": { "action": "read", "range": "B2:B4" },
+    "expect": { "data_matches": "\"has\":\\s*true" } },
+
+  { "op": "excel.comment", "args": { "cell": "C2", "text": "月报口径：按自然月统计" } },
+
+  { "op": "excel.comment", "args": { "action": "read", "cell": "C2" },
+    "expect": { "data_contains": "按自然月统计" } },
+
+  { "op": "excel.comment", "args": { "action": "delete", "cell": "C2" } },
+
+  { "op": "excel.comment", "args": { "cell": "C3", "text": "含税价，给财务看" } },
+
+  { "op": "excel.comment", "args": { "action": "read", "cell": "C3" },
+    "expect": { "data_contains": "含税价" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/33-comment-validation.xlsx" } },
+
+  { "op": "excel.validation", "args": { "action": "delete", "range": "B2:B4" } },
+
+  { "op": "excel.validation", "args": { "action": "read", "range": "B2:B4" },
+    "expect": { "data_matches": "\"has\":\\s*false" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/33-comment-validation.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/33-comment-validation.pdf" } }
+]

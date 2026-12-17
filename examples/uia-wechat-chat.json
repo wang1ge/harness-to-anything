@@ -1,0 +1,3 @@
+{"ops": [
+  {"op": "uia.chat", "args": {"process": "Weixin", "chat": "文件传输助手", "message": "HTA uia.chat 测试 13:50"}}
+]}

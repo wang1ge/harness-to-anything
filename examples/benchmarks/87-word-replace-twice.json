@@ -1,0 +1,17 @@
+// 基准 87：连续两次全量替换 + 只换一处
+// 验收：三处「甲方」全换成「乙方」；再替换时 all=false 只动第一处「乙方」→「丙方」。
+// 考察：replace 的 all 语义（默认全量）；连续替换不串（第二次是在第一次的结果上做）；
+//       中文关键词的匹配不受编码影响。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/87-replace.docx", "create": true } },
+
+  { "op": "word.write", "args": { "text": "甲方负责交付。\r\n甲方负责验收。\r\n甲方负责运维。" } },
+
+  { "op": "word.replace", "args": { "find": "甲方", "replace": "乙方" } },
+
+  { "op": "word.replace", "args": { "find": "乙方", "replace": "丙方", "all": false } },
+
+  { "op": "word.read", "args": {} },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/87-replace.docx" }, "expect": { "file_exists": "artifacts/bench/87-replace.docx" } }
+]

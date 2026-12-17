@@ -1,0 +1,12 @@
+// 基准 114：复制文档再改副本（原文档不受影响）
+// 验收：两个文档都在（info.documents=2）；副本上改不透明度并导出成功。
+// 考察：ps.canvas duplicate 复制的是整份文档（含图层），后续编辑落在副本上。
+[
+  { "op": "ps.new", "args": { "width": 360, "height": 260 } },
+  { "op": "ps.fill", "args": { "color": "#8844aa", "target": "canvas" } },
+  { "op": "ps.canvas", "args": { "action": "duplicate", "name": "HTA-COPY-114" } },
+  { "op": "ps.layer", "args": { "action": "opacity", "opacity": 60 } },
+  { "op": "ps.info", "args": {} },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/114-copy.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/114-copy.png" } }
+]

@@ -1,0 +1,38 @@
+// 基准 35：把区域变成 Excel 表格（ListObject），再用 com 读回结构
+// 写 5 行数据 → com 调 ListObjects.Add(1, "A1:C5", false, 1) 建表 → 读回数量/范围/列数。
+// 考察：com 的 call 能带位置参数（含字符串区域引用，不需要先拿 COM 对象）；表对象
+//       ListObjects.Count / Item(1).Range.Address / Item(1).ListColumns.Count 都能读回；
+//       com 返回的 COM 对象统一序列化成 {"comObject":"表1"}，断言别拿它当字符串用。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/35-table-listobject.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C5", "values": [
+      ["地区", "月份", "金额"],
+      ["华东", "一月", 1000],
+      ["华南", "一月", 2000],
+      ["华东", "二月", 1200],
+      ["西北", "二月", 800]
+  ] } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" } ],
+      "call": { "name": "Add", "args": [1, "A1:C5", false, 1] }
+  } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*1" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] }, { "get": "Range" }, { "get": "Address" } ] },
+    "expect": { "data_contains": "$A$1:$C$5" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] }, { "get": "ListColumns" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*3" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "ListObjects" }, { "get": "Item", "args": [1] }, { "get": "HeaderRowRange" }, { "get": "Cells" }, { "get": "Item", "args": [1, 1] }, { "get": "Value2" } ] },
+    "expect": { "data_contains": "地区" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/35-table-listobject.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/35-table-listobject.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/35-table-listobject.pdf" } }
+]

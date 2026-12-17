@@ -1,0 +1,13 @@
+// 基准 120：从零建文档 + 制表符列对齐 + 另存 + 导出
+// 验收：新文件落盘；三行两列的制表符原样保留；words > 0；PDF 落盘。
+// 考察：word.open 的 create:true（文件不存在时新建）、write 的 \t 保留、save{path} 另存。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/120-new.docx", "create": true } },
+  { "op": "word.write", "args": { "text": "序号\t项目\t负责人\r\n1\t预算复核\t张工\r\n2\t进度跟踪\t李工" } },
+  { "op": "word.info", "args": {} },
+  { "op": "word.save", "args": { "path": "artifacts/bench/120-new.docx" },
+    "expect": { "file_exists": "artifacts/bench/120-new.docx" } },
+  { "op": "word.read", "args": {} },
+  { "op": "word.export", "args": { "path": "artifacts/bench/120-new.pdf" },
+    "expect": { "file_exists": "artifacts/bench/120-new.pdf" } }
+]

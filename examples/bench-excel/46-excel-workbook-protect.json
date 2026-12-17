@@ -1,0 +1,35 @@
+// 基准 46：保护工作簿结构（ProtectStructure），解锁前后行为都要对
+// Protect("pw123", true) 之后 ProtectStructure=true；Unprotect 后回到 false，
+// 再新增工作表能成功——证明保护不是把工作簿锁死。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/46-workbook-protect.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+      ["科目", "金额"],
+      ["收入", 1000],
+      ["成本", 600]
+  ] } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveWorkbook" } ],
+      "call": { "name": "Protect", "args": ["pw123", true] } } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWorkbook" }, { "get": "ProtectStructure" } ] },
+    "expect": { "data_matches": "\"value\":\\s*true" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "ActiveWorkbook" } ],
+      "call": { "name": "Unprotect", "args": ["pw123"] } },
+    "expect": { "data_contains": "Unprotect" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWorkbook" }, { "get": "ProtectStructure" } ] },
+    "expect": { "data_matches": "\"value\":\\s*false" } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "解锁后新增" },
+    "expect": { "data_contains": "解锁后新增" } },
+
+  { "op": "excel.sheet", "args": { "action": "select", "sheet": "Sheet1" } },
+  { "op": "excel.write", "args": { "range": "B4", "values": [["利润"]] } },
+  { "op": "excel.read", "args": { "range": "B4" }, "expect": { "data_contains": "利润" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/46-workbook-protect.xlsx" } }
+]

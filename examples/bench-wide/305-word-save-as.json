@@ -1,0 +1,23 @@
+// 基准 305：保存 + 另存为（原文件保留、副本可读）
+// 验收：原文件与副本都存在；另存后当前文档就是副本，正文内容一致。
+// 考察：save 不带 path 与带 path 的两种语义、另存不会动原文件。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/wide-305.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "原始内容：305 号任务写入，随后另存为副本。" } },
+
+  { "op": "word.save",
+    "expect": { "data_contains": "\"saved\":true" } },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/wide-305-副本.docx" },
+    "expect": { "file_exists": "artifacts/bench/wide-305-副本.docx" } },
+
+  { "op": "word.info",
+    "expect": { "data_contains": "wide-305-副本.docx" } },
+
+  { "op": "word.read",
+    "expect": { "data_contains": "原始内容：305 号任务写入" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/wide-305.pdf" },
+    "expect": { "file_exists": "artifacts/bench/wide-305.pdf" } }
+]

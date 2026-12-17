@@ -1,0 +1,25 @@
+// 基准 07：五页汇报（封面 → 三条要点 → 数据页 → 结论页 → 填充改字 → 导出 PDF）
+// 验收：read 能数出 4 页；第 3 页正文含填充后的文字；PDF 落盘。
+// 考察：add_slide 的 layout 与 index、fill 的 placeholder 序号、read 的按页读取。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/07-deck.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "HTA 基准报告", "body": "2026-12-10 · 能力面验收" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "三条要点", "body": "1. 五个通道 50 个 op\r2. Excel 对象模型可检索、可执行\r3. 任务基准可重复跑" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "数据", "body": "131 项自动化测试全绿\r12 066 行代码\r132 个提交" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "结论", "body": "待补：每包任务基准。" } },
+
+  { "op": "ppt.read" },
+
+  { "op": "ppt.fill", "args": { "slide": 4, "placeholder": 2, "text": "结论：五个通道已可用于真实任务，基准先行。" } },
+
+  { "op": "ppt.read", "args": { "slide": 4 } },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/07-deck.pdf" },
+    "expect": { "file_exists": "artifacts/bench/07-deck.pdf" } },
+
+  { "op": "ppt.save" }
+]

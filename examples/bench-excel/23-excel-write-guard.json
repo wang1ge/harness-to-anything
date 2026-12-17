@@ -1,0 +1,18 @@
+// 基准 23：负向用例——一次写入的尺寸和区域不一致时必须报错，而不是悄悄写坏表
+// 故意给 A1:B2（2x2）喂 3x2 的值，期望适配器拒绝。
+// 验收：整条任务以「尺寸必须一致」失败才算通过（脚本根上 expectError）。
+// 考察：错误路径的报错文本、以及出错后同一请求里的后续 op 还能继续（continueOnError）。
+{
+  "expectError": "尺寸必须一致",
+  "ops": [
+    { "op": "excel.open", "args": { "path": "artifacts/bench-excel/23-guard.xlsx", "create": true, "overwrite": true } },
+
+    { "op": "excel.write", "args": { "range": "A1:B2", "values": [
+        ["甲", 1],
+        ["乙", 2],
+        ["丙", 3]
+    ] } },
+
+    { "op": "excel.info", "args": {} }
+  ]
+}

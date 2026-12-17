@@ -1,0 +1,19 @@
+// 基准 47：Photoshop 选区填充（底色 → 矩形选区带羽化 → 在选区内填色 → 取消选区 → 导出）
+// 验收：47-selection.png 落盘。
+// 考察：ps.selection 的 rect/feather/none 三个动作与 ps.fill 的 target=selection 是否真的只改选区。
+[
+  { "op": "ps.new", "args": { "width": 400, "height": 300, "name": "bench47-sel" } },
+
+  { "op": "ps.fill", "args": { "color": "#101820", "target": "canvas" } },
+
+  { "op": "ps.selection", "args": { "action": "rect", "x": 40, "y": 40, "width": 200, "height": 120, "feather": 2 } },
+
+  { "op": "ps.fill", "args": { "color": "#E85D04", "target": "selection" } },
+
+  { "op": "ps.selection", "args": { "action": "none" } },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/47-selection.png" },
+    "expect": { "file_exists": "artifacts/bench/47-selection.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

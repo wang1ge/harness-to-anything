@@ -1,0 +1,24 @@
+// 基准 53：浏览器状态与多标签（打开本地页 → status → 新标签 → 切回 → 读正文 → 关标签）
+// 验收：正文出现「HTA 53」，pages 数量随新标签/关标签变化。
+// 考察：browser.status / pages / new_page / switch_page / close_page 的标签簿记是否一致。
+// 前置：同名 .pre.ps1 写本地页面。
+[
+  { "op": "browser.launch", "args": { "url": "artifacts\\tmp\\browser-status.html", "headless": true,
+      "profile": "artifacts\\tmp\\browser-profile-53" } },
+
+  { "op": "browser.status", "args": {} },
+
+  { "op": "browser.new_page", "args": { "url": "about:blank" } },
+
+  { "op": "browser.pages", "args": {} },
+
+  { "op": "browser.switch_page", "args": { "page": "browser-status.html" } },
+
+  { "op": "browser.text", "args": { "contains": "HTA 53" } },
+
+  { "op": "browser.close_page", "args": { "page": "about:blank" } },
+
+  { "op": "browser.pages", "args": {} },
+
+  { "op": "browser.close", "args": {} }
+]

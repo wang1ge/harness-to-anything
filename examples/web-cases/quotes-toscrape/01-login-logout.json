@@ -1,0 +1,15 @@
+// 真实站点：quotes.toscrape.com 的登录 → 退出闭环（表单带 csrf_token）
+// 验收：填 turing / password → 提交 → 出现 Logout；退出 → 回到游客态（出现 Login、没有 Logout）。
+// 登录与退出都用 DOM click：本机无头 Edge 对 navbar 链接的鼠标点击试过 3 次都不触发导航，
+// 而同一页面的 DOM click 正常（详见 examples\web-cases\README.md「环境怪癖」一节）。
+[
+  { "op": "browser.launch", "args": { "headless": true, "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36", "profile": "artifacts\\tmp\\browser-profile-quotes" } },
+  { "op": "browser.navigate", "args": { "url": "https://quotes.toscrape.com/login" } },
+  { "op": "browser.fill", "args": { "selector": "input#username", "text": "turing" } },
+  { "op": "browser.fill", "args": { "selector": "input#password", "text": "password" } },
+  { "op": "browser.eval", "args": { "expression": "(() => { const b = document.querySelector('input[type=submit]'); if (!b) throw new Error('没有登录按钮'); b.click(); return true; })()" } },
+  { "op": "browser.eval", "args": { "expression": "(async () => { for (let i = 0; i < 100; i++) { if (document.body.innerText.includes('Logout')) { const out = document.querySelector('a[href*=\"logout\"]'); if (!out) throw new Error('有 Logout 字样但没有退出链接'); return { href: location.href, logout: out.getAttribute('href') }; } await new Promise(r => setTimeout(r, 100)); } throw new Error('10 秒内没登录成功，正文：' + document.body.innerText.slice(0, 200)); })()" } },
+  { "op": "browser.eval", "args": { "expression": "(() => { const out = document.querySelector('a[href*=\"logout\"]'); if (!out) throw new Error('找不到退出链接'); out.click(); return true; })()" } },
+  { "op": "browser.eval", "args": { "expression": "(async () => { for (let i = 0; i < 100; i++) { const out = document.querySelector('a[href*=\"logout\"]'); const inn = document.querySelector('a[href=\"/login\"]'); if (!out && inn) return { where: location.pathname, guest: inn.textContent.trim() }; await new Promise(r => setTimeout(r, 100)); } throw new Error('10 秒内没退回游客态：' + location.pathname + ' logout=' + !!document.querySelector('a[href*=\"logout\"]')); })()" } },
+  { "op": "browser.close", "args": {} }
+]

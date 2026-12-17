@@ -1,0 +1,30 @@
+// 基准 20：PPT 连加 4 页（含空白页）+ 空白页写字 + 指定位置插页 + 删页
+// 验收：最终 4 页；空白页 fill 走的是"新建文本框"分支（applied=true、via=textbox，read 读得到）；index=2 插到第 2 页。
+// 考察：add_slide 的 layout 与 index；delete_slide 的越界校验；read 按页汇总形状文字。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/20-deck.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "季度回顾", "body": "收入 128 万\r同比 +18%" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "议程" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "数据", "body": "客户 412\r流失 37" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+
+  { "op": "ppt.fill", "args": { "slide": 4, "placeholder": 1, "text": "空白页也写字（走文本框兜底）" } },
+
+  { "op": "ppt.read" },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "index": 2, "title": "插队页", "body": "插在第 2 页" } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.delete_slide", "args": { "index": 5 } },
+
+  { "op": "ppt.info" },
+
+  { "op": "ppt.save" },
+
+  { "op": "ppt.info", "expect": { "file_exists": "artifacts/bench/20-deck.pptx" } }
+]

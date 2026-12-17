@@ -1,0 +1,16 @@
+// 基准 43：剪贴板序号（写 → 等变化读 → 改写 → 列格式 → 再读）
+// 验收：每次 write 返回的 seq 递增；wait=true 能等到自己这次写入；formats 至少两种。
+// 考察：clipboard 的 seq 语义与「等剪贴板变化」在连续写入下不串号。
+[
+  { "op": "clipboard.write", "args": { "text": "基准 43：第一次写入" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.write", "args": { "text": "基准 43：第二次写入（更长一点，用来确认长度跟着变）" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.write", "args": { "text": "基准 43：收尾" } }
+]

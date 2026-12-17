@@ -1,0 +1,34 @@
+# build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+*.binlog
+
+# local toolchain, caches and scratch space created by scripts/bootstrap.ps1
+.tools/
+.nuget/
+
+# run output: packages, logs, screenshots, benchmarks, runner queue
+artifacts/
+# the runner queue carries absolute paths of the machine that ran the job
+artifacts/queue/
+
+# browser profiles created by the browser pack
+browser-profile*/
+*.browser-profile
+
+# installers and packages
+*.msi
+*.msix
+*.htapkg
+dist/
+
+# editor / OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp

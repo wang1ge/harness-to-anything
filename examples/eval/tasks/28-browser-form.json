@@ -1,0 +1,24 @@
+// 基准 28：浏览器表单闭环（打开本地页 → 快照 → 用 CSS 选择器填/选/点 → 读回正文 → eval）
+// 验收：正文里出现「HTA 28 / us」说明 fill 与 select 真的写进了表单、click 真的点中了按钮；
+//       eval 返回页面里的 input 数量，说明脚本上下文活着。
+// 考察：browser 通道的"选择器定位 + 真实鼠标点击 + 断言式读回"，不依赖快照 ref 的编号。
+// 前置：同名 .pre.ps1 会写 artifacts\tmp\browser-login.html（相对路径由 browser.navigate 转 file://）。
+[
+  { "op": "browser.launch", "args": { "url": "artifacts\\tmp\\browser-login.html", "headless": true, "profile": "artifacts\\tmp\\browser-profile-28" } },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-login.html" } },
+
+  { "op": "browser.snapshot", "args": { "max": 40 } },
+
+  { "op": "browser.fill", "args": { "selector": "#name", "text": "HTA 28" } },
+
+  { "op": "browser.select", "args": { "selector": "#country", "value": "us" } },
+
+  { "op": "browser.click", "args": { "selector": "#go" } },
+
+  { "op": "browser.text", "args": { "contains": "HTA 28 / us" } },
+
+  { "op": "browser.eval", "args": { "expression": "document.querySelectorAll('input').length" } },
+
+  { "op": "browser.close", "args": {} }
+]

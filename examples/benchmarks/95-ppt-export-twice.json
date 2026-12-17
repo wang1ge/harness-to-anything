@@ -1,0 +1,12 @@
+// 基准 95：导出 PDF 两次（覆盖开关 → 文件仍在且能被读）
+// 验收：两次都成功，95-twice.pdf 落盘。
+// 考察：ppt.export 的 overwrite 语义；不做覆盖应报错而不是静默成功。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/95-export.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "导出一" } },
+  { "op": "ppt.save" },
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/95-twice.pdf" },
+    "expect": { "file_exists": "artifacts/bench/95-twice.pdf" } },
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/95-twice.pdf", "overwrite": true } },
+  { "op": "ppt.info" }
+]

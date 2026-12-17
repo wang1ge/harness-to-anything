@@ -1,0 +1,16 @@
+// 基准 08：剪贴板往返（写 → 读回 → 列格式 → 改写 → 再读回）
+// 验收：两次读回的文本与写入一致；长度与 seq 单调递增；format=formats 至少 3 种。
+// 考察：clipboard.write/read 的 seq 语义，以及"验证复制成功"的基线。
+[
+  { "op": "clipboard.write", "args": { "text": "HTA 基准 08：第一段文本" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } },
+
+  { "op": "clipboard.write", "args": { "text": "HTA 基准 08：第二段文本（更长一些）" } },
+
+  { "op": "clipboard.read", "args": { "format": "text", "wait": false } },
+
+  { "op": "clipboard.write", "args": { "text": "HTA 基准 08：收尾" } }
+]

@@ -1,0 +1,33 @@
+// 基准 17：Word 查找 / 只替换第一处 / 全部替换 / 大小写敏感
+// 验收：all=false 只换掉第一处「甲方」；all=true 换掉其余；case=true 找不到 acme，case=false 找得到。
+// 考察：Find.Execute 的 MatchCase 与 Replace 模式（1=只第一个、2=全部）；替换后 read 能立刻看见。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/17-replace.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": {
+      "text": "甲方：张三\r甲方：李四\r甲方：王五\rACME 合同 A\rACME 合同 B",
+      "at": "end"
+  } },
+
+  { "op": "word.read" },
+
+  { "op": "word.find", "args": { "text": "甲方" } },
+
+  { "op": "word.replace", "args": { "find": "甲方", "replace": "乙方", "all": false } },
+
+  { "op": "word.read" },
+
+  { "op": "word.replace", "args": { "find": "甲方", "replace": "乙方", "all": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.find", "args": { "text": "acme", "case": true } },
+
+  { "op": "word.find", "args": { "text": "acme", "case": false } },
+
+  { "op": "word.info" },
+
+  { "op": "word.save" },
+
+  { "op": "word.info", "expect": { "file_exists": "artifacts/bench/17-replace.docx" } }
+]

@@ -1,0 +1,23 @@
+// 基准 01：数据清洗（去重 → 筛选 → 保存）
+// 验收：去重后 4 行；筛选「活跃」后可见 2 行；产物落盘。
+// 考察：dedupe / filter 的参数语义与返回值，以及 op 之间能否串起来。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/01-clean.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C6", "values": [
+      ["客户", "地区", "状态"],
+      ["A", "华东", "活跃"],
+      ["B", "华北", "流失"],
+      ["C", "华东", "活跃"],
+      ["A", "华东", "活跃"],
+      ["D", "华南", "流失"]
+  ] } },
+
+  { "op": "excel.dedupe", "args": { "range": "A1:C6", "keys": "A,B,C" } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C4", "field": 3, "criteria": "活跃" } },
+
+  { "op": "excel.read", "args": { "range": "A1:C4" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/01-clean.xlsx" } }
+]

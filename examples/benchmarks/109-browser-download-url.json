@@ -1,0 +1,11 @@
+// 基准 109：直接按 URL 下载（不经页面元素）+ 字节上限
+// 验收：文件落盘且大小等于 limit（64 KiB，服务器给 512 KiB）；返回 truncated=true。
+// 考察：browser.download 的 url 分支（不需要 selector/ref）与 limit 截断语义。
+// 前置：同名 .pre.ps1 起本地 HTTP 服务并在 artifacts\tmp\browser-dl 放 512 KiB 文件。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-109" } },
+  { "op": "browser.download", "args": { "url": "http://127.0.0.1:18761/blob.bin",
+      "path": "artifacts\\tmp\\browser-dl-out", "limit": 65536, "timeout": 60000 },
+    "expect": { "file_exists": "artifacts\\tmp\\browser-dl-out\\blob.bin" } },
+  { "op": "browser.close", "args": {} }
+]

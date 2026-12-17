@@ -1,0 +1,37 @@
+// 基准 38：冻结窗格后读回（不只信返回值）
+// freeze 返回 rows/cols 只是适配器自己的说法；用 com 读 ActiveWindow.FreezePanes / SplitRow /
+// SplitColumn 证明确实冻结到了 Excel 窗口上；再从 B2 换成 A2，只有行被冻、列回到 0。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/38-freeze-readback.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C6", "values": [
+      ["序号", "名称", "数量"],
+      [1, "甲", 10],
+      [2, "乙", 20],
+      [3, "丙", 30],
+      [4, "丁", 40],
+      [5, "戊", 50]
+  ] } },
+
+  { "op": "excel.freeze", "args": { "cell": "B2" },
+    "expect": { "data_matches": "\"rows\":\\s*1" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWindow" }, { "get": "FreezePanes" } ] },
+    "expect": { "data_matches": "\"value\":\\s*true" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWindow" }, { "get": "SplitRow" } ] },
+    "expect": { "data_matches": "\"value\":\\s*1" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWindow" }, { "get": "SplitColumn" } ] },
+    "expect": { "data_matches": "\"value\":\\s*1" } },
+
+  { "op": "excel.freeze", "args": { "cell": "A2" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWindow" }, { "get": "SplitColumn" } ] },
+    "expect": { "data_matches": "\"value\":\\s*0" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveWindow" }, { "get": "FreezePanes" } ] },
+    "expect": { "data_matches": "\"value\":\\s*true" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/38-freeze-readback.xlsx" } }
+]

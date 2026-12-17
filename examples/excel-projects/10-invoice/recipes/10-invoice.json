@@ -1,0 +1,482 @@
+{
+  "purpose": "发票生成器：下拉选择发票号 + INDEX/MATCH 明细 + 税合计 + PDF",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/10-invoice/data/invoice-raw.xlsx"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "发票"
+      }
+    },
+    {
+      "op": "excel.merge",
+      "args": {
+        "sheet": "发票",
+        "range": "A1:E1",
+        "center": true
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "A1",
+        "values": [
+          [
+            "销 售 发 票"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "A1",
+        "bold": true,
+        "size": 20,
+        "color": "#1F4E78"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "A3",
+        "values": [
+          [
+            "客户："
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "A4",
+        "values": [
+          [
+            "开票日期："
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "B2",
+        "values": [
+          [
+            "INV-2024-001"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "B3",
+        "values": [
+          [
+            "=VLOOKUP($B$2,数据!$A$2:$C$101,3,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "B4",
+        "values": [
+          [
+            "=VLOOKUP($B$2,数据!$A$2:$C$101,2,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "B4",
+        "number_format": "yyyy-mm-dd"
+      }
+    },
+    {
+      "op": "excel.validation",
+      "args": {
+        "sheet": "发票",
+        "range": "B2",
+        "list": [
+          "INV-2024-001",
+          "INV-2024-002",
+          "INV-2024-003",
+          "INV-2024-004",
+          "INV-2024-005",
+          "INV-2024-006",
+          "INV-2024-007",
+          "INV-2024-008",
+          "INV-2024-009",
+          "INV-2024-010"
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "A6:E6",
+        "values": [
+          [
+            "序号",
+            "品名",
+            "数量",
+            "单价",
+            "金额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "A6:E6",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "A7:A16",
+        "values": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ],
+          [
+            7
+          ],
+          [
+            8
+          ],
+          [
+            9
+          ],
+          [
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "B7:B16",
+        "values": [
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A7,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A8,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A9,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A10,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A11,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A12,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A13,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A14,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A15,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$D$2:$D$101,MATCH($B$2&\"|\"&$A16,数据!$H$2:$H$101,0)),\"\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "C7:C16",
+        "values": [
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A7,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A8,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A9,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A10,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A11,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A12,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A13,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A14,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A15,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$E$2:$E$101,MATCH($B$2&\"|\"&$A16,数据!$H$2:$H$101,0)),\"\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "D7:D16",
+        "values": [
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A7,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A8,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A9,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A10,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A11,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A12,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A13,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A14,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A15,数据!$H$2:$H$101,0)),\"\")"
+          ],
+          [
+            "=IFERROR(INDEX(数据!$F$2:$F$101,MATCH($B$2&\"|\"&$A16,数据!$H$2:$H$101,0)),\"\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "E7:E16",
+        "values": [
+          [
+            "=IFERROR(C7*D7,\"\")"
+          ],
+          [
+            "=IFERROR(C8*D8,\"\")"
+          ],
+          [
+            "=IFERROR(C9*D9,\"\")"
+          ],
+          [
+            "=IFERROR(C10*D10,\"\")"
+          ],
+          [
+            "=IFERROR(C11*D11,\"\")"
+          ],
+          [
+            "=IFERROR(C12*D12,\"\")"
+          ],
+          [
+            "=IFERROR(C13*D13,\"\")"
+          ],
+          [
+            "=IFERROR(C14*D14,\"\")"
+          ],
+          [
+            "=IFERROR(C15*D15,\"\")"
+          ],
+          [
+            "=IFERROR(C16*D16,\"\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "D19:D21",
+        "values": [
+          [
+            "小计"
+          ],
+          [
+            "税额（13%）"
+          ],
+          [
+            "价税合计"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "发票",
+        "range": "E19:E21",
+        "values": [
+          [
+            "=SUM(E7:E16)"
+          ],
+          [
+            "=ROUND(E19*0.13,2)"
+          ],
+          [
+            "=E19+E20"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "D19:D21",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "E19:E21",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "A6:E16",
+        "border": "thin",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "A7:A16",
+        "number_format": "0"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "C7:C16",
+        "number_format": "0"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "D7:E21",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "sheet": "发票",
+        "range": "A3:B3",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": {
+        "sheet": "发票",
+        "autofit": false,
+        "widths": {
+          "A": 6,
+          "B": 24,
+          "C": 8,
+          "D": 11,
+          "E": 12
+        }
+      }
+    },
+    {
+      "op": "excel.calc",
+      "args": {
+        "full": true
+      }
+    },
+    {
+      "op": "excel.save",
+      "args": {
+        "path": "examples/excel-projects/10-invoice/artifacts/invoice-solution.xlsx",
+        "overwrite": true
+      }
+    },
+    {
+      "op": "excel.export_pdf",
+      "args": {
+        "sheet": "发票",
+        "path": "examples/excel-projects/10-invoice/artifacts/invoice-INV-2024-001.pdf",
+        "engine": "excel"
+      }
+    }
+  ]
+}

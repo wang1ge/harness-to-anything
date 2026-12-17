@@ -1,0 +1,30 @@
+// 编排：Excel 汇总 → 直接生成汇报演示稿（PPT）并导出 PDF。
+// 验收：一次 exec.script 跑完 9 步；演示稿 2 页，标题与正文由表格数据插值而来；xlsx/pptx/pdf 都在。
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["excel", "ppt"],
+        "steps": [
+          { "op": "excel.open", "args": { "path": "artifacts/bench/orch-monthly.xlsx", "create": true } },
+          { "op": "excel.write", "args": { "range": "A1:B4", "values": [
+            ["指标", "本月"],
+            ["交付", 12],
+            ["缺陷", 3],
+            ["客户", 8]
+          ] } },
+          { "op": "excel.read", "id": "m", "args": { "range": "A1:B4" } },
+          { "op": "excel.save", "args": {} },
+          { "op": "ppt.open", "args": { "path": "artifacts/bench/orch-monthly.pptx", "create": true } },
+          { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "title", "text": "月度回顾：${m.rows[1][0]} ${m.rows[1][1]} 项" } },
+          { "op": "ppt.add_slide", "args": { "layout": "title_content" } },
+          { "op": "ppt.fill", "args": { "slide": 2, "placeholder": "title", "text": "本月数据" } },
+          { "op": "ppt.fill", "args": { "slide": 2, "placeholder": "body", "text": "${m.rows[1][0]}：${m.rows[1][1]}\n${m.rows[2][0]}：${m.rows[2][1]}\n${m.rows[3][0]}：${m.rows[3][1]}" } },
+          { "op": "ppt.save", "args": {} },
+          { "op": "ppt.export", "args": { "out": "artifacts/bench/orch-monthly.pdf" } }
+        ]
+      }
+    }
+  ]
+}

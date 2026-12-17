@@ -1,0 +1,8 @@
+{
+  "purpose": "剪贴板最小闭环：写一段文本 → 等剪贴板变化 → 读回来核对。用来验证 clipboard 通道可用，也是「复制-粘贴」类配方的最小样板。",
+  "ops": [
+    { "op": "clipboard.write", "args": { "text": "HTA 剪贴板自检 2026" } },
+    { "op": "clipboard.read", "args": { "wait": true, "timeout": 2000 } },
+    { "op": "clipboard.read", "args": { "format": "formats" } }
+  ]
+}

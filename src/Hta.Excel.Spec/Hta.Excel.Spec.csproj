@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hta.Excel</RootNamespace>
+    <Description>Excel 适配器的纯函数规格层：颜色、列号、图表类型、条件格式运算符、对齐方式。不依赖 COM，便于单测。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hta.Core\Hta.Core.csproj" />
+  </ItemGroup>
+</Project>

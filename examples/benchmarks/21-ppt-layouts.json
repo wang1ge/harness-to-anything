@@ -1,0 +1,26 @@
+// 基准 21：三种版式（title / title_content / blank）+ 占位符填充
+// 验收：3 页；第 1 页只有标题；第 2 页标题+正文两段；第 3 页空白版式下 fill 能落到文本框。
+// 考察：layout 名 → ppLayout 常量（1/2/12）；fill 的 placeholder 序号；read 对不同版式都读得回。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/21-layouts.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "只有标题" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "标题 + 正文", "body": "第一行\r第二行" } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "blank" } },
+
+  { "op": "ppt.fill", "args": { "slide": 3, "placeholder": 1, "text": "空白版式里的文本框" } },
+
+  { "op": "ppt.read", "args": { "slide": 1 } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.read", "args": { "slide": 3 } },
+
+  { "op": "ppt.info" },
+
+  { "op": "ppt.save" },
+
+  { "op": "ppt.info", "expect": { "file_exists": "artifacts/bench/21-layouts.pptx" } }
+]

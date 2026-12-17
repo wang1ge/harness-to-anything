@@ -1,0 +1,15 @@
+// 基准 79：eval 里等异步渲染（awaitPromise）
+// 验收：页面 600 ms 后才写 DOM，eval 用 await + 轮询等它出现并返回文本，text 也能看到。
+// 考察：browser.eval 支持 async/await（CDP awaitPromise）——这条是「SPA 等数据」的通用写法，
+//       不需要 sleep 固定秒数，也不依赖页面有没有事件可等。
+// 前置：同名 .pre.ps1 写带 setTimeout 的本地页面。
+[
+  { "op": "browser.launch", "args": { "url": "artifacts\\tmp\\browser-async.html", "headless": true,
+      "profile": "artifacts\\tmp\\browser-profile-79" } },
+
+  { "op": "browser.eval", "args": { "expression": "(async () => { const t0 = Date.now(); while (Date.now() - t0 < 5000) { const el = document.querySelector('#ready'); if (el && el.textContent.includes('READY-79')) return el.textContent; await new Promise(r => setTimeout(r, 100)); } return 'timeout'; })()" } },
+
+  { "op": "browser.text", "args": { "contains": "READY-79" } },
+
+  { "op": "browser.close", "args": {} }
+]

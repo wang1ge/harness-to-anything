@@ -1,0 +1,14 @@
+// 基准 122：三次输入累积后再整段覆盖
+// 验收：三次输入后正文尾部含 C3；ctrl+a 覆盖后正文只剩 OVERWRITE-122。
+// 考察：uia.type 在已有内容后是追加（光标在末尾）；keys ctrl+a 后再 type 是替换。
+// 前置/后置：同名 .pre.ps1 起记事本，.post.ps1 关掉。
+[
+  { "op": "uia.window", "args": { "process": "notepad" } },
+  { "op": "uia.type", "args": { "text": "C1", "process": "notepad" } },
+  { "op": "uia.type", "args": { "text": "C2", "process": "notepad" } },
+  { "op": "uia.type", "args": { "text": "C3", "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } },
+  { "op": "uia.keys", "args": { "keys": "ctrl+a", "process": "notepad" } },
+  { "op": "uia.type", "args": { "text": "OVERWRITE-122", "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } }
+]

@@ -1,0 +1,11 @@
+// 基准 103：走菜单栏新建（菜单路径 → 新标签页 → 写标记）
+// 验收：文件>新建标签页 之后写 103 标记，read 只看到这个标记（说明是新的空白页）。
+// 考察：uia.menu 的路径分层、Modern 记事本的菜单项叫「新建标签页」（不是「新建」），菜单栏是 MenuBarItem + MenuFlyout。
+// 前置：同名 .pre.ps1 起干净记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "旧页内容-103" } },
+  { "op": "uia.menu", "args": { "process": "notepad", "path": "文件>新建标签页" } },
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "新页标记-103", "verify": "visible", "verify_timeout": 3000 } },
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

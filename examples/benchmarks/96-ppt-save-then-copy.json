@@ -1,0 +1,13 @@
+// 基准 96：先存原文件，改一页，再另存一份（两份内容不同）
+// 验收：96-origin.pptx 与 96-copy.pptx 都在；info 的 path 指向 copy。
+// 考察：ppt.save 的 path 缺省存原文件、给了 path 是另存，且后续编辑落在新文件上。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/96-origin.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "原文件版本" } },
+  { "op": "ppt.save", "args": {} },
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "title", "text": "复制版已改" } },
+  { "op": "ppt.save", "args": { "path": "artifacts/bench/96-copy.pptx" },
+    "expect": { "file_exists": "artifacts/bench/96-copy.pptx" } },
+  { "op": "ppt.read", "args": { "slide": 1 } },
+  { "op": "ppt.info" }
+]

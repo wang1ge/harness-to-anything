@@ -1,0 +1,22 @@
+// PowerPoint 通路最小闭环：新建 → 加页 → 读回 → 填充 → 导出 PDF → 保存
+// 跑法：hta run examples/ppt-basic.json --allow-write
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/ppt-demo.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.info" },
+
+  { "op": "ppt.add_slide", "args": { "title": "HTA 演示", "body": "这一页由 HTA 直接操作 PowerPoint 生成。" } },
+
+  { "op": "ppt.add_slide", "args": { "title": "第二页", "body": "验证多页、填充与导出。" } },
+
+  { "op": "ppt.read" },
+
+  { "op": "ppt.fill", "args": { "slide": 2, "placeholder": 2, "text": "填充后的正文：这是一份草案。" } },
+
+  { "op": "ppt.read", "args": { "slide": 2 } },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/ppt-demo.pdf" },
+    "expect": { "file_exists": "artifacts/ppt-demo.pdf" } },
+
+  { "op": "ppt.save" }
+]

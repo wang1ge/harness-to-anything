@@ -1,0 +1,32 @@
+// 基准 26：工作表全生命周期（新增 → 改名 → 切换 → 写 → 删）
+// 在 Sheet1 写两行，然后加「数据」「汇总」两张表，切到数据表写三行，
+// 把汇总表改名成「报表」并写入一个词，最后删掉只用来占位的数据表。
+// 验收：最终只剩 Sheet1 与「报表」，且「报表」A1 == 交付（read 带 sheet 参数）。
+// 考察：sheet 的 add/rename/select/delete 与 book 内活动表的切换；删除表时不弹确认框（DisplayAlerts=false）。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/26-sheets.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B2", "values": [["保留", "原表"], [1, 2]] } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "数据" } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "汇总" } },
+
+  { "op": "excel.sheet", "args": { "action": "select", "name": "数据" } },
+
+  { "op": "excel.write", "args": { "range": "A1:A3", "values": [["临时"], ["占位"], ["待删"]] } },
+
+  { "op": "excel.sheet", "args": { "action": "rename", "sheet": "汇总", "name": "报表" } },
+
+  { "op": "excel.sheet", "args": { "action": "select", "name": "报表" } },
+
+  { "op": "excel.write", "args": { "range": "A1:A1", "values": [["交付"]] } },
+
+  { "op": "excel.sheet", "args": { "action": "delete", "name": "数据" } },
+
+  { "op": "excel.sheet", "args": { "action": "list" } },
+
+  { "op": "excel.read", "args": { "sheet": "报表", "range": "A1:A1" }, "expect": { "cell": "A1", "equals": "交付" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/26-sheets.xlsx" } }
+]

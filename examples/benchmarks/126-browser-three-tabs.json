@@ -1,0 +1,17 @@
+// 基准 126：三个标签页往返切换（按 URL 片段认页）
+// 验收：每次 switch_page 后 text 命中的是各自页面的标记。
+// 考察：pages 的地址被 /json/list 按最近活跃排序，按 index 会挑错页——必须按 URL 片段切。
+// 前置：同名 .pre.ps1 写三个带不同标记的本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-126" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-t1.html" } },
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\browser-t2.html" } },
+  { "op": "browser.text", "args": { "contains": "TAB-2" } },
+  { "op": "browser.switch_page", "args": { "page": "t1.html" } },
+  { "op": "browser.text", "args": { "contains": "TAB-1" } },
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\browser-t3.html" } },
+  { "op": "browser.text", "args": { "contains": "TAB-3" } },
+  { "op": "browser.switch_page", "args": { "page": "t2.html" } },
+  { "op": "browser.text", "args": { "contains": "TAB-2" } },
+  { "op": "browser.close", "args": {} }
+]

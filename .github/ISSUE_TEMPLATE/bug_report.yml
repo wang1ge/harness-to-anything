@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in hta did not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. `hta` drives real applications, so the environment matters a lot.
+        Please run `hta doctor` and include its output.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The op(s) you ran, the exact error text, and what you expected instead.
+      placeholder: |
+        hta run task.json --allow-write
+        excel.write → 「excel.write 被拒：…」
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: The smallest ops JSON or command that shows the problem.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: hta doctor
+      description: Output of `hta doctor` (version, integrity, Office/LibreOffice detection, packs).
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: hta version, Windows build, and the app version (Excel 16.0.x, Photoshop 2021, Edge 1xx …).
+    validations:
+      required: true
+  - type: textarea
+    id: audit
+    attributes:
+      label: Audit tail (optional)
+      description: Relevant lines from `%HTA_HOME%\audit.jsonl`, with tokens redacted.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and the docs (docs/commands, docs/dev-setup).
+          required: true
+        - label: This is not a security problem (those go to SECURITY.md).
+          required: true

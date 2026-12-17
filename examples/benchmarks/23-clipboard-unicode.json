@@ -1,0 +1,18 @@
+// 基准 23：剪贴板 Unicode 往返 + 长文本
+// 验收：写回的中文/emoji/换行一字不差（length 正确）；formats 至少含 unicode-text；长文本 preview 截断但 text 完整。
+// 考察：CF_UNICODETEXT 不走 ANSI 转换；clipboard.read 的 wait 默认 false 不会误等；seq 自增。
+[
+  { "op": "clipboard.write", "args": { "text": "HTA 基准 23｜Unicode 往返：中文、English、emoji 🚀🎯、标点「」、换行\n第二行：剪贴板不丢码点。" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } },
+
+  { "op": "clipboard.write", "args": { "text": "长文本-001-ABCDEFGHIJ；长文本-002-ABCDEFGHIJ；长文本-003-ABCDEFGHIJ；长文本-004-ABCDEFGHIJ；长文本-005-ABCDEFGHIJ；长文本-006-ABCDEFGHIJ；长文本-007-ABCDEFGHIJ；长文本-008-ABCDEFGHIJ；长文本-009-ABCDEFGHIJ；长文本-010-ABCDEFGHIJ；长文本-011-ABCDEFGHIJ；长文本-012-ABCDEFGHIJ；长文本-013-ABCDEFGHIJ；长文本-014-ABCDEFGHIJ；长文本-015-ABCDEFGHIJ；长文本-016-ABCDEFGHIJ；长文本-017-ABCDEFGHIJ；长文本-018-ABCDEFGHIJ；长文本-019-ABCDEFGHIJ；长文本-020-ABCDEFGHIJ；" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "text", "wait": false } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" } }
+]

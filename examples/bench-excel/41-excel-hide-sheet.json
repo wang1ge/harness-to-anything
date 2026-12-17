@@ -1,0 +1,37 @@
+// 基准 41：隐藏工作表并读回（sheet 只管增删改选，隐藏要走 com 的 Visible）
+// 隐藏「附表」后 Worksheets.Count 仍是 2、Visible 变 0；活动表还在 Sheet1，
+// 最后恢复显示，确认 Visible 是双向可控的。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/41-hide-sheet.xlsx", "create": true, "overwrite": true } },
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+      ["项目", "值"],
+      ["正表", 1],
+      ["附表", 2]
+  ] } },
+
+  { "op": "excel.sheet", "args": { "action": "add", "name": "附表" },
+    "expect": { "data_contains": "附表" } },
+  { "op": "excel.sheet", "args": { "action": "select", "sheet": "Sheet1" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "Worksheets", "args": ["附表"] } ],
+      "set": { "name": "Visible", "value": 0 } },
+    "expect": { "data_contains": "Visible = 0" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "Worksheets", "args": ["附表"] }, { "get": "Visible" } ] },
+    "expect": { "data_matches": "\"value\":\\s*0" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "Worksheets" }, { "get": "Count" } ] },
+    "expect": { "data_matches": "\"value\":\\s*2" } },
+
+  { "op": "excel.read", "args": { "range": "A2:B2" },
+    "expect": { "data_contains": "正表" } },
+
+  { "op": "excel.com", "args": {
+      "steps": [ { "get": "Worksheets", "args": ["附表"] } ],
+      "set": { "name": "Visible", "value": -1 } } },
+  { "op": "excel.com", "args": { "steps": [ { "get": "Worksheets", "args": ["附表"] }, { "get": "Visible" } ] },
+    "expect": { "data_matches": "\"value\":\\s*-1" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/41-hide-sheet.xlsx" } }
+]

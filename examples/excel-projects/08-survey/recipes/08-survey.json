@@ -1,0 +1,330 @@
+{
+  "purpose": "Datacamp 项目⑧员工调查：部门平均满意度透视 + 推荐率 + 分布图",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/08-survey/data/survey-raw.xlsx"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "分析"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "select",
+        "name": "分析"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A1",
+        "values": [
+          [
+            "员工满意度分析"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A2:D2",
+        "values": [
+          [
+            "指标",
+            "数值",
+            "指标",
+            "数值"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A3",
+        "values": [
+          [
+            "问卷数"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B3",
+        "values": [
+          [
+            "=COUNTA(问卷!A2:A101)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C3",
+        "values": [
+          [
+            "平均满意度"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D3",
+        "values": [
+          [
+            "=ROUND(AVERAGE(问卷!C2:C101),2)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A4",
+        "values": [
+          [
+            "平均远程天数"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B4",
+        "values": [
+          [
+            "=ROUND(AVERAGE(问卷!D2:D101),2)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C4",
+        "values": [
+          [
+            "推荐率"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D4",
+        "values": [
+          [
+            "=COUNTIF(问卷!F2:F101,\"Y\")/B3"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.pivot",
+      "args": {
+        "source": "问卷!A1:F101",
+        "at": "A6",
+        "rows": [
+          "部门"
+        ],
+        "values": "满意度",
+        "agg": "average",
+        "name": "部门满意度"
+      }
+    },
+    {
+      "op": "excel.pivot",
+      "args": {
+        "source": "问卷!A1:F101",
+        "at": "D6",
+        "rows": [
+          "是否推荐"
+        ],
+        "values": "工号",
+        "agg": "count",
+        "name": "推荐分布"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J5:K5",
+        "values": [
+          [
+            "满意度",
+            "人数"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J6:J10",
+        "values": [
+          [
+            "1 分"
+          ],
+          [
+            "2 分"
+          ],
+          [
+            "3 分"
+          ],
+          [
+            "4 分"
+          ],
+          [
+            "5 分"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K6:K10",
+        "values": [
+          [
+            "=COUNTIF(问卷!$C$2:$C$101,1)"
+          ],
+          [
+            "=COUNTIF(问卷!$C$2:$C$101,2)"
+          ],
+          [
+            "=COUNTIF(问卷!$C$2:$C$101,3)"
+          ],
+          [
+            "=COUNTIF(问卷!$C$2:$C$101,4)"
+          ],
+          [
+            "=COUNTIF(问卷!$C$2:$C$101,5)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "部门满意度",
+        "type": "column",
+        "range": "A6:B11",
+        "at": "A14",
+        "title": "各部门平均满意度"
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "推荐分布",
+        "type": "pie",
+        "range": "D6:E8",
+        "at": "E14",
+        "title": "是否推荐分布",
+        "byColumns": true
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "满意度分布",
+        "type": "column",
+        "range": "J5:K10",
+        "at": "J14",
+        "title": "满意度评分分布"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A1",
+        "bold": true,
+        "size": 16,
+        "color": "#1F4E78"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A2:D2",
+        "bold": true,
+        "bg": "#DDEBF7"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "D4",
+        "number_format": "0.0%"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A3:A4",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "K6:K10",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.condformat",
+      "args": {
+        "sheet": "问卷",
+        "range": "C2:C101",
+        "rule": "less_equal",
+        "value": "2",
+        "fill": "#FFC7CE",
+        "color": "#9C0006"
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": {
+        "autofit": false,
+        "widths": {
+          "A": 12,
+          "B": 12,
+          "C": 12,
+          "D": 12,
+          "J": 10,
+          "K": 10
+        }
+      }
+    },
+    {
+      "op": "excel.freeze",
+      "args": {
+        "cell": "A2"
+      }
+    },
+    {
+      "op": "excel.calc",
+      "args": {}
+    },
+    {
+      "op": "excel.save",
+      "args": {}
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// 基准 30：合并单元格 + 定义名称 + 插图
+// 标题行 A1:C1 合并居中；给 A3:C6 定义一个工作簿级名称「数据区」；右侧插一张本地 PNG。
+// 验收：合并后 A1 == 标题；com 读得到 Names 数量；xlsx 与 PDF 落盘。
+// 考察：merge 的 center、name 的 define（refers_to 不带等号）、picture 的 path/at/width/height，
+//       以及「合并后再读 A1」不会报错。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/30-merge-name.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1", "values": [["季度交付说明"]] } },
+
+  { "op": "excel.merge", "args": { "range": "A1:C1", "center": true } },
+
+  { "op": "excel.write", "args": { "range": "A3:C5", "values": [
+      ["模块", "负责人", "状态"],
+      ["接口", "甲", "完成"],
+      ["调度", "乙", "进行中"]
+  ] } },
+
+  { "op": "excel.name", "args": { "action": "define", "name": "数据区", "refers_to": "Sheet1!$A$3:$C$5", "scope": "book" } },
+
+  { "op": "excel.picture", "args": { "path": "examples/bench-excel/assets/hta-mark.png", "at": "E3", "width": 64, "height": 64 } },
+
+  { "op": "excel.read", "args": { "range": "A1:A1" }, "expect": { "cell": "A1", "equals": "季度交付说明" } },
+
+  { "op": "excel.com", "args": { "steps": ["Names", "Count"] } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/30-merge-name.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/30-merge-name.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/30-merge-name.pdf" } }
+]

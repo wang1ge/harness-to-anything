@@ -1,0 +1,35 @@
+{
+  "id": "neon",
+  "title": "霓虹灯牌海报",
+  "source": "http://www.psdee.com/zone/case",
+  "style": "霓虹 / 夜店灯箱",
+  "canvas": { "width": 800, "height": 800, "resolution": 72, "mode": "RGB" },
+  "script": "examples/ps-cases/jsx/neon.jsx",
+  "ops": ["ps.eval", "ps.export", "ps.close"],
+  "outputs": {
+    "psd": "artifacts/ps-cases/neon.psd",
+    "png": "artifacts/ps-cases/neon.png",
+    "preview": "examples/ps-cases/png/neon.png"
+  },
+  "structure": [
+    "wall: 暗墙径向渐变 + 噪点",
+    "bricks: 砖缝（MULTIPLY，模糊 1.6）",
+    "grain: 墙面颗粒（OVERLAY）",
+    "tube-glow/tube/tube-hot: 三层灯管圆环（外晕 + 管身 + 高光芯）",
+    "neon-core/neon-cyan/neon-cyan-wide/neon-magenta: 主字「HTA」的四层辉光",
+    "sub/sub-glow: 副标题（品红）",
+    "spill/spill-warm: 环绕环境光",
+    "v-top/v-bot: 上下压暗"
+  ],
+  "palette": {
+    "wall": "#101016",
+    "tube": "#78F5FF",
+    "headline": "#F0FFFF",
+    "magenta": "#FF96EB"
+  },
+  "runtime_ms": 25000,
+  "notes": [
+    "文字用 Arial-Black，字体缺失时会回退，描边宽度会略有差异",
+    "灯管高光靠三层模糊叠加，导出 PNG 后仍是位图，不依赖图层样式"
+  ]
+}

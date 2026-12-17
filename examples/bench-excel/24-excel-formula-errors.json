@@ -1,0 +1,23 @@
+// 基准 24：公式错误值原样读回
+// A1=1/0、A2=NA()、A3=1+1，calc 之后 read。
+// 验收：A1 读回含 #DIV/0、A2 含 #N/A、A3 == 2（calc 之前 Value2 是公式文本，读不到结果，这条也顺带验证）。
+// 考察：以 "=" 开头才当公式、calc 只对指定区域生效、错误值不会被吞成空，且 COM 的错误码（-2146826281）被译回 Excel 文字。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/24-errors.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:A3", "values": [
+      ["=1/0"],
+      ["=NA()"],
+      ["=1+1"]
+  ] } },
+
+  { "op": "excel.calc", "args": { "range": "A1:A3" } },
+
+  { "op": "excel.read", "args": { "range": "A1:A3" }, "expect": { "cell": "A1", "matches": "#DIV/0" } },
+
+  { "op": "excel.read", "args": { "range": "A2:A2" }, "expect": { "cell": "A2", "matches": "#N/A" } },
+
+  { "op": "excel.read", "args": { "range": "A3:A3" }, "expect": { "cell": "A3", "equals": 2 } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/24-errors.xlsx" } }
+]

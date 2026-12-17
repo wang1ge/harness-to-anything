@@ -1,0 +1,26 @@
+// 基准 34：Photoshop 存 PSD 再打开（保存 → 关闭 → 重开 → 读图层 → 导出）
+// 验收：34-rt.psd 与 34-rt.png 落盘；重开后 layers 能列出 ≥2 层。
+// 考察：ps.save → ps.close → ps.open 的往返，PSD 里图层是否保住，ps.layers 的深度形状。
+[
+  { "op": "ps.new", "args": { "width": 320, "height": 240, "name": "bench34-rt" } },
+
+  { "op": "ps.fill", "args": { "color": "#1F6F5B", "target": "canvas" } },
+
+  { "op": "ps.text", "args": { "content": "RT", "size": 56, "color": "#FFFFFF", "x": 40, "y": 140 } },
+
+  { "op": "ps.save", "args": { "action": "saveas", "path": "artifacts/bench/34-rt.psd" },
+    "expect": { "file_exists": "artifacts/bench/34-rt.psd" } },
+
+  { "op": "ps.close", "args": { "save": false } },
+
+  { "op": "ps.open", "args": { "path": "artifacts/bench/34-rt.psd" } },
+
+  { "op": "ps.layers", "args": { "depth": 2 } },
+
+  { "op": "ps.info" },
+
+  { "op": "ps.export", "args": { "out": "artifacts/bench/34-rt.png", "format": "png" },
+    "expect": { "file_exists": "artifacts/bench/34-rt.png" } },
+
+  { "op": "ps.close", "args": { "save": false } }
+]

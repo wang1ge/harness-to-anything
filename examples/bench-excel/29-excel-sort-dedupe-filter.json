@@ -1,0 +1,35 @@
+// 基准 29：去重 → 按表头排序 → 筛选 → 清除（全用表头文字/列号，不写死字母位置除外）
+// 6 行里两组重复（品类+地区相同），按「品类,地区」去重应剩 3 行；再按「金额」降序，丙 500 排第一。
+// 验收：去重后 A2 == 丙、C2 == 500、末行 A4 == 甲；筛选「>200」剩 2 行后能清除。
+// 考察：dedupe 的 keys 认表头文字、sort 的 by 认表头文字 + desc、filter 的 field 按区域内序号而不是列字母。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/29-sort-dedupe.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C7", "values": [
+      ["品类", "地区", "金额"],
+      ["甲", "华东", 100],
+      ["甲", "华东", 100],
+      ["乙", "华北", 300],
+      ["乙", "华北", 250],
+      ["丙", "华南", 500],
+      ["丙", "华南", 500]
+  ] } },
+
+  { "op": "excel.dedupe", "args": { "range": "A1:C7", "keys": "品类,地区", "header": true } },
+
+  { "op": "excel.sort", "args": { "range": "A1:C4", "by": "金额", "desc": true, "header": true } },
+
+  { "op": "excel.read", "args": { "range": "A2:C2" }, "expect": { "cell": "A2", "equals": "丙" } },
+
+  { "op": "excel.read", "args": { "range": "C2:C2" }, "expect": { "cell": "C2", "equals": 500 } },
+
+  { "op": "excel.read", "args": { "range": "A4:A4" }, "expect": { "cell": "A4", "equals": "甲" } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C4", "field": 3, "criteria": ">200" } },
+
+  { "op": "excel.filter", "args": { "range": "A1:C4", "field": 3, "criteria": ">200", "clear": true } },
+
+  { "op": "excel.read", "args": { "range": "A1:C4" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/29-sort-dedupe.xlsx" } }
+]

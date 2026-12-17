@@ -1,0 +1,11 @@
+// 真实站点：books.toscrape.com 的目录翻页（第 2 页 → Next → 第 3 页）
+// 验收：第 2 页有 20 个 article.product_pod；点 Next 后 URL 与页码都变到 3。
+// 考察：真实站点列表结构、li.next a 选择器、eval 轮询等待与计数断言。
+[
+  { "op": "browser.launch", "args": { "headless": true, "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36", "profile": "artifacts\\tmp\\browser-profile-books" } },
+  { "op": "browser.navigate", "args": { "url": "https://books.toscrape.com/catalogue/page-2.html" } },
+  { "op": "browser.eval", "args": { "expression": "(() => { const n = document.querySelectorAll('article.product_pod').length; if (n !== 20) throw new Error('第 2 页应有 20 本书，实际 ' + n); return { count: n, first: document.querySelector('article.product_pod h3 a').title, cur: document.querySelector('li.current').textContent.trim() }; })()" } },
+  { "op": "browser.click", "args": { "selector": "li.next a" } },
+  { "op": "browser.eval", "args": { "expression": "(async () => { for (let i = 0; i < 100; i++) { const cur = document.querySelector('li.current'); if (location.pathname.includes('page-3') && cur && cur.textContent.trim().startsWith('Page 3')) return { cur: cur.textContent.trim(), where: location.pathname, count: document.querySelectorAll('article.product_pod').length }; await new Promise(r => setTimeout(r, 100)); } throw new Error('10 秒内没到第 3 页：' + location.pathname); })()" } },
+  { "op": "browser.close", "args": {} }
+]

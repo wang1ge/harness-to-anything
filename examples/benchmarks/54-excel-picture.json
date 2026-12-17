@@ -1,0 +1,20 @@
+// 基准 54：Excel 插图（新建 → 写数据 → 在 C2 插图片并定宽 → 保存）
+// 验收：54-picture.xlsx 落盘。
+// 考察：excel.picture 的锚点/尺寸参数是否真能落到工作表上。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/54-picture.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+      ["项目", "金额"],
+      ["插图", 160],
+      ["合计", 160]
+  ] } },
+
+  { "op": "excel.picture", "args": { "path": "examples/ps-cases/png/neon.png", "at": "C2", "width": 160 } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/54-picture.xlsx" } },
+
+  { "op": "excel.com", "args": { "steps": [ "ActiveSheet", "Shapes", "Count" ] } },
+
+  { "op": "excel.info" }
+]

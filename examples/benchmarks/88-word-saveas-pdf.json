@@ -1,0 +1,17 @@
+// 基准 88：另存到新路径后 info 跟着走 + 导出 PDF
+// 验收：另存后 info.path 指向新文件；PDF 非空；原路径内容不变。
+// 考察：save{path} 换的是落点；export 是另一条通道（不改变 info.path）；
+//       两条产物同时存在。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/88-origin.docx", "create": true } },
+
+  { "op": "word.write", "args": { "text": "这份文档先写在 origin，再另存成 copy，最后导出 PDF。" } },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/88-origin.docx" }, "expect": { "file_exists": "artifacts/bench/88-origin.docx" } },
+
+  { "op": "word.save", "args": { "path": "artifacts/bench/88-copy.docx" }, "expect": { "file_exists": "artifacts/bench/88-copy.docx" } },
+
+  { "op": "word.info", "args": {} },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/88.pdf" }, "expect": { "file_exists": "artifacts/bench/88.pdf" } }
+]

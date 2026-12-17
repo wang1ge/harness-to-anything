@@ -1,0 +1,14 @@
+// 基准 108：开第二个标签再关掉（close_page 关的是"当前活动页"还是指定页）
+// 验收：关完后 pages 只剩一页，且正文回到第一页的列表。
+// 考察：close_page 缺省关闭当前页；关页后活动页是否自动回落到剩下的那页。
+// 前置：同名 .pre.ps1 写两个本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-108" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-p1.html" } },
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\browser-p2.html" } },
+  { "op": "browser.text", "args": { "contains": "第二页标记-108" } },
+  { "op": "browser.close_page", "args": {} },
+  { "op": "browser.pages", "args": {} },
+  { "op": "browser.text", "args": { "contains": "第一页标记-108" } },
+  { "op": "browser.close", "args": {} }
+]

@@ -1,0 +1,367 @@
+{
+  "purpose": "Datacamp 项目④销售仪表板：透视表 + 三图 + KPI",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/04-sales-dashboard/data/sales-raw.xlsx"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "看板"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "select",
+        "name": "看板"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A1",
+        "values": [
+          [
+            "Q1 销售看板"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A2:C2",
+        "values": [
+          [
+            "总销售额",
+            "订单数",
+            "平均单额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K4",
+        "values": [
+          [
+            "产品销售额占比"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A3",
+        "values": [
+          [
+            "=SUM(数据!E2:E101)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B3",
+        "values": [
+          [
+            "=COUNTA(数据!A2:A101)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C3",
+        "values": [
+          [
+            "=ROUND(A3/B3,2)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A5:B5",
+        "values": [
+          [
+            "月份",
+            "销售额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A6:A8",
+        "values": [
+          [
+            "1月"
+          ],
+          [
+            "2月"
+          ],
+          [
+            "3月"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B6",
+        "values": [
+          [
+            "=SUMIFS(数据!E2:E101,数据!A2:A101,\">=2024-01-01\",数据!A2:A101,\"<2024-02-01\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B7",
+        "values": [
+          [
+            "=SUMIFS(数据!E2:E101,数据!A2:A101,\">=2024-02-01\",数据!A2:A101,\"<2024-03-01\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B8",
+        "values": [
+          [
+            "=SUMIFS(数据!E2:E101,数据!A2:A101,\">=2024-03-01\",数据!A2:A101,\"<2024-04-01\")"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.pivot",
+      "args": {
+        "source": "数据!A1:E101",
+        "at": "D5",
+        "rows": [
+          "区域"
+        ],
+        "cols": [
+          "产品"
+        ],
+        "values": "销售额",
+        "agg": "sum",
+        "name": "区域产品"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D3",
+        "values": [
+          [
+            "区域 × 产品销售额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K5:L5",
+        "values": [
+          [
+            "产品",
+            "销售额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K6:K9",
+        "values": [
+          [
+            "办公用品"
+          ],
+          [
+            "数码配件"
+          ],
+          [
+            "生活家居"
+          ],
+          [
+            "文教耗材"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L6:L9",
+        "values": [
+          [
+            "=SUMIF(数据!C2:C101,K6,数据!E2:E101)"
+          ],
+          [
+            "=SUMIF(数据!C2:C101,K7,数据!E2:E101)"
+          ],
+          [
+            "=SUMIF(数据!C2:C101,K8,数据!E2:E101)"
+          ],
+          [
+            "=SUMIF(数据!C2:C101,K9,数据!E2:E101)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "月度趋势",
+        "type": "line",
+        "range": "A5:B8",
+        "at": "A10",
+        "title": "月度销售额趋势",
+        "byColumns": true
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "区域产品",
+        "type": "column",
+        "range": "D5:I9",
+        "at": "A32",
+        "title": "各区域产品销售"
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "产品占比",
+        "type": "pie",
+        "range": "K5:L9",
+        "at": "K11",
+        "title": "产品销售额占比",
+        "byColumns": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A1",
+        "bold": true,
+        "size": 16,
+        "color": "#1F4E78"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A2:C2",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "K4",
+        "bold": true,
+        "size": 12
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "D3",
+        "bold": true,
+        "size": 12
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A5:B5",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "K5:L5",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A3:C3",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B6:B8",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "L6:L9",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": {
+        "autofit": false,
+        "widths": {
+          "A": 22,
+          "B": 14,
+          "C": 12,
+          "D": 16,
+          "E": 14,
+          "F": 13,
+          "G": 13,
+          "H": 13,
+          "I": 13,
+          "K": 14,
+          "L": 14
+        }
+      }
+    },
+    {
+      "op": "excel.freeze",
+      "args": {
+        "sheet": "看板",
+        "cell": "A2"
+      }
+    },
+    {
+      "op": "excel.calc",
+      "args": {}
+    },
+    {
+      "op": "excel.save",
+      "args": {}
+    }
+  ]
+}

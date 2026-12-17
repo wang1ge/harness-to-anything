@@ -1,0 +1,18 @@
+// 基准 58：Word 查找大小写（正文含 Apple/apple/APPLE → case=true 只命中一个）
+// 验收：大小写敏感查找只命中 1 处，不敏感命中 3 处；替换只改敏感的那一处。
+// 考察：word.find 的 case 语义与 replace 的 case 是否一致。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/58-case.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "Apple 出现在句首。\rapple 在句中。\rAPPLE 全大写。" } },
+
+  { "op": "word.find", "args": { "text": "Apple", "case": true } },
+
+  { "op": "word.find", "args": { "text": "apple" } },
+
+  { "op": "word.replace", "args": { "find": "Apple", "replace": "苹果", "all": true, "case": true } },
+
+  { "op": "word.read" },
+
+  { "op": "word.save" }
+]

@@ -1,0 +1,13 @@
+// 基准 344：eval 返回对象
+// 验收：对象里的数组与字符串都能读回来（data 里带 [2,3] 与 EVAL 标记）。
+// 考察：eval 的 returnByValue 序列化。
+// 前置：同名 .pre.ps1 写本地页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-344" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-wide-344.html" } },
+  { "op": "browser.eval", "args": { "expression": "(()=>({nums:[2,3],label:'EVAL-344',title:document.title}))()" },
+    "expect": { "data_contains": "EVAL-344" } },
+  { "op": "browser.eval", "args": { "expression": "(()=>({nums:[2,3]}))().nums.join('-')" },
+    "expect": { "data_contains": "2-3" } },
+  { "op": "browser.close", "args": {} }
+]

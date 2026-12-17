@@ -1,0 +1,26 @@
+// 编排：网页抓数据 → 文档；顺便验证「一步写错、前一步回滚」不会留下半成品。
+// 验收：脚本 10 步全过，docx/pdf 都在；两条 eval 抓回的文本与原页面一致。
+{
+  "ops": [
+    {
+      "op": "exec.script",
+      "args": {
+        "apps": ["browser", "word"],
+        "steps": [
+          { "op": "browser.launch", "args": { "headless": true, "profile": "browser-profile-orch135" } },
+          { "op": "browser.navigate", "args": { "url": "examples/scripts/web-to-doc.html" } },
+          { "op": "browser.eval", "id": "head", "args": { "expression": "document.querySelector('#head').textContent" } },
+          { "op": "browser.eval", "id": "detail", "args": { "expression": "document.querySelector('#detail').textContent" } },
+          { "op": "browser.close", "args": {} },
+          { "op": "word.open", "args": { "path": "artifacts/bench/orch-web-weekly.docx", "create": true } },
+          { "op": "word.write", "args": {
+            "at": "start",
+            "text": "周报（网页取数）\n${head.value}\n${detail.value}"
+          } },
+          { "op": "word.save", "args": {} },
+          { "op": "word.export", "args": { "path": "artifacts/bench/orch-web-weekly.pdf" } }
+        ]
+      }
+    }
+  ]
+}

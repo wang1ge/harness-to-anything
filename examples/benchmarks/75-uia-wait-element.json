@@ -1,0 +1,20 @@
+// 基准 75：等元素出现（uia.wait 的存在性等待与最小数量）
+// 验收：wait for=exists 命中 Document；tree 能看到正文控件；find 按类型取回同一个控件。
+// 考察：wait 的 for=exists / min / interval 语义；cold start 时先等再操作，比 sleep 稳。
+// 前置：同名 .pre.ps1 起干净的记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "exists",
+      "min": 1, "timeout": 5000, "interval": 150 } },
+
+  { "op": "uia.tree", "args": { "process": "notepad", "depth": 2 } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document", "index": 0 } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA 基准 75：先等后写", "verify": "visible", "verify_timeout": 2000 } },
+
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "text",
+      "text": "先等后写", "timeout": 3000 } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

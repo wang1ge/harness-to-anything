@@ -1,0 +1,25 @@
+// 基准 74：记事本里全选替换 + 剪贴板核对（跨包闭环）
+// 验收：写完第一段后 ctrl+a / ctrl+c，剪贴板精确等于第一段；再输入第二段覆盖，剪贴板只剩第二段。
+// 考察：uia.keys 的组合键语义、uia.copy 的剪贴板等待、clipboard.read 的文本保真，跨包串起来是否还准。
+// 前置：同名 .pre.ps1 起干净的记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "第一段：AAA", "verify": "visible", "verify_timeout": 2000 } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.copy", "args": { "process": "notepad", "timeout": 2000 } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "第二段：BBB", "verify": "visible", "verify_timeout": 2000 } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.copy", "args": { "process": "notepad", "timeout": 2000 } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

@@ -1,0 +1,38 @@
+// 基准 21：跨工作簿汇总（明细簿 + 汇总簿，外部引用公式）
+// 明细簿写 5 个月并保存，汇总簿用 =SUM('[21-detail.xlsx]Sheet1'!B2:B6) 引用它。
+// 验收：汇总 B2 == 840；明细/汇总 xlsx 与导出的 PDF 都落盘。
+// 考察：open 两次切活动簿、外部引用公式的字符串形态（**必须带单引号**：不加引号的 [书.xlsx]Sheet1! 写法 Excel 报 0x800A03EC）、calc 之后 expect cell 取到数值。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/21-detail.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B6", "values": [
+      ["月份", "金额"],
+      ["一月", 100],
+      ["二月", 180],
+      ["三月", 210],
+      ["四月", 200],
+      ["五月", 150]
+  ] } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/21-detail.xlsx" } },
+
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/21-summary.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B2", "values": [
+      ["指标", "数值"],
+      ["合计", 0]
+  ] } },
+
+  { "op": "excel.write", "args": { "range": "B2", "values": [["=SUM('[21-detail.xlsx]Sheet1'!B2:B6)"]] } },
+
+  { "op": "excel.calc", "args": { "range": "B2" }, "expect": { "cell": "B2", "equals": 840 } },
+
+  { "op": "excel.read", "args": { "range": "A1:B2" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/21-summary.xlsx" } },
+
+  { "op": "excel.info", "args": {} },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/21-summary.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/21-summary.pdf" } }
+]

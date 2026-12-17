@@ -1,0 +1,30 @@
+// 基准 29：浏览器多标签（开新标签 → 切回 → 关掉 → 再确认原页还在）
+// 验收：三个 text 断言分别命中第二页、登录页、第二页；pages 在开/关后分别是 2 和 1；
+//       eval 读到的标题是第二页的标题，说明切标签后脚本上下文跟着换了。
+// 考察：new_page / switch_page / close_page 的会话重连；切页/关页按 URL 认页面，不按 index——`/json/list` 的顺序会把最新开的排前面。
+// 前置：同名 .pre.ps1 写两个本地页面；本任务没写自己的 .pre，复用 28 的那份即可。
+[
+  { "op": "browser.launch", "args": { "url": "artifacts\\tmp\\browser-second.html", "headless": true, "profile": "artifacts\\tmp\\browser-profile-29" } },
+
+  { "op": "browser.text", "args": { "contains": "第二页的标记文本" } },
+
+  { "op": "browser.new_page", "args": { "url": "artifacts\\tmp\\browser-login.html" } },
+
+  { "op": "browser.text", "args": { "contains": "登录表单基准" } },
+
+  { "op": "browser.pages", "args": {} },
+
+  { "op": "browser.switch_page", "args": { "page": "browser-second.html" } },
+
+  { "op": "browser.text", "args": { "contains": "第二页的标记文本" } },
+
+  { "op": "browser.eval", "args": { "expression": "document.title" } },
+
+  { "op": "browser.close_page", "args": { "page": "browser-login.html" } },
+
+  { "op": "browser.pages", "args": {} },
+
+  { "op": "browser.text", "args": { "contains": "第二页的标记文本" } },
+
+  { "op": "browser.close", "args": {} }
+]

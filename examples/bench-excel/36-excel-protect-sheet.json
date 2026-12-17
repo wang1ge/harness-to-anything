@@ -1,0 +1,33 @@
+// 基准 36：保护工作表 → 读回状态 → 取消保护 → 写读照常
+// com 调 Protect("pw123") 后 ProtectContents 变 true；Unprotect("pw123") 后回 false；
+// 保护期间不试写（写受保护表会抛 0x800A03EC，基准要区分「该报错」和「不该报错」，负向另开任务）。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/36-protect-sheet.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B3", "values": [
+      ["项目", "金额"],
+      ["底稿", 100],
+      ["复核", 200]
+  ] } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" } ], "call": { "name": "Protect", "args": ["pw123"] } } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "ProtectContents" } ] },
+    "expect": { "data_matches": "\"value\":\\s*true" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" } ], "call": { "name": "Unprotect", "args": ["pw123"] } } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" }, { "get": "ProtectContents" } ] },
+    "expect": { "data_matches": "\"value\":\\s*false" } },
+
+  { "op": "excel.write", "args": { "range": "B2:B2", "values": [[333]] } },
+
+  { "op": "excel.read", "args": { "range": "B1:B3" }, "expect": { "cell": "B2", "equals": 333 } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" } ], "call": { "name": "Protect", "args": ["pw123"] } },
+    "expect": { "data_contains": "Protect" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/36-protect-sheet.xlsx" } },
+
+  { "op": "excel.com", "args": { "steps": [ { "get": "ActiveSheet" } ], "call": { "name": "Unprotect", "args": ["pw123"] } } }
+]

@@ -1,0 +1,21 @@
+// 基准 34：带网络标记的工作簿（模拟「从网上下载的 xlsx」）原地编辑
+// 34-excel-motw.pre.ps1 先造一份打了 Zone.Identifier 的工作簿；Excel 打开这种文件会进受保护的
+// 视图（COM 里根本看不到这份工作簿）。这里显式 unblock=true 去掉标记，再写、存、导 PDF。
+// 考察：excel.open 的 unblock 参数与返回值 unblocked/motw，以及去掉标记后能正常保存回原文件。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench-excel/34-motw.xlsx", "unblock": true },
+    "expect": { "data_matches": "\"unblocked\":\\s*true" } },
+
+  { "op": "excel.write", "args": { "range": "A1:B2", "values": [
+      ["项目", "值"],
+      ["受保护视图", "已启用编辑"]
+  ] } },
+
+  { "op": "excel.read", "args": { "range": "A2:B2" },
+    "expect": { "data_contains": "受保护视图" } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench-excel/34-motw.xlsx" } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench-excel/34-motw.pdf", "engine": "auto", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench-excel/34-motw.pdf" } }
+]

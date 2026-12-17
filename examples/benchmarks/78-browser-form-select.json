@@ -1,0 +1,23 @@
+// 基准 78：浏览器表单——fill / select / click 三件套
+// 验收：填姓名、选城市、勾同意后点提交，页面回显三项值。
+// 考察：fill 对 input、select 对下拉、click 对按钮的定位是否稳（全用 selector，不依赖 ref）；
+//       提交后 text 能看到回显，说明页面脚本真的执行了。
+// 前置：同名 .pre.ps1 写本地表单页。
+[
+  { "op": "browser.launch", "args": { "url": "artifacts\\tmp\\browser-form.html", "headless": true,
+      "profile": "artifacts\\tmp\\browser-profile-78" } },
+
+  { "op": "browser.snapshot", "args": {} },
+
+  { "op": "browser.fill", "args": { "selector": "#name", "text": "张三" } },
+
+  { "op": "browser.select", "args": { "selector": "#city", "value": "sh" } },
+
+  { "op": "browser.click", "args": { "selector": "#agree" } },
+
+  { "op": "browser.click", "args": { "selector": "#submit" } },
+
+  { "op": "browser.text", "args": { "contains": "张三 / sh / 同意" } },
+
+  { "op": "browser.close", "args": {} }
+]

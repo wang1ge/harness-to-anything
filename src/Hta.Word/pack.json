@@ -1,0 +1,160 @@
+{
+  "app": "word",
+  "title": "Microsoft Word",
+  "transport": "com",
+  "version": "16.0",
+  "ops": {
+    "open": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "打开或新建文档。path 必填；create=true 时文件不存在则用内置空白 docx 新建；overwrite=true 会先关掉 Word 里的旧副本再重建（重跑结果一致）；已经在 Word 里打开的文档直接附着；template 用模板目录里的模板新建（等价于 create），目标已存在要加 overwrite",
+      "params": {
+        "path": "文档路径（必填）",
+        "create": "true=不存在则新建",
+        "overwrite": "true=覆盖已有文件（配合 create 或 template 重建）",
+        "template": "模板名或模板文件路径；按名字到模板目录里找 .docx/.dotx（hta templates 看目录）"
+      },
+      "example": "{\"op\":\"word.open\",\"args\":{\"path\":\"C:/tmp/a.docx\",\"create\":true,\"overwrite\":true}}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "info": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "当前文档概览：文件名、完整路径、是否有未保存改动、页数、字数",
+      "example": "{\"op\":\"word.info\"}",
+      "caps": [
+        "com"
+      ]
+    },
+    "read": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "读整篇正文，返回纯文本（段落之间用 \\r 分隔）",
+      "example": "{\"op\":\"word.read\"}",
+      "caps": [
+        "com"
+      ]
+    },
+    "write": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "在正文末尾（at=end，默认）或开头（at=start）插入文本；text 必填",
+      "params": {
+        "text": "要插入的文本（必填）",
+        "at": "start|end，缺省 end"
+      },
+      "example": "{\"op\":\"word.write\",\"args\":{\"text\":\"第一段\\r第二段\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "find": {
+      "tier": "read",
+      "layer": "L0",
+      "desc": "在正文里查找文本，返回是否找到；text 必填",
+      "params": {
+        "text": "要查找的文本（必填）",
+        "case": "true=区分大小写"
+      },
+      "example": "{\"op\":\"word.find\",\"args\":{\"text\":\"合同\"}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "replace": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "查找并替换正文里的文本。find、replace 必填；all=false 只替换第一处；case=true 区分大小写",
+      "params": {
+        "find": "查找文本（必填）",
+        "replace": "替换文本（必填）",
+        "all": "true=全部替换（默认 true）",
+        "case": "true=区分大小写"
+      },
+      "example": "{\"op\":\"word.replace\",\"args\":{\"find\":\"甲方\",\"replace\":\"乙方\",\"all\":true}}",
+      "caps": [
+        "com"
+      ]
+    },
+    "export": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "导出 PDF。path 必填，扩展名不是 .pdf 会自动补上；已存在就覆盖",
+      "params": {
+        "path": "输出 PDF 路径（必填）"
+      },
+      "example": "{\"op\":\"word.export\",\"args\":{\"path\":\"C:/tmp/a.pdf\"}}",
+      "caps": [
+        "com"
+      ],
+      "paths": [
+        "path"
+      ]
+    },
+    "save": {
+      "tier": "mutate",
+      "layer": "L0",
+      "desc": "保存文档；给了 path 就是另存为",
+      "params": {
+        "path": "另存路径；缺省保存原文件"
+      },
+      "example": "{\"op\":\"word.save\"}",
+      "caps": [
+        "com",
+        "fs"
+      ],
+      "paths": [
+        "path"
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "task": "把会议记录整理成一页纪要点并导出 PDF",
+      "ops": [
+        "open",
+        "write",
+        "save",
+        "export"
+      ],
+      "steps": [
+        { "op": "open", "args": { "path": "artifacts/bench/recipe-word-minutes.docx", "create": true } },
+        { "op": "write", "id": "body", "args": { "text": "会议纪要\n时间：周五 10:00\n结论：按方案 B 推进，下周三前出原型。", "at": "start" } },
+        { "op": "save", "args": {} },
+        { "op": "export", "args": { "path": "artifacts/bench/recipe-word-minutes.pdf" } }
+      ],
+      "args": {
+        "body": { "text": "会议纪要\n时间：周五 10:00\n结论：按方案 B 推进，下周三前出原型。" }
+      },
+      "note": "open 用 create=true 新建；write 的 at=start 把正文写在开头；export 的 path 给 .pdf 就导出 PDF，同时留一份 docx。要换正文就传 args:{body:{text:…}}"
+    },
+    {
+      "task": "把旧版流程文档改成新版并另存副本",
+      "ops": [
+        "open",
+        "replace",
+        "read",
+        "save",
+        "export"
+      ],
+      "steps": [
+        { "op": "open", "args": { "path": "artifacts/bench/recipe-word-flow.docx", "create": true } },
+        { "op": "write", "id": "draft", "args": { "text": "旧版流程：提交→审批→归档\n旧版流程：退回→修改→重提", "at": "start" } },
+        { "op": "replace", "args": { "find": "旧版流程", "replace": "新版流程" } },
+        { "op": "read", "args": { "max": 200 } },
+        { "op": "save", "args": { "path": "artifacts/bench/recipe-word-flow-v2.docx" } },
+        { "op": "export", "args": { "path": "artifacts/bench/recipe-word-flow-v2.pdf" } }
+      ],
+      "args": {
+        "draft": { "text": "旧版流程：提交→审批→归档\n旧版流程：退回→修改→重提" }
+      },
+      "note": "replace 默认全量替换，all=false 只换第一处；save 带 path 是另存，之后 info 的 path 跟着走"
+    }
+  ]
+}

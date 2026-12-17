@@ -1,0 +1,29 @@
+// 基准 02：报表排版（表头样式 → 条件格式 → 列宽 → 冻结 → 读回）
+// 验收：8 行数据、表头加粗带底色、销量 >300 的单元格有填充、列宽自适应、首行冻结。
+// 考察：format / condformat / width / freeze 的参数是否都是"人类描述"层面能写对的。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/02-format.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["产品", "销量", "备注"],
+      ["键盘", 120, "常规"],
+      ["鼠标", 340, "热销"],
+      ["显示器", 45, "常规"],
+      ["主机", 210, "常规"],
+      ["耳机", 380, "热销"],
+      ["摄像头", 90, "常规"],
+      ["音箱", 150, "常规"]
+  ] } },
+
+  { "op": "excel.format", "args": { "range": "A1:C1", "bold": true, "bg": "#DDEBF7" } },
+
+  { "op": "excel.condformat", "args": { "range": "B2:B8", "rule": "greater", "value": "300", "fill": "#FFC7CE" } },
+
+  { "op": "excel.width", "args": { "cols": "A:C" } },
+
+  { "op": "excel.freeze", "args": { "cell": "A2" } },
+
+  { "op": "excel.read", "args": { "range": "A1:C8" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/02-format.xlsx" } }
+]

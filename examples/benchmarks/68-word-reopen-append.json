@@ -1,0 +1,24 @@
+// 基准 68：保存后重新打开续写（Word 的 open 已有文件 + 追加 + 再存 + 导出）
+// 验收：68-reopen.docx 与 68-reopen.pdf 都存在。
+// 考察：word.open 对已有文件的行为、word.write 在已有正文后追加、save/export 两条通道。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/68-reopen.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "第一段：项目立项\r第二段：范围与预算" } },
+
+  { "op": "word.save", "expect": { "file_exists": "artifacts/bench/68-reopen.docx" } },
+
+  { "op": "word.open", "args": { "path": "artifacts/bench/68-reopen.docx", "create": false } },
+
+  { "op": "word.read" },
+
+  { "op": "word.write", "args": { "at": "end", "text": "\r第三段：追加的结论" } },
+
+  { "op": "word.find", "args": { "text": "追加的结论" } },
+
+  { "op": "word.save", "expect": { "file_exists": "artifacts/bench/68-reopen.docx" } },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/68-reopen.pdf" }, "expect": { "file_exists": "artifacts/bench/68-reopen.pdf" } },
+
+  { "op": "word.info" }
+]

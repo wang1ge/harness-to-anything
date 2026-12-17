@@ -1,0 +1,26 @@
+// 基准 85：按两列去重 + 透视表看结果
+// 验收：原始 7 行（含 2 组重复）去重后剩 5 行；透视表按地区汇总单量。
+// 考察：dedupe 的 keys 支持多列（"地区,品类"）；去重后行数用 read 的区域返回行数判断；
+//       透视表读回 pivot 区域，验证汇总值。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/85-dedupe.xlsx", "create": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:C8", "values": [
+      ["地区", "品类", "单量"],
+      ["华东", "打印机", 12],
+      ["华东", "打印机", 12],
+      ["华东", "笔记本", 7],
+      ["华北", "打印机", 5],
+      ["华北", "打印机", 5],
+      ["华南", "笔记本", 9],
+      ["华南", "打印机", 3]
+  ] } },
+
+  { "op": "excel.dedupe", "args": { "range": "A1:C8", "keys": "地区,品类" } },
+
+  { "op": "excel.read", "args": { "range": "A1:C8" } },
+
+  { "op": "excel.pivot", "args": { "source": "A1:C6", "rows": "地区", "values": "单量", "agg": "sum", "name": "地区汇总", "at": "E2" } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/85-dedupe.xlsx" } }
+]

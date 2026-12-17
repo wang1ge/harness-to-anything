@@ -1,0 +1,14 @@
+// 基准 130：清空（ctrl+a + Backspace）后追加，再从头插入
+// 验收：清空后正文不含旧标记；追加后含新标记；ctrl+Home 后输入插到开头。
+// 考察：keys 的组合键（ctrl+a/BackSpace/ctrl+Home）按 SendInput 发；type 默认落在光标处。
+// 前置/后置：同名 .pre.ps1 / .post.ps1 管记事本。
+[
+  { "op": "uia.type", "args": { "text": "OLD-130", "process": "notepad" } },
+  { "op": "uia.keys", "args": { "keys": "ctrl+a", "process": "notepad" } },
+  { "op": "uia.keys", "args": { "keys": "backspace", "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } },
+  { "op": "uia.type", "args": { "text": "NEW-130", "process": "notepad" } },
+  { "op": "uia.keys", "args": { "keys": "ctrl+home", "process": "notepad" } },
+  { "op": "uia.type", "args": { "text": "HEAD ", "process": "notepad" } },
+  { "op": "uia.read", "args": { "process": "notepad" } }
+]

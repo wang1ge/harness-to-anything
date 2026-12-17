@@ -1,0 +1,26 @@
+// 基准 52：UIA 前台开关（最小化记事本 → 键盘唤起并还原 → 输入 → 读回窗口状态 → 全选覆盖）
+// 验收：keys 能把最小化窗口还原（最小化标记消失），type 写入成功、wait 命中，window 报 foreground=true。
+// 考察：uia.window 的窗口状态读取，以及 uia.keys/type 的 foreground 自动切换与最小化还原。
+// 前置：同名 .pre.ps1 以最小化方式启动记事本；.post.ps1 兜底关窗。
+[
+  { "op": "uia.window", "args": { "process": "notepad" } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+end" } },
+
+  { "op": "uia.window", "args": { "process": "notepad" } },
+
+  { "op": "uia.find", "args": { "process": "notepad", "type": "Document" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA 52 第一段（窗口是还原出来的）", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+a" } },
+
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document",
+      "text": "HTA52-OVERWRITE", "verify": "visible", "verify_timeout": 3000 } },
+
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "text",
+      "text": "HTA52-OVERWRITE", "timeout": 3000 } },
+
+  { "op": "uia.read", "args": { "process": "notepad", "type": "Document" } }
+]

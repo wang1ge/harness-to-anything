@@ -1,0 +1,19 @@
+// 本地站用例 03：文件上传（snapshot 拿文件控件 → upload 填路径 → 页面回显文件名）
+// 验收：正文出现「已选择 upload-sample.txt」；eval 读 files[0].size > 0。
+// 考察：CDP DOM.setFileInputFiles 真的把本地文件塞进了 <input type=file>。
+// 前置：先跑 examples/web-cases/local-site/setup.ps1。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-local-03" } },
+
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\local-site\\upload.html" } },
+
+  { "op": "browser.snapshot", "args": { "max": 40 } },
+
+  { "op": "browser.upload", "args": { "ref": "e3", "files": "artifacts\\tmp\\local-site\\upload-sample.txt" } },
+
+  { "op": "browser.text", "args": { "contains": "已选择 upload-sample.txt" } },
+
+  { "op": "browser.eval", "args": { "expression": "document.getElementById('f').files[0].size" } },
+
+  { "op": "browser.close", "args": {} }
+]

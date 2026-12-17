@@ -1,0 +1,1198 @@
+{
+  "purpose": "Datacamp 项目⑦财务报表：SUMIFS 月度损益 + 合计 + 年度汇总",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": {
+        "path": "examples/excel-projects/07-financial-report/data/ledger-raw.xlsx"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "add",
+        "name": "损益表"
+      }
+    },
+    {
+      "op": "excel.sheet",
+      "args": {
+        "action": "select",
+        "name": "损益表"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A1",
+        "values": [
+          [
+            "2024 年度损益表"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A3:N3",
+        "values": [
+          [
+            "项目",
+            "m1",
+            "m2",
+            "m3",
+            "m4",
+            "m5",
+            "m6",
+            "m7",
+            "m8",
+            "m9",
+            "m10",
+            "m11",
+            "m12",
+            "合计"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B3:M3",
+        "values": [
+          [
+            "=DATE(2024,1,1)",
+            "=DATE(2024,2,1)",
+            "=DATE(2024,3,1)",
+            "=DATE(2024,4,1)",
+            "=DATE(2024,5,1)",
+            "=DATE(2024,6,1)",
+            "=DATE(2024,7,1)",
+            "=DATE(2024,8,1)",
+            "=DATE(2024,9,1)",
+            "=DATE(2024,10,1)",
+            "=DATE(2024,11,1)",
+            "=DATE(2024,12,1)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B3:M3",
+        "number_format": "m月"
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A4:A9",
+        "values": [
+          [
+            "收入"
+          ],
+          [
+            "成本"
+          ],
+          [
+            "毛利"
+          ],
+          [
+            "费用"
+          ],
+          [
+            "净利"
+          ],
+          [
+            "净利率"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&B$3,数据!$A$2:$A$101,\"<\"&EDATE(B$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&B$3,数据!$A$2:$A$101,\"<\"&EDATE(B$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B6",
+        "values": [
+          [
+            "=B4-B5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&B$3,数据!$A$2:$A$101,\"<\"&EDATE(B$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B8",
+        "values": [
+          [
+            "=B6-B7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B9",
+        "values": [
+          [
+            "=IFERROR(B8/B4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&C$3,数据!$A$2:$A$101,\"<\"&EDATE(C$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&C$3,数据!$A$2:$A$101,\"<\"&EDATE(C$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C6",
+        "values": [
+          [
+            "=C4-C5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&C$3,数据!$A$2:$A$101,\"<\"&EDATE(C$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C8",
+        "values": [
+          [
+            "=C6-C7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "C9",
+        "values": [
+          [
+            "=IFERROR(C8/C4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&D$3,数据!$A$2:$A$101,\"<\"&EDATE(D$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&D$3,数据!$A$2:$A$101,\"<\"&EDATE(D$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D6",
+        "values": [
+          [
+            "=D4-D5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&D$3,数据!$A$2:$A$101,\"<\"&EDATE(D$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D8",
+        "values": [
+          [
+            "=D6-D7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "D9",
+        "values": [
+          [
+            "=IFERROR(D8/D4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&E$3,数据!$A$2:$A$101,\"<\"&EDATE(E$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&E$3,数据!$A$2:$A$101,\"<\"&EDATE(E$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E6",
+        "values": [
+          [
+            "=E4-E5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&E$3,数据!$A$2:$A$101,\"<\"&EDATE(E$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E8",
+        "values": [
+          [
+            "=E6-E7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "E9",
+        "values": [
+          [
+            "=IFERROR(E8/E4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "F4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&F$3,数据!$A$2:$A$101,\"<\"&EDATE(F$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "F5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&F$3,数据!$A$2:$A$101,\"<\"&EDATE(F$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "F6",
+        "values": [
+          [
+            "=F4-F5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "F7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&F$3,数据!$A$2:$A$101,\"<\"&EDATE(F$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "F8",
+        "values": [
+          [
+            "=F6-F7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "F9",
+        "values": [
+          [
+            "=IFERROR(F8/F4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&G$3,数据!$A$2:$A$101,\"<\"&EDATE(G$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&G$3,数据!$A$2:$A$101,\"<\"&EDATE(G$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G6",
+        "values": [
+          [
+            "=G4-G5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&G$3,数据!$A$2:$A$101,\"<\"&EDATE(G$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G8",
+        "values": [
+          [
+            "=G6-G7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "G9",
+        "values": [
+          [
+            "=IFERROR(G8/G4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&H$3,数据!$A$2:$A$101,\"<\"&EDATE(H$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&H$3,数据!$A$2:$A$101,\"<\"&EDATE(H$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H6",
+        "values": [
+          [
+            "=H4-H5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&H$3,数据!$A$2:$A$101,\"<\"&EDATE(H$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H8",
+        "values": [
+          [
+            "=H6-H7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "H9",
+        "values": [
+          [
+            "=IFERROR(H8/H4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&I$3,数据!$A$2:$A$101,\"<\"&EDATE(I$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&I$3,数据!$A$2:$A$101,\"<\"&EDATE(I$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I6",
+        "values": [
+          [
+            "=I4-I5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&I$3,数据!$A$2:$A$101,\"<\"&EDATE(I$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I8",
+        "values": [
+          [
+            "=I6-I7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "I9",
+        "values": [
+          [
+            "=IFERROR(I8/I4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&J$3,数据!$A$2:$A$101,\"<\"&EDATE(J$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&J$3,数据!$A$2:$A$101,\"<\"&EDATE(J$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J6",
+        "values": [
+          [
+            "=J4-J5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&J$3,数据!$A$2:$A$101,\"<\"&EDATE(J$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J8",
+        "values": [
+          [
+            "=J6-J7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "J9",
+        "values": [
+          [
+            "=IFERROR(J8/J4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&K$3,数据!$A$2:$A$101,\"<\"&EDATE(K$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&K$3,数据!$A$2:$A$101,\"<\"&EDATE(K$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K6",
+        "values": [
+          [
+            "=K4-K5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&K$3,数据!$A$2:$A$101,\"<\"&EDATE(K$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K8",
+        "values": [
+          [
+            "=K6-K7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "K9",
+        "values": [
+          [
+            "=IFERROR(K8/K4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&L$3,数据!$A$2:$A$101,\"<\"&EDATE(L$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&L$3,数据!$A$2:$A$101,\"<\"&EDATE(L$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L6",
+        "values": [
+          [
+            "=L4-L5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&L$3,数据!$A$2:$A$101,\"<\"&EDATE(L$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L8",
+        "values": [
+          [
+            "=L6-L7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "L9",
+        "values": [
+          [
+            "=IFERROR(L8/L4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "M4",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"收入\",数据!$A$2:$A$101,\">=\"&M$3,数据!$A$2:$A$101,\"<\"&EDATE(M$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "M5",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"成本\",数据!$A$2:$A$101,\">=\"&M$3,数据!$A$2:$A$101,\"<\"&EDATE(M$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "M6",
+        "values": [
+          [
+            "=M4-M5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "M7",
+        "values": [
+          [
+            "=SUMIFS(数据!$E$2:$E$101,数据!$B$2:$B$101,\"费用\",数据!$A$2:$A$101,\">=\"&M$3,数据!$A$2:$A$101,\"<\"&EDATE(M$3,1))"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "M8",
+        "values": [
+          [
+            "=M6-M7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "M9",
+        "values": [
+          [
+            "=IFERROR(M8/M4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "N4",
+        "values": [
+          [
+            "=SUM(B4:M4)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "N5",
+        "values": [
+          [
+            "=SUM(B5:M5)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "N6",
+        "values": [
+          [
+            "=SUM(B6:M6)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "N7",
+        "values": [
+          [
+            "=SUM(B7:M7)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "N8",
+        "values": [
+          [
+            "=SUM(B8:M8)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "N9",
+        "values": [
+          [
+            "=IFERROR(N8/N4,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A1:N1",
+        "bold": true,
+        "size": 16,
+        "color": "#1F4E78"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A3:N9",
+        "border": "thin"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A3:N3",
+        "bold": true,
+        "bg": "#DDEBF7",
+        "align": "center"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A4:A9",
+        "bold": true
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A8:N9",
+        "bold": true,
+        "bg": "#FFF2CC"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B4:N8",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B9:N9",
+        "number_format": "0.0%"
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": {
+        "autofit": false,
+        "widths": {
+          "A": 10,
+          "B": 8,
+          "C": 8,
+          "D": 8,
+          "E": 8,
+          "F": 8,
+          "G": 8,
+          "H": 8,
+          "I": 8,
+          "J": 8,
+          "K": 8,
+          "L": 8,
+          "M": 8,
+          "N": 12
+        }
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A11",
+        "values": [
+          [
+            "年度汇总"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A12:B12",
+        "values": [
+          [
+            "指标",
+            "金额"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "A13:A17",
+        "values": [
+          [
+            "总收入"
+          ],
+          [
+            "总成本"
+          ],
+          [
+            "总费用"
+          ],
+          [
+            "净利润"
+          ],
+          [
+            "净利率"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B13",
+        "values": [
+          [
+            "=N4"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B14",
+        "values": [
+          [
+            "=N5"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B15",
+        "values": [
+          [
+            "=N7"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B16",
+        "values": [
+          [
+            "=N8"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "range": "B17",
+        "values": [
+          [
+            "=N9"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A12:B17",
+        "border": "thin"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B13:B16",
+        "number_format": "#,##0.00"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "B17",
+        "number_format": "0.0%"
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": {
+        "range": "A12:B12",
+        "bold": true,
+        "bg": "#DDEBF7"
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "name": "净利趋势",
+        "type": "line",
+        "range": "B8:M8",
+        "at": "D11",
+        "title": "月度净利润趋势",
+        "byColumns": true
+      }
+    },
+    {
+      "op": "excel.calc",
+      "args": {}
+    },
+    {
+      "op": "excel.save",
+      "args": {}
+    }
+  ]
+}

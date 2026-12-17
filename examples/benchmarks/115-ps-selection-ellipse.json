@@ -1,0 +1,12 @@
+// 基准 115：椭圆选区 + 按选区填色（fill target=selection 的前提是先有选区）
+// 验收：导出成功且画布中间出现椭圆色块（人工可看）；不传选区时 fill 默认会报错。
+// 考察：selection ellipse 的参数顺序、fill 的 target 缺省是 selection（不是 canvas）。
+[
+  { "op": "ps.new", "args": { "width": 420, "height": 300 } },
+  { "op": "ps.fill", "args": { "color": "#ffffff", "target": "canvas" } },
+  { "op": "ps.selection", "args": { "action": "ellipse", "x": 90, "y": 50, "width": 240, "height": 200 } },
+  { "op": "ps.fill", "args": { "color": "#e02020", "target": "selection", "opacity": 90 } },
+  { "op": "ps.selection", "args": { "action": "none" } },
+  { "op": "ps.export", "args": { "out": "artifacts/ps-cases/115-ellipse.png" },
+    "expect": { "file_exists": "artifacts/ps-cases/115-ellipse.png" } }
+]

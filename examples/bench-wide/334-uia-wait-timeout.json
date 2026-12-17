@@ -1,0 +1,9 @@
+// 基准 334：负向——等一个永远不会出现的控件
+// 验收：超时报「条件仍不满足」，不该一直挂着。
+{
+  "ops": [
+    { "op": "uia.launch", "args": { "exe": "notepad.exe", "wait": 10000 } },
+    { "op": "uia.wait", "args": { "process": "notepad", "name": "绝不会出现的控件-334", "timeout": 500, "interval": 100 } }
+  ],
+  "expectError": "条件仍不满足"
+}

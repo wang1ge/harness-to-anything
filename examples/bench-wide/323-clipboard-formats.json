@@ -1,0 +1,12 @@
+// 基准 323：列剪贴板格式
+// 验收：写完文本后 formats 里能看到文本格式，并且带上序号与完整性字段。
+// 考察：EnumClipboardFormats 的映射、read format=formats 的形状。
+[
+  { "op": "clipboard.write", "args": { "text": "FORMATS-323" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" },
+    "expect": { "data_contains": "text" } },
+
+  { "op": "clipboard.read", "args": { "format": "formats" },
+    "expect": { "data_contains": "\"seq\":" } }
+]

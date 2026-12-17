@@ -1,0 +1,24 @@
+// 基准 304：长文分段写入 + info 统计 + 中文查找
+// 验收：12 段全部落进正文（末段找得到、第 13 段找不到），info 的 words 大于 0。
+// 考察：多次 write at=end 的累积顺序、info 的 ComputeStatistics、中文 find。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/wide-304.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "第1段：开篇。\r第2段：背景。\r第3段：目标。\r第4段：范围。\r第5段：约束。\r第6段：方案。\r第7段：风险。" } },
+
+  { "op": "word.write", "args": { "text": "第8段：排期。\r第9段：人力。\r第10段：预算。\r第11段：验收。\r第12段：收尾。" } },
+
+  { "op": "word.info",
+    "expect": { "data_matches": "\"words\":\\s*[1-9]" } },
+
+  { "op": "word.find", "args": { "text": "第12段" },
+    "expect": { "data_contains": "\"found\":true" } },
+
+  { "op": "word.find", "args": { "text": "第13段" },
+    "expect": { "data_contains": "\"found\":false" } },
+
+  { "op": "word.read",
+    "expect": { "data_contains": "第12段：收尾。" } },
+
+  { "op": "word.save" }
+]

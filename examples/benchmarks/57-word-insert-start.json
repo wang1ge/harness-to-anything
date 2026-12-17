@@ -1,0 +1,16 @@
+// 基准 57：Word 插到开头（先写正文 → 再插标题到 start → 读回顺序与字数）
+// 验收：读回正文以「HTA 57」开头，info 字数跟着涨。
+// 考察：word.write 的 at=start 语义（真插到文首，不是追加），以及 read/info 的返回形状。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/57-insert.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "正文第一段。\r正文第二段。" } },
+
+  { "op": "word.write", "args": { "text": "HTA 57 标题", "at": "start" } },
+
+  { "op": "word.read" },
+
+  { "op": "word.info" },
+
+  { "op": "word.save", "expect": { "file_exists": "artifacts/bench/57-insert.docx" } }
+]

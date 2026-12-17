@@ -1,0 +1,232 @@
+{
+  "purpose": "项目①客户流失分析：100 行订阅数据 → 地区/套餐流失率看板 + 透视表 + 两张图表 + 筛选演示",
+  "ops": [
+    {
+      "op": "excel.open",
+      "args": { "path": "examples/excel-projects/01-churn/data/churn-raw.xlsx" }
+    },
+    {
+      "op": "excel.sheet",
+      "args": { "action": "add", "name": "看板" }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "A1:E1",
+        "values": [["地区", "客户数", "流失数", "流失率", "平均月费"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "A2:A6",
+        "values": [["华东"], ["华南"], ["华北"], ["西南"], ["东北"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "B2:B6",
+        "values": [
+          ["=COUNTIF(数据!$B$2:$B$101,A2)"],
+          ["=COUNTIF(数据!$B$2:$B$101,A3)"],
+          ["=COUNTIF(数据!$B$2:$B$101,A4)"],
+          ["=COUNTIF(数据!$B$2:$B$101,A5)"],
+          ["=COUNTIF(数据!$B$2:$B$101,A6)"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "C2:C6",
+        "values": [
+          ["=COUNTIFS(数据!$B$2:$B$101,A2,数据!$G$2:$G$101,\"已流失\")"],
+          ["=COUNTIFS(数据!$B$2:$B$101,A3,数据!$G$2:$G$101,\"已流失\")"],
+          ["=COUNTIFS(数据!$B$2:$B$101,A4,数据!$G$2:$G$101,\"已流失\")"],
+          ["=COUNTIFS(数据!$B$2:$B$101,A5,数据!$G$2:$G$101,\"已流失\")"],
+          ["=COUNTIFS(数据!$B$2:$B$101,A6,数据!$G$2:$G$101,\"已流失\")"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "D2:D6",
+        "values": [
+          ["=IFERROR(C2/B2,0)"],
+          ["=IFERROR(C3/B3,0)"],
+          ["=IFERROR(C4/B4,0)"],
+          ["=IFERROR(C5/B5,0)"],
+          ["=IFERROR(C6/B6,0)"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "E2:E6",
+        "values": [
+          ["=IFERROR(AVERAGEIF(数据!$B$2:$B$101,A2,数据!$D$2:$D$101),0)"],
+          ["=IFERROR(AVERAGEIF(数据!$B$2:$B$101,A3,数据!$D$2:$D$101),0)"],
+          ["=IFERROR(AVERAGEIF(数据!$B$2:$B$101,A4,数据!$D$2:$D$101),0)"],
+          ["=IFERROR(AVERAGEIF(数据!$B$2:$B$101,A5,数据!$D$2:$D$101),0)"],
+          ["=IFERROR(AVERAGEIF(数据!$B$2:$B$101,A6,数据!$D$2:$D$101),0)"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "G1:H1",
+        "values": [["套餐", "流失率"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "G2:G4",
+        "values": [["基础版"], ["专业版"], ["旗舰版"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "H2:H4",
+        "values": [
+          ["=IFERROR(COUNTIFS(数据!$C$2:$C$101,G2,数据!$G$2:$G$101,\"已流失\")/COUNTIF(数据!$C$2:$C$101,G2),0)"],
+          ["=IFERROR(COUNTIFS(数据!$C$2:$C$101,G3,数据!$G$2:$G$101,\"已流失\")/COUNTIF(数据!$C$2:$C$101,G3),0)"],
+          ["=IFERROR(COUNTIFS(数据!$C$2:$C$101,G4,数据!$G$2:$G$101,\"已流失\")/COUNTIF(数据!$C$2:$C$101,G4),0)"]
+        ]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "J1:K1",
+        "values": [["总客户", "=COUNTA(数据!$A$2:$A$101)"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "J2:K2",
+        "values": [["流失客户", "=COUNTIF(数据!$G$2:$G$101,\"已流失\")"]]
+      }
+    },
+    {
+      "op": "excel.write",
+      "args": {
+        "sheet": "看板",
+        "range": "J3:K3",
+        "values": [["总流失率", "=IFERROR(K2/K1,0)"]]
+      }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "A1:E1", "bold": true, "bg": "#DDEBF7", "align_h": "center" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "G1:H1", "bold": true, "bg": "#DDEBF7", "align_h": "center" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "J1:J3", "bold": true, "bg": "#FCE4D6" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "B2:C6", "number_format": "0" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "E2:E6", "number_format": "#,##0.00" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "D2:D6", "number_format": "0.0%" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "H2:H4", "number_format": "0.0%" }
+    },
+    {
+      "op": "excel.format",
+      "args": { "sheet": "看板", "range": "K3:K3", "number_format": "0.0%" }
+    },
+    {
+      "op": "excel.condformat",
+      "args": { "sheet": "看板", "range": "D2:D6", "rule": "greater", "value": "0.25", "fill": "#FFC7CE" }
+    },
+    {
+      "op": "excel.condformat",
+      "args": { "sheet": "看板", "range": "H2:H4", "rule": "greater", "value": "0.25", "fill": "#FFC7CE" }
+    },
+    {
+      "op": "excel.pivot",
+      "args": {
+        "source": "数据!A1:G101",
+        "at": "M5",
+        "name": "ptChurn",
+        "rows": "地区",
+        "cols": "状态",
+        "values": "客户ID",
+        "agg": "count"
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "sheet": "看板",
+        "range": "A1:C6",
+        "type": "column",
+        "title": "客户与流失",
+        "at": "A8"
+      }
+    },
+    {
+      "op": "excel.chart",
+      "args": {
+        "sheet": "看板",
+        "range": "G1:H4",
+        "type": "pie",
+        "title": "套餐流失率",
+        "at": "G8"
+      }
+    },
+    {
+      "op": "excel.width",
+      "args": { "cols": "A:H" }
+    },
+    {
+      "op": "excel.freeze",
+      "args": { "sheet": "看板", "cell": "A2" }
+    },
+    {
+      "op": "excel.calc",
+      "args": {}
+    },
+    {
+      "op": "excel.filter",
+      "args": { "sheet": "数据", "range": "A1:G101", "field": 7, "criteria": "已流失" }
+    },
+    {
+      "op": "excel.save",
+      "args": {
+        "path": "examples/excel-projects/01-churn/artifacts/churn-dashboard.xlsx",
+        "overwrite": true
+      }
+    }
+  ]
+}

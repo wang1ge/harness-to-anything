@@ -1,0 +1,35 @@
+// 基准 84：饼图 + 折线图各一，读回图表类型
+// 验收：同一个工作表里两个图表对象，ChartType 分别为 5（饼）与 4（折线）。
+// 考察：chart 的 type 映射；饼图必须 byColumns 才是一个系列多扇区（否则每个扇区一个系列）；
+//       两个图表的 at 锚点不能重叠，否则形状数对不上。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/84-charts.xlsx", "create": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B5", "values": [
+      ["渠道", "单量"],
+      ["自然流量", 320],
+      ["搜索", 480],
+      ["推荐", 210],
+      ["广告", 150]
+  ] } },
+
+  { "op": "excel.chart", "args": { "range": "A1:B5", "type": "pie", "at": "D2", "width": 320, "height": 240 } },
+
+  { "op": "excel.chart", "args": { "range": "A1:B5", "type": "line", "at": "D14", "width": 320, "height": 200 } },
+
+  { "op": "excel.save", "expect": { "file_exists": "artifacts/bench/84-charts.xlsx" } },
+
+  { "op": "excel.com", "args": { "steps": [
+      "ActiveSheet",
+      { "get": "ChartObjects", "args": [1] },
+      { "get": "Chart" },
+      { "get": "ChartType" }
+  ] } },
+
+  { "op": "excel.com", "args": { "steps": [
+      "ActiveSheet",
+      { "get": "ChartObjects", "args": [2] },
+      { "get": "Chart" },
+      { "get": "ChartType" }
+  ] } }
+]

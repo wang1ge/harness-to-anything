@@ -1,0 +1,27 @@
+// 基准 10：跨包复合（Excel 汇总 → 导出 PDF → 把路径写进剪贴板 → 读回）
+// 验收：B6 汇总值正确；PDF 落盘；剪贴板里的路径能被读回且指向真实文件。
+// 考察：一个任务跨三个包（excel / fs / clipboard）时，会不会被包边界卡住。
+[
+  { "op": "excel.open", "args": { "path": "artifacts/bench/10-report.xlsx", "create": true, "overwrite": true } },
+
+  { "op": "excel.write", "args": { "range": "A1:B5", "values": [
+      ["渠道", "订单额"],
+      ["直营", 12800],
+      ["分销", 9600],
+      ["电商", 15400],
+      ["合计", "=SUM(B2:B4)"]
+  ] } },
+
+  { "op": "excel.calc", "args": { "range": "B5" } },
+
+  { "op": "excel.read", "args": { "range": "B5" }, "expect": { "cell": "B5", "equals": 37800 } },
+
+  { "op": "excel.export_pdf", "args": { "path": "artifacts/bench/10-report.pdf" },
+    "expect": { "file_exists": "artifacts/bench/10-report.pdf" } },
+
+  { "op": "excel.save" },
+
+  { "op": "clipboard.write", "args": { "text": "artifacts/bench/10-report.pdf" } },
+
+  { "op": "clipboard.read", "args": { "format": "text" } }
+]

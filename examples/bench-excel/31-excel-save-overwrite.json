@@ -1,0 +1,18 @@
+// 基准 31：负向用例——另存到一个已存在的路径且没给 overwrite，必须报错而不是静默覆盖
+// 先另存成目标文件，再原样另存一次；期望第二次被拒。
+// 验收：整条任务以「目标已存在」失败才算通过（脚本根上 expectError）。
+// 考察：save 的 path/overwrite 语义，以及错误信息里给出可操作的修法。
+{
+  "expectError": "目标已存在",
+  "ops": [
+    { "op": "excel.open", "args": { "path": "artifacts/bench-excel/31-guard.xlsx", "create": true, "overwrite": true } },
+
+    { "op": "excel.write", "args": { "range": "A1:B2", "values": [["键", "值"], ["a", 1]] } },
+
+    { "op": "excel.save", "args": { "path": "artifacts/bench-excel/31-target.xlsx" } },
+
+    { "op": "excel.save", "args": { "path": "artifacts/bench-excel/31-target.xlsx" } },
+
+    { "op": "excel.info", "args": {} }
+  ]
+}

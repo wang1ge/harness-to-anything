@@ -1,0 +1,17 @@
+// 基准 31：跨应用宏——Word 里写一段文字，读回来再写进 Excel 单元格
+// 验收：Excel A1 内容与 Word 正文一致；两个产物都落盘。
+// 考察：exec.script 跨应用编排、${src.text} 文本变量、Office 双应用同请求共存。
+[
+  { "op": "exec.script", "args": { "steps": [
+      { "id": "wopen", "op": "word.open", "args": { "path": "artifacts/bench/31-macro.docx", "create": true, "overwrite": true } },
+      { "op": "word.write", "args": { "text": "2026 年目标：营收 120 万" } },
+      { "id": "src", "op": "word.read", "args": {} },
+      { "op": "excel.open", "args": { "path": "artifacts/bench/31-target.xlsx", "create": true, "overwrite": true } },
+      { "op": "excel.write", "args": { "range": "A1", "values": [["${src.text}"]] } },
+      { "op": "excel.read", "args": { "range": "A1" } },
+      { "op": "excel.save", "args": {} },
+      { "op": "word.save", "args": {} }
+  ] } },
+
+  { "op": "excel.save", "args": {}, "expect": { "file_exists": "artifacts/bench/31-target.xlsx" } }
+]

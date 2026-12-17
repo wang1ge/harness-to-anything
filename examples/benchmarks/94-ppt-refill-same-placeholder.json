@@ -1,0 +1,11 @@
+// 基准 94：同一占位符连填两次（是替换不是追加 → 读回只剩最后一次）
+// 验收：读回标题只有"最终标题"，没有"第一次"。
+// 考察：ppt.fill 的重复调用语义——很多人会以为像 write 一样追加。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/94-refill.pptx", "create": true, "overwrite": true } },
+  { "op": "ppt.add_slide", "args": { "layout": "title", "title": "原始标题" } },
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "title", "text": "第一次改写" } },
+  { "op": "ppt.fill", "args": { "slide": 1, "placeholder": "title", "text": "最终标题" } },
+  { "op": "ppt.read", "args": { "slide": 1 } },
+  { "op": "ppt.save" }
+]

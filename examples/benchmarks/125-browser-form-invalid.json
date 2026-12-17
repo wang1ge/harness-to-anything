@@ -1,0 +1,14 @@
+// 基准 125：表单校验失败的路径（required 空值提交被拦，页面显示错误）
+// 验收：空提交后正文出现「请填写姓名」；填了以后再提交出现「提交成功」。
+// 考察：click 走真实鼠标事件，浏览器原生 required 校验会拦住提交、页面脚本拿到 invalid 事件。
+// 前置：同名 .pre.ps1 写一个 required 表单页。
+[
+  { "op": "browser.launch", "args": { "headless": true, "profile": "artifacts\\tmp\\browser-profile-125" } },
+  { "op": "browser.navigate", "args": { "url": "artifacts\\tmp\\browser-form.html" } },
+  { "op": "browser.click", "args": { "selector": "#go" } },
+  { "op": "browser.text", "args": { "contains": "请填写姓名" } },
+  { "op": "browser.fill", "args": { "selector": "#name", "text": "张三" } },
+  { "op": "browser.click", "args": { "selector": "#go" } },
+  { "op": "browser.text", "args": { "contains": "提交成功" } },
+  { "op": "browser.close", "args": {} }
+]

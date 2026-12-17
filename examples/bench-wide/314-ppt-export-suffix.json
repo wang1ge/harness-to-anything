@@ -1,0 +1,16 @@
+// 基准 314：导出 PDF 自动补 .pdf，重跑能覆盖
+// 验收：out 不写扩展名也落成 .pdf；第二次导出 overwrite=true 不报错。
+// 考察：ppt.export 的路径规整与覆盖开关。
+[
+  { "op": "ppt.open", "args": { "path": "artifacts/bench/wide-314.pptx", "create": true, "overwrite": true } },
+
+  { "op": "ppt.add_slide", "args": { "layout": "title_content", "title": "314", "body": "导出路径不带扩展名。" } },
+
+  { "op": "ppt.save" },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/wide-314-导出", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench/wide-314-导出.pdf" } },
+
+  { "op": "ppt.export", "args": { "out": "artifacts/bench/wide-314-导出.pdf", "overwrite": true },
+    "expect": { "file_exists": "artifacts/bench/wide-314-导出.pdf" } }
+]

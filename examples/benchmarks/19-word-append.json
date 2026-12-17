@@ -1,0 +1,18 @@
+// 基准 19：Word 追加到末尾 / 插到开头 + 字数统计 + 导出
+// 验收：最终正文以「【封面】」开头、以「正文第二段」结尾；words>0；PDF 生成。
+// 考察：write 的 at=end/start 对应 Content.InsertAfter/InsertBefore；info 的 words 走 ComputeStatistics。
+[
+  { "op": "word.open", "args": { "path": "artifacts/bench/19-append.docx", "create": true, "overwrite": true } },
+
+  { "op": "word.write", "args": { "text": "正文第一段\r正文第二段\r", "at": "end" } },
+
+  { "op": "word.write", "args": { "text": "【封面】HTA 基准 19\r", "at": "start" } },
+
+  { "op": "word.read" },
+
+  { "op": "word.info" },
+
+  { "op": "word.save" },
+
+  { "op": "word.export", "args": { "path": "artifacts/bench/19-append.pdf" }, "expect": { "file_exists": "artifacts/bench/19-append.pdf" } }
+]

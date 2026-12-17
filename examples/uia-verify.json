@@ -1,0 +1,5 @@
+[
+  { "op": "uia.type", "args": { "process": "notepad", "type": "Document", "text": "HTA verify 示例", "verify": "visible", "verify_timeout": 2000 } },
+  { "op": "uia.keys", "args": { "process": "notepad", "keys": "ctrl+end", "verify": "visible" } },
+  { "op": "uia.wait", "args": { "process": "notepad", "type": "Document", "for": "text", "text": "verify", "normalize": "count_suffix", "timeout": 3000 } }
+]

@@ -1,0 +1,80 @@
+{
+  "total": 100,
+  "churned": 21,
+  "churnRate": 0.21,
+  "mrr": 20021.0,
+  "byRegion": {
+    "华东": {
+      "customers": 20,
+      "churned": 5,
+      "churnRate": 0.25,
+      "avgFee": 239.0
+    },
+    "华南": {
+      "customers": 20,
+      "churned": 3,
+      "churnRate": 0.15,
+      "avgFee": 239.0
+    },
+    "华北": {
+      "customers": 20,
+      "churned": 3,
+      "churnRate": 0.15,
+      "avgFee": 239.0
+    },
+    "西南": {
+      "customers": 20,
+      "churned": 4,
+      "churnRate": 0.2,
+      "avgFee": 254.0
+    },
+    "东北": {
+      "customers": 20,
+      "churned": 6,
+      "churnRate": 0.3,
+      "avgFee": 239.0
+    }
+  },
+  "byPlan": {
+    "基础版": {
+      "customers": 45,
+      "churned": 12,
+      "churnRate": 0.266667,
+      "avgFee": 99.0
+    },
+    "专业版": {
+      "customers": 44,
+      "churned": 8,
+      "churnRate": 0.181818,
+      "avgFee": 299.0
+    },
+    "旗舰版": {
+      "customers": 11,
+      "churned": 1,
+      "churnRate": 0.090909,
+      "avgFee": 599.0
+    }
+  },
+  "pivotCounts": {
+    "华东": {
+      "活跃": 15,
+      "已流失": 5
+    },
+    "华南": {
+      "活跃": 17,
+      "已流失": 3
+    },
+    "华北": {
+      "活跃": 17,
+      "已流失": 3
+    },
+    "西南": {
+      "活跃": 16,
+      "已流失": 4
+    },
+    "东北": {
+      "活跃": 14,
+      "已流失": 6
+    }
+  }
+}
