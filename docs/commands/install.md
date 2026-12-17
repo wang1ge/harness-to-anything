@@ -20,6 +20,8 @@ hta uninstall --purge             # 连状态一起删
 ```
 
 产物是 `artifacts\dist\hta-<版本>-win-x64\`（版本取 `src\Hta.Cli\Hta.Cli.csproj` 的 `<Version>`）。
+里面是 CLI 的 5 个文件加 `apps\<id>\` 下 7 个应用包（`publish.ps1` 会先跑 `pack.ps1 -Release -NoSign`
+把包打出来；包不签名，随 CLI 一起分发）。
 它是个目录、不是安装包：拷到别的机器上，在那边跑一次 `hta install --source <那个目录>` 就行。
 
 ## 装了什么
@@ -39,6 +41,23 @@ hta uninstall --purge             # 连状态一起删
 
 重装/升级时**同大小同哈希的文件跳过**（`未变 N`），只写变了的——少写字节，也少踩"exe 正被占用"。
 有文件复制不进去时整条命令失败并点名是哪几个，提示先关掉在跑的 `hta` / Office 窗口。
+
+## 应用包也跟着装
+
+CLI 只占 `app\` 这 5 个文件；应用包是另一摊：发布目录里的 `apps\<id>\`（每个目录带一份 `hta.app.json`）
+会被整体复制到**状态目录**下的 `apps\`（默认 `%LOCALAPPDATA%\hta\apps`，`HTA_APPS` 可改）：
+
+```
+%LOCALAPPDATA%\hta\
+  app\                      ← CLI（hta.exe 等 5 个）
+  apps\excel\word\ppt\uia\clipboard\browser\ps\
+  install.json              ← 只记 app\ 下那些文件
+```
+
+- 源里有、目标里没有的包 → 装上；源里没有、目标里有的旧包 → **删掉**（发布目录就是"这一版该有的样子"）。
+- 包不进 `install.json`：它们按目录管，看当前装了哪些用 `hta pack list`，单个装卸用 `hta pack install/remove`。
+- 应用包损坏或被换过不会被 `install --verify` 查出来——`--verify` 只核 CLI；要核包就 `hta pack remove <id>`
+  再重装一次。
 
 ## PATH
 
@@ -63,7 +82,7 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Enviro
 
 ## 卸载
 
-不带 `--purge`：删 `bin\` 与 `install.json`，**状态留着**（`apps\`、`keys\`、`token`、`audit.log`、`policy.json`、`clients.json`）。
+不带 `--purge`：删 `app\` 与 `install.json`，**状态留着**（`apps\`、`keys\`、`token`、`audit.log`、`policy.json`、`clients.json`）。
 带 `--purge`：连 `%LOCALAPPDATA%\hta` 整个删掉。命令会先把要删的范围打印出来——这些删了 `hta` 就得重新配。
 
 ## MSI 安装包（另一种装法）
@@ -76,7 +95,9 @@ msiexec /i artifacts\dist\hta-0.9.0.msi /qn     # 静默装；不加 /qn 就是�
 msiexec /x artifacts\dist\hta-0.9.0.msi /qn     # 卸载
 ```
 
-它做四件事：把文件铺到**同一个** `%LOCALAPPDATA%\hta\app`（和 `hta install` 完全一致）、把 app 目录追加进当前用户 PATH、在开始菜单建「HTA」快捷方式、写「应用和功能」里的卸载项。
+它做五件事：把 CLI 铺到**同一个** `%LOCALAPPDATA%\hta\app`（和 `hta install` 完全一致）、把发布目录里的
+7 个应用包铺到 `%LOCALAPPDATA%\hta\apps\<id>\`、把 app 目录追加进当前用户 PATH、在开始菜单建「HTA」快捷方式、
+写「应用和功能」里的卸载项。
 
 两点要说清：
 

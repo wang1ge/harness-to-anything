@@ -7,6 +7,7 @@
 | 文档 | 内容 |
 | --- | --- |
 | [../README.zh-CN.md](../README.zh-CN.md) | 项目是什么、五种集成方式、安装 |
+| [install-from-release.md](install-from-release.md) | 直接从 Release 装（MSI / zip）、装到哪、升级与卸载、装不上怎么办 |
 | [commands/README.md](commands/README.md) | CLI 全部命令：`run` `call` `serve` `mcp` `install` `doctor` `pack` `upgrade` `autostart` … |
 | [../examples/README.md](../examples/README.md) | 现成任务示例，从最简单的 JSON 开始 |
 | [app-packs.md](app-packs.md) | 7 个应用包、91 个 op 的完整参考 |

@@ -58,8 +58,30 @@ remote clients). An MCP server (`hta mcp serve`) exposes the same surface as fiv
 ## Install
 
 Requirements: Windows 10/11 x64. Office / Photoshop / Edge / Chrome only matter for their own packs.
+The release bundles its own runtime, so no separate .NET install is needed.
 
-**From a build (recommended today):**
+**From a release** — download from the Releases page and pick one:
+
+| File | How |
+| --- | --- |
+| `hta-<version>.msi` | Double-click; installs into `%LOCALAPPDATA%\hta\app`, adds the user PATH entry, Start-menu shortcut and an uninstall entry. No admin rights. |
+| `hta-<version>-win-x64.zip` | Unzip anywhere and run `hta.exe`, or `hta.exe install --source .` to put it on PATH. |
+
+Both ship the CLI plus the 7 app packs under `apps\<id>\`. After installing, open a **new** terminal and
+check:
+
+```powershell
+hta --version
+hta apps          # 7 packs
+hta doctor        # Office version, LibreOffice, daemon
+```
+
+Upgrading: uninstall the old MSI and install the new one (`msiexec /x` + `msiexec /i`), or unzip the new
+zip over the old folder. Your state (`%LOCALAPPDATA%\hta\{apps,keys,audit.log,...}`) survives either way;
+`hta uninstall --purge` removes it. Full walkthrough, paths and troubleshooting:
+[`docs/install-from-release.md`](docs/install-from-release.md).
+
+**From a build** (contributors):
 
 ```powershell
 git clone <this repo>
@@ -69,17 +91,14 @@ cd hta
 .\scripts\hta.cmd run examples\excel-basic.json --allow-write
 ```
 
-**As a user-level MSI** (installs into `%LOCALAPPDATA%\hta\app`, adds the user PATH entry, Start-menu
-shortcut and an uninstall entry; no admin rights needed):
+**Building your own release** (MSI or zip):
 
 ```powershell
-python scripts\build-msi.py --source artifacts\dist\hta-0.9.0-win-x64 --out artifacts\dist\hta-0.9.0.msi
-msiexec /i artifacts\dist\hta-0.9.0.msi /qn
-hta doctor
+python scripts\build-msi.py --source artifacts\dist\hta-win-x64 --out artifacts\dist\hta-0.9.0.msi
 ```
 
-`hta install`, `hta upgrade` and `hta autostart on` cover the same ground from the CLI; `hta uninstall
---purge` removes everything.
+`scripts\publish.ps1 -SelfContained` produces the directory both the zip and the MSI are built from;
+`hta install`, `hta upgrade` and `hta autostart on` cover the same ground from the CLI.
 
 ## Documentation
 
@@ -118,7 +137,7 @@ Desktop automation is destructive by nature, so the defaults are conservative:
 
 ## Project status
 
-`0.9.0` — a Windows-only preview that is already used daily. The test suite is 292 checks; CI builds
+`0.9.0` — a Windows-only preview that is already used daily. The test suite is 294 checks; CI builds
 and runs it on every push. The op surface is stable enough to script against, but pins and breaking
 changes are still possible before 1.0.
 
