@@ -91,6 +91,10 @@ public static class Distribution
     public static string BinDir => Path.Combine(RootDir, "app");
     public static string ManifestPath => Path.Combine(RootDir, InstallManifest.FileName);
 
+    /// <summary>应用包目录：<c>&lt;RootDir&gt;\apps</c>，与运行时的 <see cref="AppCatalog.Dir"/> 默认值一致。
+    /// 安装目录只放 CLI，应用包放这里——用户手工删掉一个包目录，不会让 <c>hta install --verify</c> 报缺文件。</summary>
+    public static string AppsDir => Path.Combine(RootDir, "apps");
+
     public static string Sha256(string file)
     {
         using var stream = File.OpenRead(file);
@@ -175,6 +179,7 @@ public static class Distribution
         foreach (var file in Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories))
         {
             var rel = Path.GetRelativePath(src, file);
+            if (IsPackPath(rel)) continue;
             var target = Path.Combine(BinDir, rel);
             try
             {
@@ -210,6 +215,7 @@ public static class Distribution
         var manifest = InstallManifest.Build(BinDir, version, src, BinDir);
         manifest.Save(ManifestPath);
         log?.Invoke($"已安装 {manifest.Files.Count} 个文件到 {BinDir}（复制 {copied}，未变 {skipped}）");
+        InstallPacks(src, log);
 
         if (updatePath)
         {
@@ -225,6 +231,58 @@ public static class Distribution
         }
         else log?.Invoke("跳过 PATH（--no-path）；要用 hta 就自己把该目录加进 PATH 或写全路径");
         return manifest;
+    }
+
+    /// <summary>发布目录里 <c>apps\</c> 这一层不算 CLI 文件：它要搬到 <see cref="AppsDir"/>，不能塞进 app\。</summary>
+    internal static bool IsPackPath(string relativePath)
+    {
+        var first = relativePath.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, 2)[0];
+        return string.Equals(first, "apps", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static int InstallPacks(string source, Action<string>? log) => InstallPacks(source, AppsDir, log);
+
+    /// <summary>
+    /// 把发布目录里的 <c>apps\&lt;id&gt;\</c> 搬到 <paramref name="appsDir"/>（默认 <see cref="AppsDir"/>）。
+    /// 发布包把 7 个应用包和 CLI 打在一起，装的时候分开放：CLI 进 <see cref="BinDir"/>，包进状态目录——
+    /// 运行时的默认发现路径就是这里。升级时也走同一个方法，只是目标目录跟着安装根走。
+    /// 同名包整份覆盖；源里已经没有的包删掉，免得升级后旧适配器还在。
+    /// </summary>
+    internal static int InstallPacks(string source, string appsDir, Action<string>? log)
+    {
+        var from = Path.Combine(source, "apps");
+        if (!Directory.Exists(from)) return 0;
+        Directory.CreateDirectory(appsDir);
+        var installed = new List<string>();
+        var files = 0;
+        foreach (var dir in Directory.EnumerateDirectories(from).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+        {
+            if (!File.Exists(Path.Combine(dir, "hta.app.json"))) continue;  // 不是包，别搬
+            var id = Path.GetFileName(dir);
+            var target = Path.Combine(appsDir, id);
+            if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
+            CopyDirectory(dir, target);
+            installed.Add(id);
+            files += Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories).Count();
+        }
+        foreach (var stale in Directory.EnumerateDirectories(appsDir).ToList())
+        {
+            if (!File.Exists(Path.Combine(stale, "hta.app.json"))) continue;
+            if (!installed.Contains(Path.GetFileName(stale), StringComparer.OrdinalIgnoreCase))
+                Directory.Delete(stale, recursive: true);
+        }
+        if (installed.Count > 0)
+            log?.Invoke($"已安装 {installed.Count} 个应用包到 {appsDir}（{files} 个文件）：{string.Join("、", installed)}");
+        return installed.Count;
+    }
+
+    private static void CopyDirectory(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, dir)));
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)), overwrite: true);
     }
 
     public static VerifyResult Verify(InstallManifest manifest)

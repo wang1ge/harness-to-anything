@@ -10,6 +10,7 @@ msilib 是 CPython 3.12 自带的老模块（3.13 起移除），能直接生成
 
 约定：
 - 用户级安装，装到 %LocalAppData%\\hta\\app（与 `hta install` 完全一致），不需要管理员。
+- 发布目录里的 apps\\<id>\\ 装到 %LocalAppData%\\hta\\apps，与 `hta install` 的去处一致。
 - 安装时把 app 目录追加进**当前用户**的 PATH，卸载时删掉。
 - 开始菜单建一个「HTA」快捷方式。
 - 卸载信息写进「应用和功能」，卸载后文件由 MSI 自己删。
@@ -27,7 +28,7 @@ try:
     import msilib
     from msilib import schema, sequence
 except ImportError:  # pragma: no cover - 仅在 3.13+ 上出现
-    sys.exit("需要 Python 3.12（自带 msilib）；本机的 3.13 已移除该模块。用 D:\\python\\python312\\python.exe")
+    sys.exit("需要 Python 3.12（自带 msilib）；3.13 起该模块已移除，请用 Python 3.12 运行本脚本。")
 
 PRODUCT_NAME = "HTA"
 MANUFACTURER = "HTA Project"
@@ -42,6 +43,7 @@ def rows_for_directories():
         ("LocalAppDataFolder", "TARGETDIR", "."),
         ("HtaDir", "LocalAppDataFolder", "hta"),
         ("AppDir", "HtaDir", "app"),
+        ("AppsDir", "HtaDir", "apps"),
         ("ProgramMenuFolder", "TARGETDIR", "."),
         ("HtaMenu", "ProgramMenuFolder", "HTA"),
     ]
@@ -58,10 +60,27 @@ def collect_files(source):
     return found
 
 
+def _parts(rel):
+    return [part for part in rel.replace("\\", "/").split("/") if part]
+
+
 def dir_id(rel):
-    if not rel:
+    """相对路径 → Directory 表的 Id。apps\\<id>\\… 这段挂到 AppsDir 下面。"""
+    parts = _parts(rel)
+    if not parts:
         return "AppDir"
-    return msilib.make_id("D_" + rel.replace(os.sep, "_"))
+    if parts[0] == "apps":
+        return "AppsDir" if len(parts) == 1 else msilib.make_id("D_apps_" + "_".join(parts[1:]))
+    return msilib.make_id("D_" + "_".join(parts))
+
+
+def parent_id(rel):
+    parts = _parts(rel)
+    if not parts:
+        return None
+    if parts[0] == "apps":
+        return "AppsDir" if len(parts) == 1 else dir_id("/".join(parts[:-1]))
+    return "AppDir" if len(parts) == 1 else dir_id("/".join(parts[:-1]))
 
 
 def main():
@@ -106,9 +125,9 @@ def main():
         if rel:
             dirs.add(rel)
     for rel in sorted(dirs):
-        if rel:
-            parent = dir_id(os.path.dirname(rel)) if os.path.dirname(rel) else "AppDir"
-            msilib.add_data(db, "Directory", [(dir_id(rel), parent, os.path.basename(rel))])
+        if not rel or rel.replace(os.sep, "/") == "apps":
+            continue  # AppDir / AppsDir 已在 rows_for_directories 里登记
+        msilib.add_data(db, "Directory", [(dir_id(rel), parent_id(rel), os.path.basename(rel))])
 
     msilib.add_data(db, "Property", [
         # 用户级安装：文件进 %LOCALAPPDATA%，追加用户 PATH；管理员账户下 MSI 会把卸载项登记到机器级，文件仍是当前用户的。
@@ -118,27 +137,32 @@ def main():
         ("ARPCOMMENTS", "命令行式自动化宿主；装完在新终端里跑 hta doctor"),
     ])
 
-    # 每个目录一个组件，keyfile 取该目录第一个文件；hta.exe 所在目录的组件优先认它
+    # 每个目录一个组件，KeyPath 取该目录里的第一个文件（根目录优先认 hta.exe，快捷方式靠它定位）
     cab = msilib.CAB("HTA.cab")
     components = {}
     files_table = []
+    all_files = collect_files(source)
     for rel in sorted(dirs):
-        entries = [(f, n) for (f, r, n) in collect_files(source) if r == rel]
+        entries = sorted(((f, n) for (f, r, n) in all_files if r == rel), key=lambda e: e[1].lower())
         if not entries:
             continue
-        comp = msilib.make_id("C_" + (rel or "root"))
-        key = None
-        if rel == "" and any(n.lower() == "hta.exe" for _f, n in entries):
-            key = msilib.make_id("hta.exe")
-        guid = "{%s}" % uuid.uuid5(PRODUCT_CODE_NS, f"comp-{rel}")
+        prefix = "_".join(_parts(rel))
+        comp = msilib.make_id("C_" + (prefix or "root"))
+        rows = []
+        keys = {}
+        for full, name in entries:
+            logical = msilib.make_id((prefix + "_" if prefix else "") + name)
+            seq, logical = cab.append(full, name, logical)
+            rows.append((logical, comp, name, os.path.getsize(full), None, None, 0, seq))
+            keys[name.lower()] = logical
+        key = keys.get("hta.exe") if rel == "" else None
+        if key is None:
+            key = rows[0][0]
+        guid = "{%s}" % uuid.uuid5(PRODUCT_CODE_NS, f"comp-{_parts(rel)}")
         msilib.add_data(db, "Component", [(comp, guid.upper(), dir_id(rel), 256, None, key)])
         msilib.add_data(db, "FeatureComponents", [("DefaultFeature", comp)])
         components[rel] = comp
-        for full, name in entries:
-            logical = msilib.make_id((rel.replace(os.sep, "_") + "_" if rel else "") + name)
-            seq, logical = cab.append(full, name, logical)
-            size = os.path.getsize(full)
-            files_table.append((logical, comp, name, size, None, None, 0, seq))
+        files_table.extend(rows)
     msilib.add_data(db, "File", files_table)
 
     app_comp = components.get("") or next(iter(components.values()))

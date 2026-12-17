@@ -31,19 +31,46 @@ jobs:
         shell: pwsh
         run: .\scripts\test.ps1
 
-      - name: Publish (framework-dependent)
+      - name: Publish (self-contained, bundles the 7 app packs)
         shell: pwsh
-        run: .\scripts\publish.ps1 -Out artifacts\dist\hta-win-x64
+        run: .\scripts\publish.ps1 -Out artifacts\dist\hta-win-x64 -SelfContained
 
       - name: Package
         shell: pwsh
         run: |
           $v = if ('${{ inputs.version }}') { '${{ inputs.version }}' } else { '${{ github.ref_name }}'.TrimStart('v') }
           $zip = "artifacts\dist\hta-$v-win-x64.zip"
+          $msi = "artifacts\dist\hta-$v.msi"
           Compress-Archive -Path artifacts\dist\hta-win-x64\* -DestinationPath $zip -Force
-          python scripts\build-msi.py --source artifacts\dist\hta-win-x64 --out "artifacts\dist\hta-$v.msi"
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  hta-$v-win-x64.zip" | Out-File artifacts\dist\SHA256SUMS.txt -Encoding ascii
+          python scripts\build-msi.py --source artifacts\dist\hta-win-x64 --out $msi
+          if (-not (Test-Path $msi)) { throw "MSI 没生成：$msi" }
+          $lines = @()
+          foreach ($f in @($zip, $msi)) {
+            $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+            $lines += "$h  $(Split-Path $f -Leaf)"
+          }
+          $lines | Out-File artifacts\dist\SHA256SUMS.txt -Encoding ascii
+
+      # 包里的应用包最容易漏：用管理安装把 MSI 铺到临时目录，数一下 apps\ 下是不是 7 个包。
+      - name: Verify MSI layout
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem artifacts\dist\*.msi | Select-Object -First 1).FullName
+          $tmp = Join-Path $PWD "artifacts\msi-check"
+          if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+          $p = Start-Process msiexec.exe -ArgumentList @("/a", "`"$msi`"", "/qn", "TARGETDIR=`"$tmp`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "msiexec /a 失败：exit $($p.ExitCode)" }
+          $exe = Get-ChildItem $tmp -Recurse -Filter hta.exe | Select-Object -First 1
+          if (-not $exe) { throw "MSI 里没有 hta.exe：$tmp" }
+          $apps = Get-ChildItem $tmp -Recurse -Directory -Filter apps |
+                  Where-Object { (Get-ChildItem $_.FullName -Directory).Count -ge 7 } |
+                  Select-Object -First 1
+          if (-not $apps) { throw "MSI 里没有带 7 个包的 apps\ 目录：$tmp" }
+          $packs = (Get-ChildItem $apps.FullName -Directory).Name | Sort-Object
+          if (($packs -join ',') -ne 'browser,clipboard,excel,ppt,ps,uia,word') {
+            throw "应用包不对：$($packs -join ', ')"
+          }
+          "MSI 布局 OK：hta.exe + $($packs.Count) 个包（$($packs -join ', ')）"
 
       - name: Release
         uses: softprops/action-gh-release@v2

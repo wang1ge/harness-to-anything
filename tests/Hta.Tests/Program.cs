@@ -42,6 +42,7 @@ internal static class Program
         ("suggest", "最近邻提示", SuggestTests),
         ("pack-rules", "能力包规则", PackRulesTests),
         ("upgrade", "在线升级", UpgradeTests),
+        ("install-packs", "安装：应用包随 CLI 落地", DistributionPacksTests),
         ("engine-rules", "引擎规则与宏", EngineRulesTests),
         ("uia", "UIA 扩展", UiaExtraTests),
         ("wire", "线上协议", WireTests),
@@ -3431,6 +3432,11 @@ internal static class Program
             Directory.CreateDirectory(payload);
             File.WriteAllText(Path.Combine(payload, "hta.dll"), "fake-dll-v2");
             File.WriteAllText(Path.Combine(payload, "hta.exe"), "fake-exe-v2");
+            // 发布包根上带 apps\：包要落在安装根的 apps\，不能铺进 app\（那里只放 CLI）
+            var packDir = Path.Combine(payload, "apps", "excel");
+            Directory.CreateDirectory(packDir);
+            File.WriteAllText(Path.Combine(packDir, "hta.app.json"), "{}");
+            File.WriteAllText(Path.Combine(packDir, "Hta.Excel.dll"), "fake-pack-excel");
 
             var zip = Path.Combine(feed, "hta-9.9.9.zip");
             System.IO.Compression.ZipFile.CreateFromDirectory(payload, zip);
@@ -3448,6 +3454,9 @@ internal static class Program
             Assert.Equal("9.9.9", to);
             Assert.Equal("fake-dll-v2", File.ReadAllText(Path.Combine(bin, "hta.dll")));
             Assert.Equal(2, manifest.Files.Count);
+            Assert.False(Directory.Exists(Path.Combine(bin, "apps")), "应用包不该铺进 app\\");
+            Assert.Equal("fake-pack-excel",
+                File.ReadAllText(Path.Combine(root, "install", "apps", "excel", "Hta.Excel.dll")));
             Assert.Equal("9.9.9", InstallManifest.Load(Path.Combine(root, "install", InstallManifest.FileName)).Version);
             Assert.False(Directory.Exists(Path.Combine(root, "install", "app.bak")), "成功后不该留备份");
             Assert.True(Distribution.Verify(manifest).Ok, "刚装好的应该核对通过");
@@ -3486,6 +3495,68 @@ internal static class Program
             var noKey = Assert.Throws<OpException>(() =>
                 Upgrade.VerifyOrWarn(json, sig, false, "测试", new List<System.Security.Cryptography.ECDsa>()));
             Assert.Contains("没法验签", noKey.Message);
+        });
+    }
+
+    // ---------- 安装：应用包跟着 CLI 一起落地 ----------
+
+    private static void DistributionPacksTests()
+    {
+        Run("安装：apps\\ 搬到状态目录，不进 app\\，升级时删掉源里没有的旧包", () =>
+        {
+            var root = Path.Combine(Path.GetTempPath(), "hta-install-" + Guid.NewGuid().ToString("N")[..8]);
+            var oldInstall = Environment.GetEnvironmentVariable("HTA_INSTALL_DIR");
+            try
+            {
+                var src = Path.Combine(root, "dist");
+                Directory.CreateDirectory(src);
+                File.WriteAllText(Path.Combine(src, "hta.dll"), "cli");
+                var excel = Path.Combine(src, "apps", "excel");
+                Directory.CreateDirectory(excel);
+                File.WriteAllText(Path.Combine(excel, "hta.app.json"), "{\"id\":\"excel\"}");
+                File.WriteAllText(Path.Combine(excel, "Hta.Excel.dll"), "x");
+
+                Environment.SetEnvironmentVariable("HTA_INSTALL_DIR", Path.Combine(root, "home"));
+                Assert.True(Distribution.AppsDir.StartsWith(Path.Combine(root, "home"), StringComparison.OrdinalIgnoreCase),
+                    "HTA_INSTALL_DIR 应该同时挪走 apps 目录");
+
+                var manifest = Distribution.Install(src, "1.0.0", updatePath: false);
+                Assert.False(Directory.Exists(Path.Combine(Distribution.BinDir, "apps")), "apps 不该被塞进 app\\");
+                Assert.True(File.Exists(Path.Combine(Distribution.AppsDir, "excel", "Hta.Excel.dll")),
+                    "应用包要落到 <RootDir>\\apps\\excel");
+                Assert.False(manifest.Files.Any(f => f.Path.StartsWith("apps", StringComparison.OrdinalIgnoreCase)),
+                    "清单只记 CLI 文件，装包不算完整性检查的一部分");
+
+                // 升级：新发布目录里只剩 word，excel 得删掉
+                var src2 = Path.Combine(root, "dist2");
+                Directory.CreateDirectory(src2);
+                File.WriteAllText(Path.Combine(src2, "hta.dll"), "cli2");
+                var word = Path.Combine(src2, "apps", "word");
+                Directory.CreateDirectory(word);
+                File.WriteAllText(Path.Combine(word, "hta.app.json"), "{\"id\":\"word\"}");
+                File.WriteAllText(Path.Combine(word, "Hta.Word.dll"), "y");
+                Distribution.Install(src2, "1.1.0", updatePath: false);
+
+                Assert.True(File.Exists(Path.Combine(Distribution.AppsDir, "word", "Hta.Word.dll")), "新包要装上");
+                Assert.False(Directory.Exists(Path.Combine(Distribution.AppsDir, "excel")), "源里没有的旧包要删掉");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("HTA_INSTALL_DIR", oldInstall);
+                try { if (Directory.Exists(root)) Directory.Delete(root, recursive: true); } catch { }
+            }
+        });
+
+        Run("发布链：publish 打应用包，pack 支持 -NoSign，MSI 把 apps 装到状态目录", () =>
+        {
+            var publish = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "publish.ps1"));
+            Assert.Contains("pack.ps1", publish);
+            Assert.Contains("-NoSign", publish);
+            Assert.Contains("apps", publish);
+            var pack = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "pack.ps1"));
+            Assert.Contains("$noSign", pack);
+            var msi = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "build-msi.py"));
+            Assert.Contains("(\"AppsDir\", \"HtaDir\", \"apps\")", msi);
         });
     }
 

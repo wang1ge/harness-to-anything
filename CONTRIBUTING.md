@@ -20,7 +20,7 @@ saying "done" is higher than for a library.
 git clone <repo>
 cd hta
 .\scripts\bootstrap.ps1        # .NET SDK 10 into .tools\, then build
-.\scripts\test.ps1             # 292 checks
+.\scripts\test.ps1             # 294 checks
 ```
 
 If you already have a .NET 10 SDK on `PATH`, set `HTA_SKIP_SDK=1` when calling `bootstrap.ps1`, or just
@@ -33,7 +33,7 @@ Details, including the four environment variables the build scripts set for you 
 
 | command | what it covers | time |
 |---|---|---|
-| `scripts\test.ps1` | 292 unit/integration checks, no desktop needed | ~40 s |
+| `scripts\test.ps1` | 294 unit/integration checks, no desktop needed | ~40 s |
 | `scripts\test.ps1 excel` | one suite (substring match on suite name) | seconds |
 | `scripts\test-orch.ps1` | orchestration semantics: recipes, rollback, resume, per-app grants | ~2 s |
 | `scripts\bench-excel.ps1 [n]` | 32 Excel end-to-end tasks | ~32 s |
@@ -70,7 +70,7 @@ hatch (`excel.com`, `ps.eval`) with an explicit allow-list and a `destructive` t
 ## Pull requests
 
 - Target `master`, keep the diff focused, and describe the user-visible effect.
-- Paste the commands you ran and their result (`292 PASS`, benchmark numbers) in the description.
+- Paste the commands you ran and their result (`294 PASS`, benchmark numbers) in the description.
 - If your change touches the wire protocol, permission tiers, signing, or the install path, call that
   out explicitly — those need a second pair of eyes.
 
