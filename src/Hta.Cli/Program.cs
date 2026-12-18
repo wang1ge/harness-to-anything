@@ -61,6 +61,7 @@ internal static class Program
             "apps" => CmdApps(rest),
             "discover" => CmdDiscover(rest),
             "help" or "-h" or "--help" => CmdHelp(rest),
+            "version" or "--version" or "-v" => CmdVersion(),
             "audit" => CmdAudit(rest),
             "panic" => CmdPanic(rest),
             "policy" => CmdPolicy(rest),
@@ -315,6 +316,14 @@ internal static class Program
         "get/put" => "读写",
         _ => kind,
     };
+
+    // 只报版本，不碰注册表：CI 的 smoke 测试、安装后自检、bug 报告都要这一条。
+    private static int CmdVersion()
+    {
+        var version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+        Console.Out.WriteLine($"hta {version}");
+        return ExitOk;
+    }
 
     private static int CmdHelp(string[] argv)
     {
@@ -2760,6 +2769,7 @@ hta —— 让 AI 用少量 token 可靠地操作桌面应用
   hta apps [--ops]          列出应用与可用 op；--ops 连说明/示例/参数一起给
   hta discover <app> <词>  在对象模型里查词（中文别名/类型/成员），例：hta discover excel 数据标签
   hta help [app[.op]]      查看用法或某个 op 的参数
+  hta --version            只报版本（等价于 hta version）
   hta pdf <文件> [--out x.pdf]  转 PDF（走 LibreOffice，不碰 Office 进程）
   hta audit [--limit N]    查看最近的审计记录
   hta templates [--open]   列出模板目录里的 Word/PPT/Excel 模板（--open 打开目录）

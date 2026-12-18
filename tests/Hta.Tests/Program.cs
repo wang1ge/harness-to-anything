@@ -43,6 +43,7 @@ internal static class Program
         ("pack-rules", "能力包规则", PackRulesTests),
         ("upgrade", "在线升级", UpgradeTests),
         ("install-packs", "安装：应用包随 CLI 落地", DistributionPacksTests),
+        ("cli-surface", "CLI 表面：版本与文档一致", CliSurfaceTests),
         ("engine-rules", "引擎规则与宏", EngineRulesTests),
         ("uia", "UIA 扩展", UiaExtraTests),
         ("wire", "线上协议", WireTests),
@@ -3557,6 +3558,22 @@ internal static class Program
             Assert.Contains("$noSign", pack);
             var msi = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "build-msi.py"));
             Assert.Contains("(\"AppsDir\", \"HtaDir\", \"apps\")", msi);
+        });
+    }
+
+    private static void CliSurfaceTests()
+    {
+        Run("CLI 表面：hta --version 真能跑，帮助与文档说的是同一件事", () =>
+        {
+            var cli = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Hta.Cli", "Program.cs"));
+            Assert.Contains("\"version\" or \"--version\" or \"-v\" => CmdVersion()", cli);
+            Assert.Contains("hta --version            只报版本", cli);
+
+            // 文档里已经让用户敲这个命令（bug 报告模板也要他们贴），实现不能缺
+            foreach (var rel in new[] { "README.md", "README.zh-CN.md", "SECURITY.md", "docs/install-from-release.md" })
+            {
+                Assert.Contains("hta --version", File.ReadAllText(Path.Combine(RepoRoot(), rel)));
+            }
         });
     }
 
