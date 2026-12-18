@@ -73,7 +73,7 @@ jobs:
           "MSI 布局 OK：hta.exe + $($packs.Count) 个包（$($packs -join ', ')）"
 
       - name: Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           draft: true
           generate_release_notes: true
