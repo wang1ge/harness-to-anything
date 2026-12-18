@@ -17,7 +17,7 @@ saying "done" is higher than for a library.
 ## Getting set up
 
 ```powershell
-git clone <repo>
+git clone https://github.com/wang1ge/harness-to-anything.git
 cd hta
 .\scripts\bootstrap.ps1        # .NET SDK 10 into .tools\, then build
 .\scripts\test.ps1             # 294 checks

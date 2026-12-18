@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or usage help
-    url: https://github.com/OWNER/harness-to-anything/discussions
+    url: https://github.com/wang1ge/harness-to-anything/discussions
     about: Ask how to do something with hta before filing a bug.
   - name: Security report
-    url: https://github.com/OWNER/harness-to-anything/security/policy
+    url: https://github.com/wang1ge/harness-to-anything/security/policy
     about: Please report vulnerabilities privately, see SECURITY.md.

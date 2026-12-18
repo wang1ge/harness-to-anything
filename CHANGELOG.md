@@ -55,5 +55,5 @@ First public preview. Windows 10/11 x64 only.
 - Some Photoshop operations remain reachable only through `ps.eval`.
 - The MCP server exposes ops, not the full CLI surface.
 
-[Unreleased]: https://github.com/OWNER/harness-to-anything/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/OWNER/harness-to-anything/releases/tag/v0.9.0
+[Unreleased]: https://github.com/wang1ge/harness-to-anything/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/wang1ge/harness-to-anything/releases/tag/v0.9.0

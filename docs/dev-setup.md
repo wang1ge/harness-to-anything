@@ -5,7 +5,7 @@ Windows 10/11 x64，PowerShell 5.1 或 7 都可以。下面所有命令都在仓
 ## 0. 最短路径
 
 ```powershell
-git clone https://github.com/OWNER/hta.git
+git clone https://github.com/wang1ge/harness-to-anything.git
 cd hta
 
 # 把 .NET 10 SDK 装进 .tools\dotnet（PATH 上已有 10.x 就跳过），然后构建 + 跑全部测试
