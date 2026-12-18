@@ -27,6 +27,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # build-msi.py 用 msilib，Python 3.13 已经删了它；钉住 3.12，别跟 runner 的默认版本赌。
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Test
         shell: pwsh
         run: .\scripts\test.ps1
