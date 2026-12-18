@@ -3557,6 +3557,9 @@ internal static class Program
             var pack = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "pack.ps1"));
             Assert.Contains("$noSign", pack);
             var msi = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "build-msi.py"));
+            // CI 的 stdout 是 cp1252，脚本里中文 print 必须先把流切成 UTF-8，否则打包那步必挂
+            Assert.Contains("reconfigure(encoding=", msi);
+
             Assert.Contains("(\"AppsDir\", \"HtaDir\", \"apps\")", msi);
         });
     }

@@ -24,6 +24,13 @@ import warnings
 
 warnings.simplefilter("ignore", DeprecationWarning)
 
+# CI 的 stdout 是 cp1252，中文 print 会 UnicodeEncodeError；统一按 UTF-8 输出。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):  # 被重定向成非 TextIOWrapper 时没有这个方法
+        pass
+
 try:
     import msilib
     from msilib import schema, sequence
