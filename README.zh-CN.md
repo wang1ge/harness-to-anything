@@ -5,6 +5,16 @@
 **给 Windows 桌面一个 JSON 接口。** `hta` 让 AI harness 通过一小组带类型、带权限门控的 op 来驱动
 Excel、Word、PowerPoint、Photoshop、浏览器以及其它 Win32 应用——而不是靠猜像素或啃控件树。
 
+[![CI](https://github.com/wang1ge/harness-to-anything/actions/workflows/ci.yml/badge.svg)](https://github.com/wang1ge/harness-to-anything/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/wang1ge/harness-to-anything?label=release)](https://github.com/wang1ge/harness-to-anything/releases/latest)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6)](docs/install-from-release.md)
+
+![一份 JSON 任务进去，一张 PNG 出来](docs/images/hero.png)
+
+*三个 op —— `ps.eval` → `ps.export` → `ps.close` —— 24 秒。真实的 Photoshop 逐层画出这张 800×800
+海报：245 token，没点过鼠标、没看过屏幕，也没有用任何外部素材。*
+
 ```powershell
 hta run task.json --allow-write      # 一次跑完一组 op
 hta call excel.write '{"range":"A1:B2","values":[["a",1],["b",2]]}' -w
@@ -50,6 +60,46 @@ token；截一张图要几万，而且模型还得算准点哪一格。`hta` 把
 
 应用通过一套 wire 协议接入，三种通道：进程内、命名管道（`hta-v1`，连续调用复用已热的 Office 进程）
 与 HTTP（`POST /rpc`，给沙箱或远端客户端）。`hta mcp serve` 把同一套能力包成 5 个 MCP 工具。
+
+## 快速上手
+
+装完就能把一张表从头做到尾——16 个 op、一个文件、不用点鼠标：
+
+```json
+[
+  { "op": "excel.open",       "args": { "path": "report.xlsx", "create": true } },
+  { "op": "excel.write",      "args": { "range": "A3:E3", "values": [["月份","产品","数量","金额","状态"]] } },
+  { "op": "excel.write",      "args": { "range": "A4:E11", "values": [["10月","轻薄本",42,21420,"已回款"]] } },
+  { "op": "excel.format",     "args": { "range": "A3:E3", "bold": true, "bg": "#1F4E78", "color": "#FFFFFF" } },
+  { "op": "excel.condformat", "args": { "range": "E4:E11", "rule": "equal", "value": "未回款", "fill": "#FFC7CE" } },
+  { "op": "excel.chart",      "args": { "range": "A3:D11", "type": "column", "at": "G3" } },
+  { "op": "excel.save" },
+  { "op": "excel.read",       "args": { "range": "A12:D12" } }
+]
+```
+
+```powershell
+hta run report.json --allow-write
+```
+
+回来的东西（只留要紧的部分）：
+
+```json
+{
+  "ok": true,
+  "results": [
+    { "i": 0,  "op": "excel.open",  "status": "ok", "ms": 6733 },
+    { "i": 11, "op": "excel.chart", "status": "ok", "ms": 392 },
+    { "i": 15, "op": "excel.read",  "status": "ok",
+      "data": { "range": "$A$12:$D$12", "rows": [["合计", null, 626, 195880]] } }
+  ],
+  "cost": { "ms": 8356, "ops": 16, "failed": 0, "estTokens": 914 }
+}
+```
+
+冷启动的 Excel 上实测：8.4 秒里 6.7 秒是在等 Excel 起来，其余 15 个 op 合计 1.6 秒，整个任务
+**914 token**——同样的信息，截图路每一步要花几万。落盘的工作簿里有合并标题、表头底色、金额格式、
+状态列的红色条件格式、一张柱状图，`=SUM(D4:D11)` 算出来 195 880。
 
 ## 安装
 
@@ -125,9 +175,31 @@ python scripts\build-msi.py --source artifacts\dist\hta-win-x64 --out artifacts\
 
 `hta` 不连接任何云服务；模型调用由驱动它的 harness 自己发起。
 
+## 常见问题
+
+**要装 Office 吗？** 只有 `excel` / `word` / `ppt` 三个包需要，它们走 COM 驱动真身应用；`browser`
+要 Edge 或 Chrome；`clipboard` 和 `uia` 什么都不用。用哪个装哪个（`hta pack install`），装完先跑
+`hta doctor`。
+
+**会不会乱动我的文件？** 不给 `--allow-write` 就什么都不写，删改还要 `--allow-destructive`。每个 op
+都进 `%HTA_HOME%\audit.jsonl`，`hta panic` 一按下所有 op 立刻拒绝，会写文件的 op 只碰你给它的路径。
+
+**跟 pyautogui、裸 UI Automation 有什么区别？** 那两个是「动鼠标」或「啃控件树」：单次便宜、整任务
+脆，而且 UIA 打不进 Word 的编辑面、也读不到浏览器页面。`hta` 调应用自己的对象模型，所以 `excel.read`
+拿回的是值不是像素——同一套任务实测 792 vs 9 301 token，24/24 vs 4/6。
+
+**没有交互桌面能跑吗？** COM 那几个包需要一个已登录的会话；低完整性会话根本驱不动 Office（`hta
+doctor` 会直说）。如果 harness 在沙箱里，就在桌面上起 `hta serve --http`，让 harness 走 `POST /rpc`。
+
+**支持 WPS 吗？** 不支持。这些包是按 Microsoft Office 的自动化接口写的，WPS 是另一套。
+
+**报错了怎么办？** 退出码就是线索：`0` 成功、`1` 用法/环境、`2` 有 op 失败。先 `hta doctor`，再用
+`--dry-run` 看它打算做什么，`hta audit --limit 20` 看历史，最后带着 `hta --version` 和 doctor 输出
+开 issue。
+
 ## 项目状态
 
-`0.9.0` —— Windows-only 预览版，已在日常使用。测试套件 294 项，CI 每次 push 构建并跑全量；op 面
+`0.9.0` —— Windows-only 预览版，已在日常使用。测试套件 295 项，CI 每次 push 构建并跑全量；op 面
 已经可以照着写脚本，但 1.0 之前仍可能有破坏性调整。
 
 已知缺口：不支持 Linux/macOS；浏览器自动化需要带 CDP 的 Edge/Chrome；部分 Photoshop 操作仍要走
