@@ -37,7 +37,13 @@ jobs:
       - name: Build app packages
         shell: pwsh
         run: |
-          .\scripts\pack.ps1
+          # CI has no developer signing key, and the published packs are unsigned anyway.
+          .\scripts\pack.ps1 -NoSign
+          $apps = Join-Path $PWD 'src\Hta.Cli\bin\Debug\net10.0-windows\apps'
+          $dirs = (Get-ChildItem $apps -Directory).Name | Sort-Object
+          if (($dirs -join ',') -ne 'browser,clipboard,excel,ppt,ps,uia,word') {
+            throw "apps\ is wrong: '$($dirs -join ', ')'"
+          }
           $packs = Get-ChildItem artifacts\packs\*.htapkg
           if ($packs.Count -lt 7) { throw "expected 7 pack files, got $($packs.Count)" }
           $packs | ForEach-Object { "{0}  {1:N0} bytes" -f $_.Name, $_.Length }

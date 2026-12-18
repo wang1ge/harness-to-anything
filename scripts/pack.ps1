@@ -1,6 +1,7 @@
 ﻿# Build every app package into apps\<id>\ next to hta.exe and into artifacts\packs\*.htapkg.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts\pack.ps1 [-Release] [-NoSign]
-#   -NoSign  只打包不签名：发布目录里的包由 scripts\publish.ps1 一起带上，用户装的时候不做验签。
+#   -NoSign  只打包不签名（照样压出 artifacts\packs\*.htapkg）：CI 与发布走这条路，
+#            包随 CLI 一起装，用户那边不验签。
 $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path -Parent $PSScriptRoot
@@ -122,7 +123,6 @@ foreach ($app in $apps) {
     }
     if ($noSign) {
         Write-Host "[pack] $($app.id) -> $target（未签名）"
-        continue
     }
     $zip = Join-Path $artifactDir "$($app.id)-$($app.version).htapkg"
     $tmpZip = [IO.Path]::ChangeExtension($zip, '.zip')
